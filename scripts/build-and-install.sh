@@ -17,6 +17,7 @@ fi
 "$repo_root/scripts/package.sh"
 install -Dm755 "$repo_root/backend/manager.py" "$data_home/akg-n9-manager/manager.py"
 install -Dm644 "$repo_root/backend/system_audio.py" "$data_home/akg-n9-manager/system_audio.py"
+install -Dm644 "$repo_root/backend/app_audio.py" "$data_home/akg-n9-manager/app_audio.py"
 install -Dm644 "$repo_root/backend/context_detector.py" "$data_home/akg-n9-manager/context_detector.py"
 install -Dm644 "$repo_root/backend/context_monitor.py" "$data_home/akg-n9-manager/context_monitor.py"
 install -Dm644 "$repo_root/backend/context_automation.py" "$data_home/akg-n9-manager/context_automation.py"

@@ -126,3 +126,17 @@ automática de saída quando sua condição interna não pode ser restaurada com
 segurança. A regra salva a condição AutoEq confirmada pelo usuário. O verificador
 do EasyEffects consulta o estado em intervalos de 15 segundos enquanto existe um
 perfil em vigor, pois o socket de controle não oferece notificações de mudanças.
+
+### Volume e roteamento por aplicativo
+
+- [x] Listar streams de reprodução do servidor local PipeWire/PulseAudio.
+- [x] Ajustar volume e mudo por stream e encaminhar para saídas físicas ou para o EasyEffects.
+- [x] Restaurar a saída anterior enquanto o stream existe e o destino continua disponível.
+- [x] Confirmar volume, mudo, mudança e restauração em PipeWire/PulseAudio isolado.
+- [ ] Validar o roteamento até o AKG físico, monitorar eventos de streams na interface e testar reconexões.
+- [ ] Avaliar roteamento de captura por aplicativo sem alterar o microfone padrão.
+
+A restauração pertence ao stream atual. O identificador combina a geração
+do servidor e o serial confirmado do stream. Mudanças de rota feitas por
+outro aplicativo são preservadas. Streams auxiliares do EasyEffects e
+destinos virtuais genéricos ficam fora da seleção para evitar loops.

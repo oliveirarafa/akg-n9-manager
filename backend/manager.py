@@ -12,6 +12,7 @@ import tempfile
 import time
 from urllib.parse import unquote, urlsplit
 
+import app_audio
 import context_automation
 import context_detector
 import context_monitor
@@ -725,6 +726,12 @@ class Backend:
 def system_operation(request):
     if request.get("demo"):
         return dict(ok=False, state="restricted", detail="Simulation does not control system audio")
+    if request["op"] in ("system_apps", "system_app_volume", "system_app_mute", "system_app_route", "system_app_restore"):
+        path = RUNTIME / "app-routes.json"
+        try:
+            return app_audio.operate(request, read(path, {}), lambda routes: save(path, routes))
+        except subprocess.CalledProcessError as error:
+            return dict(ok=False, state="command", detail=error.stderr.strip())
     if (request["op"] == "system_preset" and request.get("direction") == "output"
             and str(request.get("value")).startswith("AKG N9 Hybrid - AutoEq ANC")):
         snapshot = read(RUNTIME / "cache.json", {})
