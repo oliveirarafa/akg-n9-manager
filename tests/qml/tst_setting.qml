@@ -82,7 +82,7 @@ Item {
         }
         function test_presets() {
             const profiles = Presets.presets()
-            compare(profiles.length, 10)
+            compare(profiles.length, 22)
             for (const profile of profiles) {
                 if (profile.id !== "original")
                     compare(profile.changes.safesound, 1)

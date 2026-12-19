@@ -31,6 +31,32 @@ function presets() {
             effects: {output: "AKG N9 Hybrid - AutoEq ANC", bypass: false, eq_condition: "anc"}
         }))
     }
+    for (const [id, baseId, label, preset, input] of [
+        ["gaming-competitive", "gaming", "Jogos competitivos", "Gaming Competitive"],
+        ["gaming-immersive", "gaming", "Jogos imersivos", "Gaming Immersive"],
+        ["cinema", "movies", "Cinema", "Cinema"],
+        ["cinema-night", "movies", "Cinema noturno", "Cinema Noturno"],
+        ["music-bass", "hifi", "Música · Graves", "Music Bass"],
+        ["music-vocal", "hifi", "Música · Voz", "Music Vocal"],
+        ["music-rock", "hifi", "Música · Rock", "Music Rock"],
+        ["music-electronic", "hifi", "Música · Eletrônica", "Music Electronic"],
+        ["meeting-rnnoise", "meetings", "Reunião · RNNoise", "Meeting", "RNNoise"],
+        ["meeting-direct", "meetings", "Reunião · Microfone direto", "Meeting", "Direto"],
+        ["focus-measured", "study", "Estudos · AutoEq", ""],
+        ["battery-minimal", "battery", "Economia · Processamento mínimo", null]
+    ]) {
+        const base = profiles.find(profile => profile.id === baseId)
+        const effects = preset === null ? {bypass: true} : {
+            output: "AKG N9 Hybrid - AutoEq ANC" + (preset ? " - " + preset : ""),
+            bypass: false, eq_condition: "anc"
+        }
+        if (input)
+            effects.input = "AKG N9 Hybrid - Meeting " + input
+        const changes = Object.assign({}, base.changes)
+        if (id === "gaming-competitive")
+            changes.audio3d = {on: 0}
+        profiles.push(Object.assign({}, base, {id, pt: label, name: label, changes, effects, favorite: false}))
+    }
     profiles.push({id: "original", pt: "Original · sem processamento", name: "Original · no processing",
                    icon: "audio-headphones", favorite: false, changes: {}, effects: {bypass: true}})
     return profiles

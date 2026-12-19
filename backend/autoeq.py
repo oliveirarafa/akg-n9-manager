@@ -1,4 +1,5 @@
 """Convert the pinned AutoEq exports into EasyEffects output presets."""
+from copy import deepcopy
 import json
 import os
 from pathlib import Path
@@ -36,12 +37,62 @@ def build(source, headroom):
     return {"output": {"blocklist": [], "plugins_order": ["equalizer#0"], "equalizer#0": equalizer}}
 
 
+# Optional tonal changes on top of the ANC correction. These are listening
+# preferences, with gains in dB and frequencies in Hz.
+VOICINGS = {
+    "Gaming Competitive": [("LSC", 170, -2.0, 0.70), ("PK", 2400, 1.0, 0.90)],
+    "Gaming Immersive": [("LSC", 95, 2.0, 0.70), ("PK", 2200, 0.8, 0.90)],
+    "Cinema": [("LSC", 90, 2.0, 0.70), ("PK", 2100, 1.0, 0.90)],
+    "Cinema Noturno": [("LSC", 120, -1.5, 0.70), ("PK", 2100, 1.0, 0.90)],
+    "Music Bass": [("LSC", 95, 2.0, 0.70)],
+    "Music Vocal": [("PK", 1800, 1.4, 0.90), ("LSC", 180, -1.0, 0.70)],
+    "Music Rock": [("PK", 2800, 1.2, 1.00), ("LSC", 110, 1.0, 0.70)],
+    "Music Electronic": [("LSC", 75, 2.0, 0.70), ("HSC", 6500, 0.8, 0.70)],
+    "Meeting": [("LSC", 170, -2.5, 0.70), ("PK", 1800, 1.4, 0.90)],
+}
+
+
+def activity_presets(base):
+    for name, filters in VOICINGS.items():
+        preset = deepcopy(base)
+        output = preset["output"]
+        equalizer = output["equalizer#0"]
+        for kind, frequency, gain, quality in filters:
+            index = equalizer["num-bands"]
+            band = dict(type=FILTER_TYPES[kind], frequency=frequency, gain=gain, q=quality,
+                        mode="RLC (BT)", slope="x1", width=4.0, mute=False, solo=False)
+            for channel in ("left", "right"):
+                equalizer[channel][f"band{index}"] = band
+            equalizer["num-bands"] += 1
+            equalizer["input-gain"] -= max(0, gain)
+        if name == "Cinema Noturno":
+            output["plugins_order"].append("compressor#0")
+            output["compressor#0"] = {
+                "bypass": False, "threshold": -20.0, "ratio": 2.0, "attack": 15.0,
+                "release": 180.0, "makeup": 0.0, "input-gain": 0.0,
+                "output-gain": 0.0, "sidechain": {"lookahead": 0.0},
+            }
+        yield "output", f"AKG N9 Hybrid - AutoEq ANC - {name}", preset
+
+    yield "input", "AKG N9 Hybrid - Meeting RNNoise", {
+        "input": {"blocklist": [], "plugins_order": ["rnnoise#0"], "rnnoise#0": {
+            "bypass": False, "input-gain": 0.0, "output-gain": 0.0, "model-name": "",
+        }},
+    }
+    yield "input", "AKG N9 Hybrid - Meeting Direto", {
+        "input": {"blocklist": [], "plugins_order": []},
+    }
+
+
 def install(sources, config):
-    output = config / "easyeffects/output"
-    output.mkdir(parents=True, exist_ok=True)
-    for condition, (name, headroom) in PRESETS.items():
-        preset = build((sources / f"{condition}.txt").read_text(), headroom)
-        path = output / f"{name}.json"
+    bases = {condition: build((sources / f"{condition}.txt").read_text(), headroom)
+             for condition, (_, headroom) in PRESETS.items()}
+    presets = [("output", name, bases[condition]) for condition, (name, _) in PRESETS.items()]
+    presets.extend(activity_presets(bases["anc"]))
+    for pipeline, name, preset in presets:
+        folder = config / "easyeffects" / pipeline
+        folder.mkdir(parents=True, exist_ok=True)
+        path = folder / f"{name}.json"
         try:
             with path.open("x", encoding="utf-8") as destination:
                 json.dump(preset, destination, indent=2)

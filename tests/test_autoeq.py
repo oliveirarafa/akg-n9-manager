@@ -23,5 +23,12 @@ class AutoEqTests(unittest.TestCase):
                     self.assertEqual(len(equalizer["left"]), 10)
                     self.assertEqual(equalizer["left"], equalizer["right"])
                     path.write_text("custom")
+            output = config / "easyeffects/output"
+            nightly = json.loads((output / "AKG N9 Hybrid - AutoEq ANC - Cinema Noturno.json").read_text())["output"]
+            self.assertEqual(nightly["compressor#0"]["makeup"], 0)
+            self.assertEqual(nightly["equalizer#0"]["num-bands"], 12)
+            self.assertLess(nightly["equalizer#0"]["input-gain"], -2.6)
+            for path in config.rglob("*.json"):
+                path.write_text("custom")
             autoeq.install(sources, config)
             self.assertTrue(all(path.read_text() == "custom" for path in config.rglob("*.json")))

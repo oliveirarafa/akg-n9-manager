@@ -51,3 +51,11 @@ Não há validação física de filtros novos nesta etapa.
 - [x] Adicionar Original, Balanced AutoEq e Música AutoEq. Os perfis predefinidos preservam Hi-Res.
 - [ ] Validar de ponta a ponta com o fone físico e o EasyEffects carregado na sessão.
 - [ ] Completar variantes por atividade, volumes por aplicativo e automação.
+
+### Variantes por atividade
+
+- [x] Gerar variantes de jogos, cinema normal e noturno, música e reuniões sobre AutoEq ANC.
+- [x] Adicionar alternativas de entrada RNNoise e direta e perfis de estudo e economia.
+- [x] Confirmar carregamento dos 11 presets de saída e dois de entrada no EasyEffects 8.2.8 isolado.
+- [ ] Medir desempenho, latência e picos com o AKG físico.
+- [ ] Integrar detecção de atividade, regras e suspensão automática.
