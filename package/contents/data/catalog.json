@@ -1,0 +1,511 @@
+{
+  "battery": {
+    "tab": 3,
+    "label": "Bateria",
+    "name": "Battery",
+    "kind": "number",
+    "pt": "Mostra a carga restante. Uma leitura indisponível fica em branco.",
+    "en": "Shows remaining charge. Missing readings are left blank.",
+    "limits": [
+      0,
+      100
+    ],
+    "readonly": true
+  },
+  "source": {
+    "tab": 3,
+    "label": "Fonte de áudio",
+    "name": "Audio source",
+    "kind": "enum",
+    "pt": "Trocar a fonte pode interromper o controle pelo dongle. Para voltar, selecione o dongle no fone.",
+    "en": "Changing source can interrupt dongle control. Select the dongle on the headset to return.",
+    "confirm": true,
+    "options": [
+      {
+        "value": 0,
+        "pt": "Bluetooth",
+        "en": "Bluetooth",
+        "tip": "Conexão sem fio com celular ou computador.",
+        "help": "Wireless phone or computer connection."
+      },
+      {
+        "value": 1,
+        "pt": "Dongle USB",
+        "en": "USB dongle",
+        "tip": "Conexão de 2,4 GHz para computador e jogos.",
+        "help": "2.4 GHz connection for computers and games."
+      },
+      {
+        "value": 2,
+        "pt": "AUX",
+        "en": "AUX",
+        "tip": "Usa cabo de áudio analógico.",
+        "help": "Uses an analog audio cable."
+      }
+    ]
+  },
+  "mode": {
+    "tab": 0,
+    "label": "Modo de ruído",
+    "name": "Noise mode",
+    "kind": "enum",
+    "pt": "Escolha o controle de ruído conforme o ambiente e a tarefa.",
+    "en": "Choose noise control for your surroundings and task.",
+    "options": [
+      {
+        "value": "anc",
+        "pt": "ANC",
+        "en": "ANC",
+        "tip": "Reduz ruídos contínuos, como ventiladores. Experimente para estudar.",
+        "help": "Reduces steady noise such as fans. Try it for studying."
+      },
+      {
+        "value": "ambient",
+        "pt": "Ambiente",
+        "en": "Ambient",
+        "tip": "Reproduz sons externos para conversar ou perceber o entorno.",
+        "help": "Plays external sound for conversation and awareness."
+      },
+      {
+        "value": "off",
+        "pt": "Desativado",
+        "en": "Off",
+        "tip": "Mantém o isolamento físico. Útil em silêncio e para economizar bateria.",
+        "help": "Keeps passive isolation. Useful in quiet places and to save battery."
+      }
+    ]
+  },
+  "anc_level": {
+    "tab": 0,
+    "label": "Intensidade do ANC",
+    "name": "ANC level",
+    "kind": "number",
+    "pt": "Ajuste manual de 1 (mínimo) a 7 (máximo). Use 4–5 para intensidade média e 7 para reduzir o som de um ar-condicionado. O ANC adaptativo pode variar a intensidade efetiva.",
+    "en": "Manual strength from 1 (lowest) to 7 (highest). Try 4–5 for medium strength and 7 for air-conditioning noise. Adaptive ANC can vary effective strength.",
+    "limits": [
+      1,
+      7
+    ],
+    "mode": "anc"
+  },
+  "amb_level": {
+    "tab": 0,
+    "label": "Intensidade ambiente",
+    "name": "Ambient level",
+    "kind": "number",
+    "pt": "Define quanto som externo chega aos fones. Use 1–3 para pouca transparência, 4–5 para média e 6–7 para ouvir melhor o entorno.",
+    "en": "Controls how much outside sound you hear. Use 1–3 for low transparency, 4–5 for medium, 6–7 for more awareness.",
+    "limits": [
+      1,
+      7
+    ],
+    "mode": "ambient"
+  },
+  "anc_adapt": {
+    "tab": 0,
+    "label": "ANC adaptativo",
+    "name": "Adaptive ANC",
+    "kind": "toggle",
+    "pt": "Ajusta o cancelamento automaticamente. Use em ambientes com ruído variável.",
+    "en": "Adjusts cancellation automatically. Use in changing noise conditions.",
+    "options": [
+      {
+        "value": 0,
+        "pt": "Desativado",
+        "en": "Off",
+        "tip": "Prioriza um ajuste manual constante.",
+        "help": "Prioritizes a steady manual setting."
+      },
+      {
+        "value": 1,
+        "pt": "Ativado",
+        "en": "On",
+        "tip": "Ajusta o cancelamento automaticamente. Use em ambientes com ruído variável.",
+        "help": "Adjusts cancellation automatically. Use in changing noise conditions."
+      }
+    ]
+  },
+  "auto_comp": {
+    "tab": 0,
+    "label": "Compensação automática",
+    "name": "Auto compensation",
+    "kind": "toggle",
+    "pt": "Adapta o cancelamento ao encaixe, por exemplo ao usar óculos. Alguns usuários relatam um som breve durante a calibração.",
+    "en": "Adapts cancellation to fit, for instance when wearing glasses. Some users report a brief sound during calibration.",
+    "options": [
+      {
+        "value": 0,
+        "pt": "Desativado",
+        "en": "Off",
+        "tip": "Experimente desativar se a calibração incomodar.",
+        "help": "Try disabling if calibration is distracting."
+      },
+      {
+        "value": 1,
+        "pt": "Ativado",
+        "en": "On",
+        "tip": "Adapta o cancelamento ao encaixe, por exemplo ao usar óculos. Alguns usuários relatam um som breve durante a calibração.",
+        "help": "Adapts cancellation to fit, for instance when wearing glasses. Some users report a brief sound during calibration."
+      }
+    ]
+  },
+  "balance": {
+    "tab": 0,
+    "label": "Balanço estéreo",
+    "name": "L/R balance",
+    "kind": "pair",
+    "pt": "Compensa diferenças entre os canais. O centro é 100. A TUI indica 84 à esquerda e 116 à direita. Deixe desativado e centralizado para uso geral.",
+    "en": "Compensates for channel differences. Center is 100. The TUI labels 84 left and 116 right. Keep it off and centered for general use.",
+    "field": "level",
+    "limits": [
+      84,
+      116
+    ],
+    "presets": [
+      100
+    ]
+  },
+  "hires": {
+    "tab": 1,
+    "label": "Áudio de alta resolução",
+    "name": "Hi-Res audio",
+    "kind": "toggle",
+    "pt": "Prioriza a reprodução de alta resolução. O resultado depende da gravação, da fonte e da conexão. Alterar reinicia o fone e interrompe o áudio.",
+    "en": "Prioritizes high-resolution playback. Results depend on the recording, source and connection. Changing it reboots the headset and interrupts audio.",
+    "options": [
+      {
+        "value": 0,
+        "pt": "Desativado",
+        "en": "Off",
+        "tip": "Permite usar processamento como áudio espacial e EQ dinâmico.",
+        "help": "Allows processing such as spatial audio and dynamic EQ."
+      },
+      {
+        "value": 1,
+        "pt": "Ativado",
+        "en": "On",
+        "tip": "Prioriza a reprodução de alta resolução. O resultado depende da gravação, da fonte e da conexão. Alterar reinicia o fone e interrompe o áudio.",
+        "help": "Prioritizes high-resolution playback. Results depend on the recording, source and connection. Changing it reboots the headset and interrupts audio."
+      }
+    ],
+    "confirm": true,
+    "reboot": true
+  },
+  "audio3d": {
+    "tab": 1,
+    "label": "Áudio espacial",
+    "name": "Spatial audio",
+    "kind": "pair",
+    "pt": "Virtualiza o espaço sonoro. Desative para preservar o estéreo ou evitar processamento duplicado. O efeito simultâneo com Hi-Res é incerto.",
+    "en": "Virtualizes the soundstage. Disable to keep stereo or avoid double processing. Simultaneous operation with Hi-Res is uncertain.",
+    "field": "type",
+    "requires_standard": true,
+    "options": [
+      {
+        "value": 1,
+        "pt": "Música",
+        "en": "Music",
+        "tip": "Experimente para ampliar o palco sonoro da música.",
+        "help": "Try this for a wider music soundstage."
+      },
+      {
+        "value": 2,
+        "pt": "Filme",
+        "en": "Movie",
+        "tip": "Processamento para imersão em filmes e séries.",
+        "help": "Processing for movie and TV immersion."
+      },
+      {
+        "value": 3,
+        "pt": "Jogo",
+        "en": "Game",
+        "tip": "Experimente em jogos que não têm espacialização própria.",
+        "help": "Try in games without built-in spatial processing."
+      }
+    ]
+  },
+  "eq_bass": {
+    "tab": 1,
+    "label": "EQ dinâmico em baixo volume",
+    "name": "Low-volume dynamic EQ",
+    "kind": "toggle",
+    "pt": "Compensa diferenças tonais perceptíveis em volume baixo. Experimente ao ouvir música à noite com Hi-Res desligado.",
+    "en": "Compensates for tonal differences at low listening levels. Try for nighttime listening with Hi-Res off.",
+    "options": [
+      {
+        "value": 0,
+        "pt": "Desativado",
+        "en": "Off",
+        "tip": "Mantém a reprodução sem essa compensação tonal.",
+        "help": "Leaves playback without this tonal compensation."
+      },
+      {
+        "value": 1,
+        "pt": "Ativado",
+        "en": "On",
+        "tip": "Compensa diferenças tonais perceptíveis em volume baixo. Experimente ao ouvir música à noite com Hi-Res desligado.",
+        "help": "Compensates for tonal differences at low listening levels. Try for nighttime listening with Hi-Res off."
+      }
+    ],
+    "requires_standard": true
+  },
+  "safesound": {
+    "tab": 1,
+    "label": "Proteção auditiva",
+    "name": "Safe sound",
+    "kind": "toggle",
+    "pt": "Adiciona um limite de volume. Deixe ativado e ajuste o volume de escuta com cuidado.",
+    "en": "Adds a volume limit. Keep enabled and choose your listening level carefully.",
+    "options": [
+      {
+        "value": 0,
+        "pt": "Desativado",
+        "en": "Off",
+        "tip": "Remove esse limite adicional.",
+        "help": "Removes this additional limit."
+      },
+      {
+        "value": 1,
+        "pt": "Ativado",
+        "en": "On",
+        "tip": "Adiciona um limite de volume. Deixe ativado e ajuste o volume de escuta com cuidado.",
+        "help": "Adds a volume limit. Keep enabled and choose your listening level carefully."
+      }
+    ]
+  },
+  "limiter": {
+    "tab": 2,
+    "label": "Otimizador de volume",
+    "name": "Sound level optimizer",
+    "kind": "toggle",
+    "pt": "Busca equilibrar o volume das vozes recebidas em chamadas. Experimente em reuniões com participantes de volumes diferentes.",
+    "en": "Tries to even out incoming voices on calls. Try in meetings with speakers at different levels.",
+    "options": [
+      {
+        "value": 0,
+        "pt": "Desativado",
+        "en": "Off",
+        "tip": "Preserva a dinâmica original das vozes recebidas.",
+        "help": "Preserves differences in incoming voice levels."
+      },
+      {
+        "value": 1,
+        "pt": "Ativado",
+        "en": "On",
+        "tip": "Busca equilibrar o volume das vozes recebidas em chamadas. Experimente em reuniões com participantes de volumes diferentes.",
+        "help": "Tries to even out incoming voices on calls. Try in meetings with speakers at different levels."
+      }
+    ]
+  },
+  "audio_mode": {
+    "tab": 1,
+    "label": "Perfil interno de áudio",
+    "name": "Audio profile",
+    "kind": "enum",
+    "pt": "Controla o processamento interno do fone. Independente dos perfis do plasmoide e do PipeWire.",
+    "en": "Controls headset processing. Independent of widget and PipeWire profiles.",
+    "options": [
+      {
+        "value": 8,
+        "pt": "Entretenimento",
+        "en": "Entertainment",
+        "tip": "Para música, vídeos e jogos.",
+        "help": "For music, video and games."
+      },
+      {
+        "value": 9,
+        "pt": "Chamada",
+        "en": "Call",
+        "tip": "Para chamadas e reuniões.",
+        "help": "For calls and meetings."
+      }
+    ]
+  },
+  "sound_effect": {
+    "tab": 2,
+    "label": "Som recebido em chamadas",
+    "name": "Call sound",
+    "kind": "enum",
+    "pt": "Muda como você ouve outras pessoas. O perfil de voz controla o som que elas recebem, e o otimizador atua no volume recebido.",
+    "en": "Changes how you hear others. Call voice controls what they hear, and the optimizer acts on incoming levels.",
+    "options": [
+      {
+        "value": 4,
+        "pt": "Padrão",
+        "en": "Default",
+        "tip": "Preserva a resposta padrão de chamadas.",
+        "help": "Keeps the default call response."
+      },
+      {
+        "value": 5,
+        "pt": "Natural",
+        "en": "Natural",
+        "tip": "Experimente primeiro para equilibrar a voz.",
+        "help": "Try first for balanced speech."
+      },
+      {
+        "value": 6,
+        "pt": "Agudos+",
+        "en": "Treble+",
+        "tip": "Realça agudos. Pode ajudar na clareza.",
+        "help": "Emphasizes treble. May improve clarity."
+      },
+      {
+        "value": 7,
+        "pt": "Graves+",
+        "en": "Bass+",
+        "tip": "Realça graves para uma voz mais encorpada.",
+        "help": "Emphasizes bass for a fuller voice."
+      }
+    ]
+  },
+  "mic_effect": {
+    "tab": 2,
+    "label": "Perfil da própria voz",
+    "name": "Call voice",
+    "kind": "enum",
+    "pt": "Muda como outras pessoas ouvem você durante chamadas. Experimente Natural em reuniões.",
+    "en": "Changes how others hear you in calls. Try Natural for meetings.",
+    "options": [
+      {
+        "value": 0,
+        "pt": "Padrão",
+        "en": "Default",
+        "tip": "Usa a voz sem efeito adicional.",
+        "help": "Uses voice without extra effects."
+      },
+      {
+        "value": 1,
+        "pt": "Natural",
+        "en": "Natural",
+        "tip": "Mantém a voz equilibrada.",
+        "help": "Keeps voice balanced."
+      },
+      {
+        "value": 2,
+        "pt": "Encorpado",
+        "en": "Powerful",
+        "tip": "Deixa a voz mais presente.",
+        "help": "Gives voice more presence."
+      },
+      {
+        "value": 3,
+        "pt": "Brilhante",
+        "en": "Bright",
+        "tip": "Realça frequências altas. Experimente se a voz parecer abafada.",
+        "help": "Emphasizes high frequencies. Try if voice sounds muffled."
+      }
+    ]
+  },
+  "mic_gain": {
+    "tab": 2,
+    "label": "Ganho do microfone",
+    "name": "Mic gain",
+    "kind": "number",
+    "pt": "Valor interno de somente leitura. Zero pode aparecer com o microfone ativo. Ajuste o volume de entrada nas configurações de áudio do KDE.",
+    "en": "Internal read-only value. Zero can appear with an active microphone. Adjust input level in KDE Audio Settings.",
+    "readonly": true
+  },
+  "chat_opt": {
+    "tab": 2,
+    "label": "Otimizador de conversas",
+    "name": "Chat optimizer",
+    "kind": "toggle",
+    "pt": "Ativa um recurso pouco documentado. Preserve o valor atual para uso normal.",
+    "en": "Enables a poorly documented feature. Keep your current value for normal use.",
+    "options": [
+      {
+        "value": 0,
+        "pt": "Desativado",
+        "en": "Off",
+        "tip": "Desativa o recurso experimental.",
+        "help": "Turns the experimental feature off."
+      },
+      {
+        "value": 1,
+        "pt": "Ativado",
+        "en": "On",
+        "tip": "Ativa um recurso pouco documentado. Preserve o valor atual para uso normal.",
+        "help": "Enables a poorly documented feature. Keep your current value for normal use."
+      }
+    ],
+    "experimental": true,
+    "confirm": true
+  },
+  "smart_talk": {
+    "tab": 2,
+    "label": "Conversa inteligente",
+    "name": "Smart Talk",
+    "kind": "pair",
+    "pt": "Pode baixar ou interromper a reprodução ao detectar sua fala. O parâmetro de retomada tem unidade incerta. A AKG oferece o recurso por Bluetooth e o funcionamento pelo dongle é experimental.",
+    "en": "May lower or pause playback when you speak. The resume parameter has uncertain units. AKG offers this over Bluetooth and dongle operation is experimental.",
+    "field": "latency",
+    "limits": [
+      0,
+      255
+    ],
+    "presets": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      15,
+      20,
+      30
+    ],
+    "experimental": true,
+    "confirm": true
+  },
+  "voice_prompt": {
+    "tab": 3,
+    "label": "Avisos por voz",
+    "name": "Voice prompts",
+    "kind": "toggle",
+    "pt": "Habilita avisos falados, como avisos de conexão ou mudança de modo.",
+    "en": "Enables spoken announcements, such as connection and mode changes.",
+    "options": [
+      {
+        "value": 0,
+        "pt": "Desativado",
+        "en": "Off",
+        "tip": "Reduz interrupções em estudos e trabalho. Outros sons podem continuar ativos.",
+        "help": "Reduces interruptions during study and work. Other system sounds may remain active."
+      },
+      {
+        "value": 1,
+        "pt": "Ativado",
+        "en": "On",
+        "tip": "Habilita avisos falados, como avisos de conexão ou mudança de modo.",
+        "help": "Enables spoken announcements, such as connection and mode changes."
+      }
+    ]
+  },
+  "auto_off": {
+    "tab": 3,
+    "label": "Desligamento automático",
+    "name": "Auto power off",
+    "kind": "pair",
+    "pt": "Define a inatividade em minutos. Use 15 para economizar bateria, 30 no dia a dia, 60 para intervalos maiores. Desative para desligar manualmente. O comportamento de zero é incerto.",
+    "en": "Sets inactivity in minutes. Try 15 to save battery, 30 for daily use or 60 for longer breaks. Disable for manual control. Zero-minute behavior is uncertain.",
+    "field": "min",
+    "limits": [
+      0,
+      1092
+    ],
+    "presets": [
+      5,
+      10,
+      15,
+      30,
+      60,
+      120
+    ]
+  }
+}

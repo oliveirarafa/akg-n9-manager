@@ -1,0 +1,446 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: AKG N9 Manager 0.1.0\n"
+"Language: pt_BR\n"
+"PO-Revision-Date: 2026-12-19 00:00+0000\n"
+"Last-Translator: AKG N9 Manager contributors\n"
+"Language-Team: Brazilian Portuguese\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid " min"
+msgstr " min"
+
+msgid "%1 copy"
+msgstr "Cópia de %1"
+
+msgid "%1 min"
+msgstr "%1 min"
+
+msgid "Absolute path to N9Ctrl (empty for automatic detection)"
+msgstr "Caminho absoluto do N9Ctrl (vazio para detecção automática)"
+
+msgid "Advanced"
+msgstr "Avançado"
+
+msgid "Allow Smart Talk over the dongle"
+msgstr "Permitir Smart Talk pelo dongle"
+
+msgid "Allow experimental Hi-Res and audio processing combination"
+msgstr "Permitir combinação experimental de Hi-Res com processamento de áudio"
+
+msgid "Allow experimental settings"
+msgstr "Permitir ajustes experimentais"
+
+msgid "Another instance is using the dongle"
+msgstr "Outra instância está usando o dongle"
+
+msgid "Apply the experimental setting %1?"
+msgstr "Aplicar o ajuste experimental %1?"
+
+msgid "Audio"
+msgstr "Áudio"
+
+msgid "Automatic backups to keep"
+msgstr "Quantidade de backups automáticos a manter"
+
+msgid "Backend"
+msgstr "Backend"
+
+msgid "Background battery interval (seconds)"
+msgstr "Intervalo da bateria em segundo plano (segundos)"
+
+msgid "Backup"
+msgstr "Backup"
+
+msgid "Battery"
+msgstr "Bateria"
+
+msgid "Battery only"
+msgstr "Apenas bateria"
+
+msgid "Battery · %1"
+msgstr "Bateria · %1"
+
+msgid "Built-in profiles are editable suggestions. Preview the differences before applying."
+msgstr "Os perfis predefinidos são sugestões editáveis. Revise as diferenças antes de aplicar."
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Catalog language"
+msgstr "Idioma do catálogo"
+
+msgid "Center"
+msgstr "Centralizar"
+
+msgid "Changes confirmed"
+msgstr "Alterações confirmadas"
+
+msgid "Changing Hi-Res will restart the AKG N9 Hybrid and temporarily interrupt audio. Continue?"
+msgstr "Alterar o modo Hi-Res reiniciará seu AKG N9 Hybrid e interromperá temporariamente o áudio. Deseja continuar?"
+
+msgid "Changing audio source may interrupt the dongle connection. Continue?"
+msgstr "A mudança de fonte pode interromper a conexão pelo dongle. Deseja continuar?"
+
+msgid "Communication timed out"
+msgstr "A comunicação excedeu o tempo limite"
+
+msgid "Compact"
+msgstr "Compacto"
+
+msgid "Confirm changes"
+msgstr "Confirmar alterações"
+
+msgid "Confirmed · %1"
+msgstr "Confirmadas · %1"
+
+msgid "Connected"
+msgstr "Conectado"
+
+msgid "Connection and communication events"
+msgstr "Eventos de conexão e comunicação"
+
+msgid "Custom"
+msgstr "Personalizado"
+
+msgid "Custom duration in minutes"
+msgstr "Duração personalizada em minutos"
+
+msgid "Delete or restore preset"
+msgstr "Excluir ou restaurar perfil predefinido"
+
+msgid "Demonstration scenario"
+msgstr "Cenário de demonstração"
+
+msgid "Demonstration · simulated device"
+msgstr "Demonstração · dispositivo simulado"
+
+msgid "Detailed"
+msgstr "Detalhado"
+
+msgid "Device state changed. Preview again."
+msgstr "O estado do fone mudou. Faça uma nova prévia."
+
+msgid "Diagnostics"
+msgstr "Diagnóstico"
+
+msgid "Disable noise control"
+msgstr "Desativar controle de ruído"
+
+msgid "Dongle unavailable"
+msgstr "Dongle indisponível"
+
+msgid "Duplicate"
+msgstr "Duplicar"
+
+msgid "Edit"
+msgstr "Editar"
+
+msgid "Enable ANC"
+msgstr "Ativar ANC"
+
+msgid "Enable ambient mode"
+msgstr "Ativar modo ambiente"
+
+msgid "Enable demonstration mode"
+msgstr "Ativar modo de demonstração"
+
+msgid "Enable notifications"
+msgstr "Ativar notificações"
+
+msgid "English"
+msgstr "Inglês"
+
+msgid "Experimental"
+msgstr "Experimental"
+
+msgid "Explanatory"
+msgstr "Explicativo"
+
+msgid "Export device backup"
+msgstr "Exportar backup do fone"
+
+msgid "Export profiles"
+msgstr "Exportar perfis"
+
+msgid "Failed · %1"
+msgstr "Falharam · %1"
+
+msgid "Favorite"
+msgstr "Favorito"
+
+msgid "File operation completed"
+msgstr "Operação com arquivo concluída"
+
+msgid "First battery warning (%)"
+msgstr "Primeiro alerta de bateria (%)"
+
+msgid "Full background refresh interval (seconds)"
+msgstr "Intervalo da leitura completa em segundo plano (segundos)"
+
+msgid "General"
+msgstr "Geral"
+
+msgid "Headset did not respond"
+msgstr "O fone não respondeu"
+
+msgid "Headset offline"
+msgstr "Fone desconectado"
+
+msgid "Headset restart"
+msgstr "Reinicialização do fone"
+
+msgid "Help"
+msgstr "Ajuda"
+
+msgid "Help detail"
+msgstr "Nível de ajuda"
+
+msgid "Help for %1"
+msgstr "Ajuda para %1"
+
+msgid "Hide unavailable battery"
+msgstr "Ocultar bateria indisponível"
+
+msgid "Hide widget when disconnected"
+msgstr "Ocultar widget quando desconectado"
+
+msgid "Icon"
+msgstr "Ícone"
+
+msgid "Icon and battery"
+msgstr "Ícone e bateria"
+
+msgid "Icon and noise mode"
+msgstr "Ícone e modo de ruído"
+
+msgid "Icon, battery and noise mode"
+msgstr "Ícone, bateria e modo de ruído"
+
+msgid "Import profiles"
+msgstr "Importar perfis"
+
+msgid "Incompatible N9Ctrl response"
+msgstr "Resposta incompatível do N9Ctrl"
+
+msgid "Incomplete status"
+msgstr "Estado incompleto"
+
+msgid "Invalid JSON"
+msgstr "JSON inválido"
+
+msgid "JSON files (*.json)"
+msgstr "Arquivos JSON (*.json)"
+
+msgid "Last confirmed · %1"
+msgstr "Último valor confirmado · %1"
+
+msgid "Last sync · %1"
+msgstr "Última sincronização · %1"
+
+msgid "List automatic backups"
+msgstr "Listar backups automáticos"
+
+msgid "Low battery warnings"
+msgstr "Alertas de bateria baixa"
+
+msgid "Low battery · %1%"
+msgstr "Bateria baixa · %1%"
+
+msgid "Microphone and calls"
+msgstr "Microfone e chamadas"
+
+msgid "Middle click cycles noise modes"
+msgstr "Clique do meio alterna os modos de ruído"
+
+msgid "Mouse wheel adjusts the active noise level"
+msgstr "Roda do mouse ajusta a intensidade de ruído"
+
+msgid "Move profile up"
+msgstr "Mover perfil para cima"
+
+msgid "N9Ctrl or its helper was not found"
+msgstr "N9Ctrl ou helper indisponível"
+
+msgid "New profile"
+msgstr "Novo perfil"
+
+msgid "Noise control"
+msgstr "Controle de ruído"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Notifications"
+msgstr "Notificações"
+
+msgid "Off"
+msgstr "Desativado"
+
+msgid "On"
+msgstr "Ativado"
+
+msgid "Open KDE Audio Settings"
+msgstr "Abrir configurações de áudio do KDE"
+
+msgid "Open popup refresh interval (seconds)"
+msgstr "Intervalo de atualização com popup aberto (segundos)"
+
+msgid "Operation failed"
+msgstr "Falha na operação"
+
+msgid "Operation pending"
+msgstr "Operação pendente"
+
+msgid "Panel display"
+msgstr "Formato do indicador"
+
+msgid "Partial profile"
+msgstr "Aplicação parcial de perfil"
+
+msgid "Pending · %1"
+msgstr "Pendentes · %1"
+
+msgid "Permission denied"
+msgstr "Permissão negada"
+
+msgid "Popup width"
+msgstr "Largura do popup"
+
+msgid "Português (Brasil)"
+msgstr "Português (Brasil)"
+
+msgid "Preview and restore device backup"
+msgstr "Visualizar e restaurar backup do fone"
+
+msgid "Preview restoration of previous values"
+msgstr "Prévia da restauração dos valores anteriores"
+
+msgid "Profile name"
+msgstr "Nome do perfil"
+
+msgid "Profile results"
+msgstr "Resultados de perfis"
+
+msgid "Profile · %1"
+msgstr "Perfil · %1"
+
+msgid "Profiles"
+msgstr "Perfis"
+
+msgid "Quick profile"
+msgstr "Perfil rápido"
+
+msgid "Reading headset"
+msgstr "Consultando o fone"
+
+msgid "Reconnecting"
+msgstr "Reconectando"
+
+msgid "Refresh"
+msgstr "Atualizar"
+
+msgid "Refresh status"
+msgstr "Atualizar status"
+
+msgid "Rejected change"
+msgstr "Alteração rejeitada"
+
+msgid "Remove the saved profile %1?"
+msgstr "Remover o perfil salvo %1?"
+
+msgid "Save current state as a profile"
+msgstr "Salvar estado atual como perfil"
+
+msgid "Save profile"
+msgstr "Salvar perfil"
+
+msgid "Second battery warning (%)"
+msgstr "Segundo alerta de bateria (%)"
+
+msgid "Section"
+msgstr "Seção"
+
+msgid "Select %1 to adjust"
+msgstr "Selecione %1 para ajustar"
+
+msgid "Select a JSON file"
+msgstr "Selecionar um arquivo JSON"
+
+msgid "Select the settings this profile changes. Unselected settings keep their current value."
+msgstr "Selecione as configurações que o perfil altera. As demais preservam o valor atual."
+
+msgid "Show original English names"
+msgstr "Mostrar nomes originais em inglês"
+
+msgid "Show raw status JSON in diagnostics"
+msgstr "Mostrar JSON bruto no diagnóstico"
+
+msgid "Some changes could not be confirmed"
+msgstr "Algumas alterações não foram confirmadas"
+
+msgid "System"
+msgstr "Sistema"
+
+msgid "System language"
+msgstr "Idioma do sistema"
+
+msgid "The current state already matches."
+msgstr "O estado atual já corresponde à seleção."
+
+msgid "Theme icon name"
+msgstr "Nome do ícone do tema"
+
+msgid "Third battery warning (%)"
+msgstr "Terceiro alerta de bateria (%)"
+
+msgid "This setting is unavailable"
+msgstr "Este ajuste está indisponível"
+
+msgid "This setting requires a compatible mode or experimental permission"
+msgstr "Este ajuste exige um modo compatível ou permissão experimental"
+
+msgid "Timeout"
+msgstr "Tempo limite"
+
+msgid "USB access denied. Check the N9Ctrl udev rule."
+msgstr "Acesso USB negado. Verifique a regra udev do N9Ctrl."
+
+msgid "USB dongle unavailable"
+msgstr "Dongle USB indisponível"
+
+msgid "Unavailable"
+msgstr "Indisponível"
+
+msgid "Unavailable with the current settings"
+msgstr "Indisponível com os ajustes atuais"
+
+msgid "Unknown value"
+msgstr "Valor desconhecido"
+
+msgid "Widget settings"
+msgstr "Configurações do widget"
+
+msgid "Noise"
+msgstr "Ruído"
+
+msgid "Calls"
+msgstr "Chamadas"
+
+msgid "More sections"
+msgstr "Mais seções"
+
+msgid "Preferences imported"
+msgstr "Preferências importadas"
+
+msgid "Export widget preferences"
+msgstr "Exportar preferências do widget"
+
+msgid "Import widget preferences"
+msgstr "Importar preferências do widget"
+
+msgid "Identify N9Ctrl"
+msgstr "Identificar N9Ctrl"

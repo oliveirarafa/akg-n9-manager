@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0">
+  <group name="General">
+    <entry name="language" type="String">
+      <default>auto</default>
+    </entry>
+    <entry name="indicator" type="Int">
+      <default>3</default>
+    </entry>
+    <entry name="hideBattery" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="hideDisconnected" type="Bool">
+      <default>false</default>
+    </entry>
+    <entry name="popupWidth" type="Int">
+      <default>420</default>
+    </entry>
+    <entry name="middle" type="Bool">
+      <default>false</default>
+    </entry>
+    <entry name="wheel" type="Bool">
+      <default>false</default>
+    </entry>
+    <entry name="foreground" type="Int">
+      <default>10</default>
+    </entry>
+    <entry name="background" type="Int">
+      <default>40</default>
+    </entry>
+    <entry name="fullInterval" type="Int">
+      <default>60</default>
+    </entry>
+    <entry name="notifications" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="connectionAlerts" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="profileAlerts" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="batteryAlerts" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="warning" type="Int">
+      <default>20</default>
+    </entry>
+    <entry name="critical" type="Int">
+      <default>10</default>
+    </entry>
+    <entry name="reserve" type="Int">
+      <default>5</default>
+    </entry>
+    <entry name="helpLevel" type="Int">
+      <default>1</default>
+    </entry>
+    <entry name="original" type="Bool">
+      <default>false</default>
+    </entry>
+    <entry name="executable" type="String">
+      <default></default>
+    </entry>
+    <entry name="retention" type="Int">
+      <default>10</default>
+    </entry>
+    <entry name="demo" type="Bool">
+      <default>false</default>
+    </entry>
+    <entry name="scenario" type="String">
+      <default>normal</default>
+    </entry>
+    <entry name="experimental" type="Bool">
+      <default>false</default>
+    </entry>
+    <entry name="combination" type="Bool">
+      <default>false</default>
+    </entry>
+    <entry name="smart" type="Bool">
+      <default>false</default>
+    </entry>
+    <entry name="showRaw" type="Bool">
+      <default>false</default>
+    </entry>
+  </group>
+</kcfg>

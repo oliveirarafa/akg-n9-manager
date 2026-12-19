@@ -1,0 +1,17 @@
+# Arquitetura
+
+`PlasmoidItem` usa componentes Plasma e Kirigami. `Compact.qml` cuida do painel, `Full.qml` do popup, `Setting.qml` dos controles e da ajuda e `ProfileEditor.qml` do editor. `Controller.qml` acompanha a representação, o estado confirmado e a operação pendente.
+
+O helper Python usa somente a biblioteca padrão. Para esta versão, `Plasma5Support.DataSource` executa o helper de forma assíncrona. O argumento de transporte contém JSON codificado em hexadecimal. A validação no helper limita cada operação, chave, faixa, enumeração e tipo. O binário N9Ctrl é iniciado com uma lista de argumentos e sem shell. O caminho absoluto é uma preferência local explícita. Arquivos JSON importados passam por validação e não definem executáveis.
+
+O helper serializa por sessão com bloqueio de arquivo e consolida leituras recentes em cache compartilhado no diretório de execução XDG. Um bloqueio ocupado devolve o último estado disponível. As instâncias seguintes recebem alterações via cache ou nova leitura. Uma CLI aberta fora do widget pode disputar o dongle, pois o N9Ctrl externo não participa desse bloqueio.
+
+O helper distingue campos ausentes, desconhecidos e confirmados. Leituras que falham preservam o último valor com qualidade desatualizada. A interface nunca mostra esse cache como uma leitura atual. A compatibilidade usa validação dos tipos dos campos conhecidos e ignora chaves extras. O catálogo central também fornece as informações de apresentação, opções, permissões, confirmação e dependências.
+
+Uma escrita lê o estado antes da alteração e valida novamente após a execução. Operações em massa geram backup automático, aplicam somente diferenças e param após a primeira falha de comando. Cada relatório registra valores confirmados, falhas e pendências. Uma alteração para desativar Hi-Res vem antes de ajustes que dependem dele. A ativação vem por último. O retorno é confirmado por leitura, com tentativas espaçadas. Os níveis de ruído exigem o modo correspondente e o plano restaura o modo final. Se uma etapa intermediária falhar, o helper tenta restaurar o modo inicial.
+
+A prévia de backup usa `n9ctrl import --dry-run --allow-reboot` com o JSON local. A confirmação volta a calcular as diferenças e executa as operações individualmente por meio do mesmo plano dos perfis. Isso mantém as restrições experimentais e permite relatório por campo. A exportação usa `n9ctrl export`. A restauração não altera a fonte, bateria ou ganho de microfone.
+
+Perfis próprios usam JSON versionado em `XDG_STATE_HOME`. Preferências do widget são armazenadas pelo Plasma e podem ser exportadas em JSON versionado. Preferências de confiança local, como o caminho do executável e as liberações experimentais, ficam fora desse arquivo. Backups automáticos são gravados atomicamente e sujeitos à retenção configurada. A demonstração tem estado, bloqueio, perfis e backups próprios.
+
+Uma evolução prevista é substituir o transporte de compatibilidade por uma interface de sessão D-Bus, mantendo o catálogo e a separação entre apresentação e estado.

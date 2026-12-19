@@ -1,0 +1,38 @@
+# Relatório de testes
+
+## 19 de dezembro de 2026
+
+| Ensaio | Resultado |
+| --- | --- |
+| N9Ctrl instalado | Leitura real de `status --json`, `battery`, `source` e `export` |
+| Hardware | Bateria lida em 100%. Trocas ANC → Ambiente → Desativado → ANC confirmadas com estado JSON novo. Modo inicial ANC restaurado |
+| Python + N9Ctrl simulado | 11 testes. Validação, todos os campos graváveis simulados, reconexão Hi-Res simulada, falha parcial, timeout, campos ausentes, JSON inválido, cache, bloqueio, restauração e arquivos de perfis |
+| Qt Quick Test | 3 casos. Ajuda em português e inglês, seleção por teclado, indisponibilidade do controle e invariantes dos perfis |
+| Pacote Plasma | Instalação, atualização e remoção via `kpackagetool6` em diretórios XDG isolados |
+| Plasma Wayland | Abertura em `plasmawindowed` e consulta pelo helper instalado em XDG isolado |
+
+O teste físico verifica a leitura de volta pelo protocolo. A comparação acústica e os demais campos físicos ainda precisam da validação manual abaixo.
+
+## Desempenho observado
+
+Medições pontuais no Fedora KDE 45, com o fone disponível. `n9ctrl status --json` levou 3,195 s de relógio, com 0,01 s em modo usuário e 0,03 s em modo kernel. `n9ctrl battery` levou 0,93 s e usou 7.508 KiB de RSS máximo. `n9ctrl export` levou 3,16 s e usou 8.008 KiB de RSS máximo.
+
+Os padrões são 10 s com popup aberto, 40 s para a bateria fora do popup e 60 s como idade mínima para a próxima leitura completa em segundo plano. O teste de bloqueio confirmou exclusão entre helper concorrente e sessão ocupada. A medição prolongada de CPU e memória do Plasma, incluindo várias instâncias no painel, continua pendente.
+
+## Checklist manual com hardware
+
+Antes de alterar um campo, faça backup e anote o valor inicial. Após cada alteração, confira a nova leitura, verifique o efeito físico e restaure o valor original. Para os testes de fonte e Hi-Res, confirme a interrupção de áudio no diálogo antes de prosseguir.
+
+- [x] Consultar bateria, fonte USB, status completo e exportação.
+- [x] Alternar os três modos de ruído e restaurar o modo inicial.
+- [ ] Verificar intensidades ANC e ambiente, ANC adaptativo, compensação e direção do balanço.
+- [ ] Verificar níveis ANC enquanto o adaptativo está ativo.
+- [ ] Validar Hi-Res e reconexão, áudio espacial, EQ dinâmico e proteção auditiva.
+- [ ] Validar perfil interno, otimizador de volume e efeitos de voz recebida e enviada.
+- [ ] Conferir leitura de ganho do microfone e abertura das configurações de áudio do KDE.
+- [ ] Avaliar experimentalmente otimizador de conversas e Smart Talk nas fontes disponíveis.
+- [ ] Verificar avisos por voz, tempo de desligamento e preservação do tempo quando desativado.
+- [ ] Trocar a fonte com confirmação, observar a desconexão e retornar ao dongle.
+- [ ] Testar perfil com os dois níveis de ruído, reinicialização, alteração externa e recuperação de uma restauração parcial.
+- [ ] Testar painel horizontal e vertical, temas claro e escuro, escala fracionária, traduções e teclado.
+- [ ] Testar entrega e histerese de notificações com limiares configuráveis.

@@ -1,0 +1,8 @@
+[Global]
+IconName=audio-headphones
+Name=AKG N9 Manager
+
+[Event/notification]
+Name=Headset alert
+Name[pt_BR]=Alerta do fone
+Action=Popup

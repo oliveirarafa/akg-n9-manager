@@ -1,0 +1,42 @@
+{
+  "device": "AKG N9 Hybrid",
+  "dongle": true,
+  "headset": true,
+  "battery": 100,
+  "mode": "anc",
+  "updated": "12:44",
+  "settings": {
+    "amb_level": 7,
+    "anc_adapt": 1,
+    "anc_level": 7,
+    "audio3d": {
+      "on": 1,
+      "type": 3
+    },
+    "audio_mode": 8,
+    "auto_comp": 1,
+    "auto_off": {
+      "min": 15,
+      "on": true
+    },
+    "balance": {
+      "level": 100,
+      "on": 0
+    },
+    "chat_opt": 1,
+    "eq_bass": 0,
+    "hires": 1,
+    "limiter": 1,
+    "mic_effect": 3,
+    "mic_gain": 0,
+    "safesound": 1,
+    "smart_talk": {
+      "latency": 5,
+      "on": 0
+    },
+    "sound_effect": 5,
+    "source": 1,
+    "voice_prompt": 0
+  },
+  "rec_loaded": true
+}

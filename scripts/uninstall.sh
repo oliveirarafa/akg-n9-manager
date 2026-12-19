@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+id=io.github.akgn9manager.plasmoid
+if kpackagetool6 --type Plasma/Applet --show "$id" >/dev/null 2>&1; then
+    kpackagetool6 --type Plasma/Applet --remove "$id"
+fi
+prefix="${XDG_DATA_HOME:-$HOME/.local/share}/akg-n9-manager"
+if [[ $(readlink -- "$HOME/.local/bin/akg-n9-manager" || true) == "$prefix/manager.py" ]]; then
+    rm -- "$HOME/.local/bin/akg-n9-manager"
+fi
+rm -f -- "$prefix/manager.py" "$prefix/catalog.json" "$prefix/demo.json" "$prefix/preferences.json"
+rm -f -- "${XDG_DATA_HOME:-$HOME/.local/share}/knotifications6/akg-n9-manager.notifyrc"
+rmdir -- "$prefix" 2>/dev/null || true

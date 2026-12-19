@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd -- "$(dirname -- "$0")/.."
+target="$PWD/akg-n9-manager.plasmoid"
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+cp -a package/. "$tmp/"
+if command -v msgfmt >/dev/null && [[ -f po/pt_BR/widget.po ]]; then
+    mkdir -p "$tmp/contents/locale/pt_BR/LC_MESSAGES"
+    msgfmt --check -o "$tmp/contents/locale/pt_BR/LC_MESSAGES/plasma_applet_io.github.akgn9manager.plasmoid.mo" po/pt_BR/widget.po
+fi
+(cd "$tmp" && zip -q -r widget.zip metadata.json contents)
+mv -- "$tmp/widget.zip" "$target"
+printf '%s\n' "$target"

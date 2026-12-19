@@ -1,0 +1,131 @@
+{
+  "language": {
+    "type": "String",
+    "default": "auto",
+    "options": [
+      "auto",
+      "pt",
+      "en"
+    ]
+  },
+  "indicator": {
+    "type": "Int",
+    "default": 3,
+    "limits": [
+      0,
+      4
+    ]
+  },
+  "hideBattery": {
+    "type": "Bool",
+    "default": true
+  },
+  "hideDisconnected": {
+    "type": "Bool",
+    "default": false
+  },
+  "popupWidth": {
+    "type": "Int",
+    "default": 420,
+    "limits": [
+      330,
+      700
+    ]
+  },
+  "middle": {
+    "type": "Bool",
+    "default": false
+  },
+  "wheel": {
+    "type": "Bool",
+    "default": false
+  },
+  "foreground": {
+    "type": "Int",
+    "default": 10,
+    "limits": [
+      5,
+      600
+    ]
+  },
+  "background": {
+    "type": "Int",
+    "default": 40,
+    "limits": [
+      5,
+      600
+    ]
+  },
+  "fullInterval": {
+    "type": "Int",
+    "default": 60,
+    "limits": [
+      15,
+      900
+    ]
+  },
+  "notifications": {
+    "type": "Bool",
+    "default": true
+  },
+  "connectionAlerts": {
+    "type": "Bool",
+    "default": true
+  },
+  "profileAlerts": {
+    "type": "Bool",
+    "default": true
+  },
+  "batteryAlerts": {
+    "type": "Bool",
+    "default": true
+  },
+  "warning": {
+    "type": "Int",
+    "default": 20,
+    "limits": [
+      1,
+      99
+    ]
+  },
+  "critical": {
+    "type": "Int",
+    "default": 10,
+    "limits": [
+      1,
+      99
+    ]
+  },
+  "reserve": {
+    "type": "Int",
+    "default": 5,
+    "limits": [
+      1,
+      99
+    ]
+  },
+  "helpLevel": {
+    "type": "Int",
+    "default": 1,
+    "limits": [
+      0,
+      2
+    ]
+  },
+  "original": {
+    "type": "Bool",
+    "default": false
+  },
+  "retention": {
+    "type": "Int",
+    "default": 10,
+    "limits": [
+      1,
+      100
+    ]
+  },
+  "showRaw": {
+    "type": "Bool",
+    "default": false
+  }
+}

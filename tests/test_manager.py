@@ -1,0 +1,151 @@
+import fcntl
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "backend"))
+import manager
+
+
+class ManagerTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        for key, value in {"BASE": self.root, "RUNTIME": self.root / "runtime"}.items():
+            patcher = patch.object(manager, key, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        env = patch.dict(os.environ, {"AKG_FAKE_STATE": str(self.root / "device.json")})
+        env.start()
+        self.addCleanup(env.stop)
+        self.options = dict(executable=str(HERE / "fake_n9ctrl.py"))
+        self.original = json.loads((HERE / "fixtures/status.json").read_text())
+
+    def call(self, op, **options):
+        return manager.dispatch(dict(self.options, op=op, **options))
+
+    def test_status_unknown_missing_and_zero(self):
+        self.original["settings"].pop("anc_adapt")
+        self.original["settings"]["source"] = 42
+        self.original["battery"] = 0
+        result = manager.status(self.original)
+        self.assertEqual(result["values"]["battery"], 0)
+        self.assertEqual(result["values"]["mic_gain"], 0)
+        self.assertEqual(result["quality"]["anc_adapt"], "missing")
+        self.assertEqual(result["quality"]["source"], "unknown")
+        self.assertEqual(result["values"]["auto_off"], {"on": 1, "min": 15})
+
+    def test_allowlist(self):
+        for key, value in [("mode", "anc;true"), ("battery", 1), ("mic_gain", 0),
+                           ("anc_level", 8), ("safesound", 4), ("source", True),
+                           ("audio3d", {"on": 1, "type": 9}), ("mode", "--help")]:
+            with self.subTest(key=key, value=value), self.assertRaises(ValueError):
+                manager.arguments(key, value)
+        self.assertEqual(manager.arguments("hires", 1), ["set", "hires", "1", "-y"])
+        self.assertEqual(manager.arguments("audio3d", {"on": 0, "type": 3}), ["set", "audio3d", "off", "3"])
+
+    def test_poll_cache_backoff_and_invalid_json(self):
+        first = self.call("poll")
+        self.assertEqual(first["values"]["battery"], 100)
+        with patch.dict(os.environ, {"AKG_FAKE_CASE": "invalid"}):
+            self.assertEqual(first, self.call("poll"))
+            stale = self.call("poll", force=True)
+            self.assertEqual(stale["state"], "incompatible")
+            self.assertEqual(stale["quality"]["battery"], "stale")
+            self.assertEqual(stale["backoff"], 10)
+            self.assertEqual(self.call("poll", force=True)["backoff"], 20)
+        self.assertEqual(self.call("poll", force=True)["state"], "connected")
+
+    def test_timeout(self):
+        backend = manager.Backend(self.options)
+        with patch.dict(os.environ, {"AKG_FAKE_CASE": "timeout"}):
+            with self.assertRaises(manager.Failure) as error:
+                backend.run(["battery"], timeout=0.1)
+        self.assertEqual(error.exception.code, "timeout")
+
+    def test_lock(self):
+        self.call("poll")
+        with (manager.RUNTIME / "physical.lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            reply = self.call("poll", force=True)
+        self.assertEqual(reply["state"], "busy")
+        self.assertEqual(reply["cached"]["state"], "connected")
+
+    def test_all_writable_fields(self):
+        writes = dict(
+            hires=0, source=0, mode="ambient", amb_level=5,
+            anc_adapt=0, auto_comp=0, balance={"on": 1, "level": 84},
+            audio3d={"on": 0, "type": 3}, eq_bass=1, safesound=0, limiter=0,
+            audio_mode=9, sound_effect=7, mic_effect=2, chat_opt=0,
+            smart_talk={"on": 1, "latency": 10}, voice_prompt=1,
+            auto_off={"on": 0, "min": 15}
+        )
+        with patch.object(manager.time, "sleep"):
+            for key, value in writes.items():
+                with self.subTest(key=key):
+                    result = self.call("set", changes={key: value}, confirmed=True, experimental=True, smart=True)
+                    self.assertTrue(result["ok"], result)
+                    self.assertEqual(result["values"][key], value)
+            self.assertTrue(self.call("set", changes={"mode": "anc"})["ok"])
+            self.assertEqual(self.call("set", changes={"anc_level": 3})["values"]["anc_level"], 3)
+
+    def test_profile_order_and_partial(self):
+        changes = dict(anc_level=5, amb_level=4, mode="off", anc_adapt=0, auto_comp=0)
+        diff = self.call("preview", changes=changes)["diff"]
+        with patch.dict(os.environ, {"AKG_FAKE_CASE": "partial"}):
+            result = self.call("apply", changes=changes, expected=diff, confirmed=True)
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["report"]["failed"], ["auto_comp"])
+        self.assertIn("anc_level", result["report"]["pending"])
+        result = self.call("apply", changes=changes, expected=self.call("preview", changes=changes)["diff"], confirmed=True)
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["values"]["mode"], "off")
+        self.assertEqual(result["values"]["anc_level"], 5)
+        self.assertEqual(result["values"]["amb_level"], 4)
+
+    def test_backup_roundtrip_and_preview_guard(self):
+        file = (self.root / "backup.json").as_uri()
+        self.assertTrue(self.call("export", file=file)["ok"])
+        self.assertTrue(self.call("set", changes={"voice_prompt": 1})["ok"])
+        expected = self.call("backup_preview", file=file)
+        self.assertEqual(expected["diff"], {"voice_prompt": 0})
+        self.assertEqual(self.call("backup_apply", file=file, expected={}, confirmed=True)["state"], "changed")
+        result = self.call("backup_apply", file=file, expected=expected["diff"], confirmed=True)
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["values"]["voice_prompt"], 0)
+
+    def test_profiles_files(self):
+        profiles = [dict(id="daily", name="Diário", icon="audio-headphones", favorite=True, changes={"mode": "anc"})]
+        result = self.call("profiles_save", profiles=profiles)
+        self.assertEqual(result["profiles"], profiles)
+        file = (self.root / "prof.json").as_uri()
+        self.call("profiles_export", file=file)
+        self.call("profiles_save", profiles=[])
+        self.assertEqual(self.call("profiles_import", file=file)["profiles"], profiles)
+
+    def test_preferences_file_and_local_trust(self):
+        file = (self.root / "preferences.json").as_uri()
+        values = {"popupWidth": 420, "language": "pt", "notifications": False}
+        self.assertTrue(self.call("preferences_export", file=file, settings=values)["ok"])
+        self.assertEqual(self.call("preferences_import", file=file)["preferences"], values)
+        for forbidden in ("executable", "experimental", "demo"):
+            with self.subTest(forbidden=forbidden), self.assertRaises(ValueError):
+                manager.preferences({forbidden: True})
+
+    def test_disconnect_during_write_and_reconnect(self):
+        with patch.dict(os.environ, {"AKG_FAKE_CASE": "offline_after_write"}):
+            result = self.call("set", changes={"voice_prompt": 1})
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["state"], "offline")
+        self.assertEqual(result["quality"]["mode"], "stale")
+        self.assertEqual(self.call("poll", force=True)["values"]["voice_prompt"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
