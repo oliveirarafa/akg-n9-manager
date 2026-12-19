@@ -10,6 +10,12 @@ ColumnLayout {
     required property var profiles
     property var rules: []
     property var result: null
+    property var monitor: ({})
+    property var timing: ({enabled: false, activation: 5, release: 20, hold: 30})
+    function refreshMonitor() {
+        if (!controller.inFlight)
+            controller.send("context_monitor_status")
+    }
     property bool loaded: false
     property int editing: -1
     property var kinds: ["playback", "capture", "mpris"]
@@ -35,12 +41,26 @@ ColumnLayout {
                 root.loaded = true
                 if (op === "context_save")
                     root.result = null
+                else if (root.visible)
+                    Qt.callLater(root.refreshMonitor)
+            }
+            if (result.monitor) {
+                root.monitor = result.monitor
+                if (JSON.stringify(root.timing) !== JSON.stringify(result.monitor.settings))
+                    root.timing = result.monitor.settings
             }
             if (op === "context_simulate" && result.ok)
                 root.result = result
         }
     }
     onVisibleChanged: if (visible) Qt.callLater(() => controller.send("context_rules"))
+    Timer {
+        interval: 2000
+        running: root.visible && root.timing.enabled && !root.controller.settings.demo
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: root.refreshMonitor()
+    }
     Kirigami.Heading { text: "Automações · Simulação"; level: 2 }
     PC.Label {
         Layout.fillWidth: true
@@ -74,6 +94,49 @@ ColumnLayout {
                     root.result.missing.length ? "Indisponível: " + root.result.missing.join(", ") : ""]
                     .filter(Boolean).join("\n\n")
         }
+    }
+    Kirigami.Heading { text: "Observação contínua"; level: 3 }
+    PC.Label {
+        Layout.fillWidth: true
+        wrapMode: Text.WordWrap
+        textFormat: Text.PlainText
+        text: root.monitor.paused ? "Observação suspensa" : root.monitor.suggestion
+            ? "Sugestão estável: " + root.label(root.monitor.suggestion.profile) + " · " + root.monitor.suggestion.rule
+            : root.monitor.candidate ? "Aguardando estabilidade: " + root.label(root.monitor.candidate.profile)
+            : root.monitor.running ? "Observando atividades" : "Observação desligada"
+    }
+    PC.CheckBox {
+        id: watchEnabled
+        text: "Observar eventos em segundo plano"
+        checked: root.timing.enabled
+        enabled: !root.controller.settings.demo
+    }
+    GridLayout {
+        columns: 2
+        PC.Label { text: "Ativação (s)" }
+        QQC.SpinBox { id: activation; from: 0; to: 60; value: root.timing.activation; editable: true }
+        PC.Label { text: "Tolerância ao encerrar (s)" }
+        QQC.SpinBox { id: release; from: 0; to: 120; value: root.timing.release; editable: true }
+        PC.Label { text: "Permanência mínima (s)" }
+        QQC.SpinBox { id: hold; from: 0; to: 300; value: root.timing.hold; editable: true }
+    }
+    PC.Button {
+        text: "Salvar observação"
+        enabled: !root.controller.inFlight && !root.controller.settings.demo
+        onClicked: root.controller.send("context_monitor_config", {settings: {
+            enabled: watchEnabled.checked, activation: activation.value, release: release.value, hold: hold.value
+        }})
+    }
+    PC.ComboBox {
+        Layout.fillWidth: true
+        implicitWidth: Kirigami.Units.gridUnit * 14
+        model: ["Retomar agora", "Suspender 15 minutos", "Suspender 30 minutos",
+                "Suspender 1 hora", "Suspender até o próximo login"]
+        enabled: !root.controller.inFlight && root.timing.enabled
+        Accessible.name: "Suspensão da observação"
+        displayText: "Suspender ou retomar"
+        onActivated: index => root.controller.send("context_monitor_pause",
+            {duration: [0, 15, 30, 60, "session"][index]})
     }
     PC.ComboBox {
         Layout.fillWidth: true

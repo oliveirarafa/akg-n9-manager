@@ -8,7 +8,8 @@ Item {
     property bool expanded: false
     property bool inFlight: false
     property var queued: null
-    readonly property bool busy: queued !== null || (inFlight && operation !== "poll" && operation !== "profiles")
+    readonly property bool backgroundOperation: ["poll", "profiles", "context_monitor_status"].includes(operation)
+    readonly property bool busy: queued !== null || (inFlight && !backgroundOperation)
     property var snapshot: ({state: "starting", values: {}, quality: {}})
     property var catalog: ({})
     property var preferenceKeys: []
@@ -64,7 +65,7 @@ Item {
             retention: settings.retention
         }, options || {})
         if (inFlight) {
-            if (op !== "poll" && !queued && (operation === "poll" || operation === "profiles"))
+            if (op !== "poll" && op !== "context_monitor_status" && !queued && backgroundOperation)
                 queued = request
             return
         }
@@ -186,6 +187,8 @@ Item {
     Component.onCompleted: send("catalog")
     onCompleted: (op, result) => {
         if (op === "catalog")
+            Qt.callLater(() => send("context_monitor_status"))
+        else if (op === "context_monitor_status" && snapshot.state === "starting")
             Qt.callLater(() => poll(true))
     }
 }

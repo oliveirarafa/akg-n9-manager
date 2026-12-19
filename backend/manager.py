@@ -13,6 +13,7 @@ import time
 from urllib.parse import unquote, urlsplit
 
 import context_detector
+import context_monitor
 import system_audio
 
 DATA = Path(__file__).resolve().parent
@@ -470,6 +471,30 @@ class Backend:
         op = req["op"]
         if op == "catalog":
             return dict(ok=True, catalog=CATALOG, preferenceKeys=list(PREFERENCES))
+        if op in ("context_monitor_status", "context_monitor_config", "context_monitor_pause"):
+            if self.demo:
+                return dict(ok=True, monitor=dict(settings=context_monitor.DEFAULT_SETTINGS, running=False))
+            config = self.saved / "context-monitor.json"
+            pause = RUNTIME / "context-pause.json"
+            if op == "context_monitor_config":
+                save(config, context_monitor.validate_settings(req.get("settings")))
+            if op == "context_monitor_pause":
+                duration = req.get("duration")
+                if duration == "session":
+                    save(pause, {"session": True})
+                elif type(duration) is int and duration in (0, 15, 30, 60):
+                    save(pause, {"until": time.time() + duration * 60 if duration else 0})
+                else:
+                    raise ValueError("Suspensão inválida")
+            settings = context_monitor.validate_settings(read(config, context_monitor.DEFAULT_SETTINGS))
+            state = read(RUNTIME / "context-status.json", {})
+            fresh = time.time() - state.get("updated", 0) < 10
+            if settings["enabled"] and (not fresh or op == "context_monitor_config"):
+                subprocess.Popen([sys.executable, str(Path(__file__).with_name("context_monitor.py")),
+                                  str(self.saved), str(RUNTIME)], stdin=subprocess.DEVNULL,
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+            return dict(ok=True, monitor=dict(state if fresh else {}, settings=settings,
+                                              running=fresh and settings["enabled"]))
         if op in ("context_rules", "context_save", "context_simulate"):
             path = self.saved / "context-rules.json"
             if op == "context_save":

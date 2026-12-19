@@ -78,3 +78,18 @@ Os empates seguem a ordem das regras. A classificação de mpv e VLC como vídeo
 
 Referências: https://docs.pipewire.org/page_man_pw-dump_1.html e
 https://github.com/altdesktop/playerctl.
+
+### Observação contínua em simulação
+
+- [x] Observar eventos do PipeWire e acompanhar o estado do Playerctl quando instalado.
+- [x] Compartilhar um observador por sessão, ativado por preferência explícita.
+- [x] Consolidar eventos e exibir candidato e sugestão estabilizada com tempos configuráveis.
+- [x] Suspender por 15, 30 ou 60 minutos, ou até o próximo login.
+- [x] Validar exclusão de instâncias concorrentes e suspensão no Fedora.
+- [ ] Testar eventos MPRIS em tempo real com Playerctl instalado.
+- [ ] Integrar aplicação automática autorizada, estado de retorno e controle manual prioritário.
+
+O observador permanece em simulação. Ele acompanha eventos e mantém um
+estado temporário da sugestão. O painel consulta esse estado quando a página
+está visível. Não há histórico permanente de atividades. Após o login, o
+widget inicia novamente o observador somente se a opção estiver habilitada.
