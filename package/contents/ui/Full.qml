@@ -181,7 +181,7 @@ ColumnLayout {
                     controller.notification("AKG N9 Hybrid", panel.feedback)
             } else if (!result.ok && op !== "poll" && result.state) {
                 panel.feedback = controller.connection(result.state) + (result.detail ? " · " + result.detail : "")
-            } else if (result.ok && (op === "export" || op === "profiles_export" || op === "profiles_import" || op === "preferences_export")) {
+            } else if (result.ok && (op === "export" || op === "profiles_export" || op === "profiles_import" || op === "preferences_export" || op === "system_diagnostics_export")) {
                 panel.feedback = i18n("File operation completed")
             }
         }
@@ -516,6 +516,11 @@ ColumnLayout {
             ColumnLayout {
                 visible: panel.page === 6
                 Layout.fillWidth: true
+                AudioDiagnostics {
+                    Layout.fillWidth: true
+                    controller: panel.controller
+                    onExportRequested: panel.file("system_diagnostics_export", true)
+                }
                 PC.Button {
                     text: i18n("Identify N9Ctrl")
                     enabled: !controller.busy

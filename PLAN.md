@@ -154,3 +154,18 @@ destinos virtuais genéricos ficam fora da seleção para evitar loops.
 A assinatura usa eventos locais do PipeWire-Pulse. Ela ignora mudanças de
 clientes e observa somente os streams e dispositivos da aba selecionada.
 As rotas são operáveis enquanto o servidor e o stream mantêm sua identidade.
+
+### Diagnóstico de caminho físico
+
+- [x] Identificar os nós físicos do N9 Hybrid pelo VID/PID do dispositivo PipeWire e consultar acesso hidraw.
+- [x] Distinguir links conectados de links ativos, reprodução direta e reprodução processada pelo EasyEffects.
+- [x] Expor diagnóstico legível e exportação JSON sem nomes de aplicativos, mídias, caminhos, IDs ou dados de usuário.
+- [x] Confirmar no Fedora 45 que um stream silencioso chegou ao AKG físico via EasyEffects sem alterar a saída padrão.
+- [x] Confirmar que o diagnóstico detecta outra fonte alimentando o EasyEffects na configuração atual.
+- [ ] Validar captação do microfone AKG pelo EasyEffects com autorização e medir latência e XRuns.
+- [ ] Testar reconexão física e restauração em Fedora limpo.
+
+O ensaio prova os links ativos do PipeWire e a acessibilidade do dongle.
+Como foi usado um sinal silencioso, não mede qualidade sonora ou latência.
+O servidor local do EasyEffects respondeu com bypass desligado e sem nomes
+de presets carregados. O grafo não comprova equalização ativa.
