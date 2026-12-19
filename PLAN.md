@@ -188,3 +188,16 @@ de presets carregados. O grafo não comprova equalização ativa.
 - [x] Medir o período do grafo PipeWire no AKG com um stream silencioso e registrar o contador de erros observado.
 - [ ] Validar inicialização em sessão gráfica limpa com o dongle físico.
 - [ ] Medir latência total com presets ativos e sob carga.
+
+### Verificação em Fedora limpo
+
+- [x] Instalar Plasma, RPMs de áudio e N9Ctrl a partir de um contêiner Fedora 45 novo.
+- [x] Verificar sintaxe da regra udev instalada e exercício de instalação, reparo e remoção.
+- [x] Restaurar um backup sintético, preservar um preset editado e verificar criação e remoção da entrada de início do EasyEffects.
+- [x] Publicar a versão 0.2.0 com os dois arquivos da release e verificar o bundle baixado.
+- [ ] Validar um login gráfico novo, inicialização efetiva do EasyEffects, aplicação de udev e reconexão física após formatar.
+
+O contêiner roda sem o dongle e sem uma sessão gráfica do usuário. Nele
+foram verificados resolução de RPMs, compilação do backend, instalação do
+widget, arquivos de restauração e configuração de início de sessão.
+O teste reproduzível está em `tests/test-akg-fedora-provision.py` nos dotfiles.
