@@ -64,6 +64,15 @@ class ManagerTests(unittest.TestCase):
             self.assertEqual(result["report"]["applied"], ["mode"])
             self.assertEqual(result["report"]["failed"], ["EasyEffects · bypass"])
 
+    def test_context_rules_persist_and_stale_edit_is_rejected(self):
+        previous = self.call("context_rules")["rules"]
+        rules = [dict(previous[0], priority=120)]
+        self.assertTrue(self.call("context_save", rules=rules, expectedRules=previous)["ok"])
+        self.assertEqual(self.call("context_rules")["rules"], rules)
+        stale = self.call("context_save", rules=previous, expectedRules=previous)
+        self.assertEqual(stale["state"], "changed")
+        self.assertEqual(self.call("context_rules")["rules"], rules)
+
     def test_poll_cache_backoff_and_invalid_json(self):
         first = self.call("poll")
         self.assertEqual(first["values"]["battery"], 100)

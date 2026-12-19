@@ -59,3 +59,22 @@ Não há validação física de filtros novos nesta etapa.
 - [x] Confirmar carregamento dos 11 presets de saída e dois de entrada no EasyEffects 8.2.8 isolado.
 - [ ] Medir desempenho, latência e picos com o AKG físico.
 - [ ] Integrar detecção de atividade, regras e suspensão automática.
+
+### Detecção de contexto em simulação
+
+- [x] Ler streams ativos do PipeWire e estado Playing via Playerctl quando instalado.
+- [x] Priorizar regras locais por captura, reprodução ou MPRIS e exibir os sinais utilizados.
+- [x] Editar, persistir e excluir regras pela seção Automações.
+- [ ] Implementar observação por eventos, prazos de estabilização, suspensão e aplicação automática.
+- [ ] Incorporar foco/tela cheia do KWin e sinais explícitos de serviço de streaming.
+- [ ] Validar MPRIS ao vivo com Playerctl e testar atividades simultâneas com aplicativos reais.
+
+A simulação é sob demanda. O motor considera apenas identificadores de aplicativo,
+tipo de stream, estado ativo e prioridade. A existência de um launcher ou de uma
+janela de navegador não classifica uma atividade. O resultado do PipeWire
+não é gravado, e os nomes e metadados de conteúdo ficam fora do relatório.
+Os empates seguem a ordem das regras. A classificação de mpv e VLC como vídeo
+é uma regra de exemplo ajustável, pois a identidade do player não prova o tipo do conteúdo.
+
+Referências: https://docs.pipewire.org/page_man_pw-dump_1.html e
+https://github.com/altdesktop/playerctl.

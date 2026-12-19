@@ -12,6 +12,7 @@ import tempfile
 import time
 from urllib.parse import unquote, urlsplit
 
+import context_detector
 import system_audio
 
 DATA = Path(__file__).resolve().parent
@@ -469,6 +470,21 @@ class Backend:
         op = req["op"]
         if op == "catalog":
             return dict(ok=True, catalog=CATALOG, preferenceKeys=list(PREFERENCES))
+        if op in ("context_rules", "context_save", "context_simulate"):
+            path = self.saved / "context-rules.json"
+            if op == "context_save":
+                previous = context_detector.validate_rules(read(path, context_detector.DEFAULT_RULES))
+                if req.get("expectedRules") != previous:
+                    raise Failure("changed", "Recarregue as regras antes de salvar")
+                rules = context_detector.validate_rules(req.get("rules"))
+                save(path, rules)
+                return dict(ok=True, rules=rules)
+            rules = context_detector.validate_rules(read(path, context_detector.DEFAULT_RULES))
+            if op == "context_rules":
+                return dict(ok=True, rules=rules)
+            signals, missing = ({("playback", "rpcs3"), ("mpris", "spotify")}, []) if self.demo else context_detector.signals_now()
+            return dict(ok=True, suggestion=context_detector.choose(rules, signals),
+                        signals=[dict(kind=kind, app=app) for kind, app in sorted(signals)], missing=missing)
         if op.startswith("profiles") and op in {"profiles", "profiles_export", "profiles_import", "profiles_save"}:
             return dict(ok=True, **self.profiles(req))
         if op == "preferences_export":
