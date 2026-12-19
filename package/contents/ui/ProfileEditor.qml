@@ -16,6 +16,10 @@ ColumnLayout {
         icon.text = value.icon
         favorite.checked = value.favorite
         changes = Object.assign({}, value.changes)
+        outputPreset.text = value.effects?.output || ""
+        inputPreset.text = value.effects?.input || ""
+        condition.currentIndex = value.effects?.eq_condition === "studio" ? 2 : value.effects?.eq_condition === "anc" ? 1 : 0
+        bypass.currentIndex = value.effects?.bypass === undefined ? 0 : value.effects.bypass ? 1 : 2
     }
     function update(key, value) {
         const copy = Object.assign({}, changes)
@@ -24,6 +28,14 @@ ColumnLayout {
         else
             copy[key] = value
         changes = copy
+    }
+    function effects() {
+        const result = {}
+        if (outputPreset.text.trim()) result.output = outputPreset.text.trim()
+        if (inputPreset.text.trim()) result.input = inputPreset.text.trim()
+        if (bypass.currentIndex) result.bypass = bypass.currentIndex === 1
+        if (condition.currentIndex) result.eq_condition = condition.currentIndex === 1 ? "anc" : "studio"
+        return result
     }
     Component.onCompleted: edit(profile)
     PC.TextField {
@@ -48,6 +60,36 @@ ColumnLayout {
         Layout.fillWidth: true
         wrapMode: Text.WordWrap
         text: i18n("Select the settings this profile changes. Unselected settings keep their current value.")
+    }
+    PC.Label { text: "EasyEffects"; font.bold: true }
+    PC.TextField {
+        id: outputPreset
+        Layout.fillWidth: true
+        placeholderText: "Nome do preset de saída · vazio preserva"
+        Accessible.name: placeholderText
+        maximumLength: 160
+    }
+    PC.TextField {
+        id: inputPreset
+        Layout.fillWidth: true
+        placeholderText: "Nome do preset de entrada · vazio preserva"
+        Accessible.name: placeholderText
+        maximumLength: 160
+    }
+    PC.ComboBox {
+        id: bypass
+        Layout.fillWidth: true
+        implicitWidth: 240
+        model: ["Preservar processamento", "Ignorar processamento", "Ativar processamento"]
+        Accessible.name: "Bypass global do EasyEffects"
+    }
+    PC.ComboBox {
+        id: condition
+        visible: outputPreset.text.startsWith("AKG N9 Hybrid - AutoEq ANC")
+        Layout.fillWidth: true
+        implicitWidth: 240
+        model: ["EQ interno não confirmado", "Confirmo ANC e EQ padrão", "Confirmo ANC e Studio"]
+        Accessible.name: "Condição da medição AutoEq"
     }
     Repeater {
         model: Object.keys(editor.controller.catalog).filter(key =>
@@ -87,7 +129,7 @@ ColumnLayout {
             icon.name: "document-save"
             enabled: name.text.trim().length > 0
             onClicked: editor.saved({id: editor.profile.id, name: name.text.trim(), icon: icon.text || "audio-headphones",
-                                    favorite: favorite.checked, changes: editor.changes})
+                                    favorite: favorite.checked, changes: editor.changes, effects: editor.effects()})
         }
         PC.Button {
             text: i18n("Cancel")

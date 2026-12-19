@@ -43,3 +43,11 @@ Não há validação física de filtros novos nesta etapa.
 - [x] Confirmar carregamento e leitura do nome das duas correções no EasyEffects 8.2.8 com PipeWire e D-Bus isolados.
 - [ ] Avaliar roteamento até o AKG físico e medir latência e margem real de pico.
 - [ ] Criar variantes de atividade e integrar os perfis combinados.
+
+### Perfis combinados manuais
+
+- [x] Associar presets de entrada, saída e bypass global aos perfis personalizados e à exportação existente.
+- [x] Validar os presets antes de escrever no fone, comparar a prévia na confirmação e relatar falhas parciais.
+- [x] Adicionar Original, Balanced AutoEq e Música AutoEq. Os perfis predefinidos preservam Hi-Res.
+- [ ] Validar de ponta a ponta com o fone físico e o EasyEffects carregado na sessão.
+- [ ] Completar variantes por atividade, volumes por aplicativo e automação.

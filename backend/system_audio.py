@@ -68,6 +68,39 @@ def status():
     return result
 
 
+def profile_effects(data):
+    if not isinstance(data, dict) or set(data) - {"input", "output", "bypass", "eq_condition"}:
+        raise ValueError("Invalid profile effects")
+    for direction in TARGETS:
+        if direction in data and (not isinstance(data[direction], str)
+                                 or not re.fullmatch(r"[^:\r\n]{1,160}", data[direction])):
+            raise ValueError("Invalid preset name")
+    if "bypass" in data and type(data["bypass"]) is not bool:
+        raise ValueError("Invalid bypass state")
+    if "eq_condition" in data and data["eq_condition"] not in ("anc", "studio"):
+        raise ValueError("Invalid internal EQ condition")
+    return dict(data)
+
+
+def effect_changes(desired, mode):
+    if not desired:
+        return {}, {}
+    current = status()["effects"]
+    if "bypass" not in current:
+        raise ValueError("Servidor local EasyEffects indisponível")
+    for direction in TARGETS:
+        if direction in desired and desired[direction] not in current["presets"][direction]:
+            raise ValueError(f"Preset indisponível: {desired[direction]}")
+    output = desired.get("output", "")
+    if output.startswith("AKG N9 Hybrid - AutoEq ANC"):
+        condition = "studio" if output.endswith(" Studio") else "anc"
+        if mode != "anc" or desired.get("eq_condition") != condition:
+            raise ValueError("O preset AutoEq exige ANC e confirmação do EQ interno correspondente")
+    diff = {key: desired[key] for key in (*TARGETS, "bypass")
+            if key in desired and current.get(key) != desired[key]}
+    return diff, {key: current.get(key) for key in diff}
+
+
 def operate(request):
     action = request["op"]
     if action == "system_status":

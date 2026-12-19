@@ -18,6 +18,7 @@ ColumnLayout {
     property var activeProfile: null
     property var prompt: ({})
     property var previous: ({})
+    property var previousEffects: ({})
     property var lastReport: null
     property string feedback: ""
     property string identification: ""
@@ -75,7 +76,7 @@ ColumnLayout {
     function showProfile(profile) {
         activeProfile = null
         previewFile = ""
-        controller.send("preview", {changes: profile.changes, profile: profile})
+        controller.send("preview", {changes: profile.changes, effects: profile.effects || {}, profile: profile})
     }
     function saveProfile(profile) {
         const index = savedProfiles.findIndex(p => p.id === profile.id)
@@ -87,31 +88,43 @@ ColumnLayout {
         controller.send("profiles_save", {profiles: items})
         editorProfile = null
     }
-    function fresh(id, name, icon, favorite, changes) {
-        return {id: id || ("profile-" + Date.now()), name: name, icon: icon, favorite: favorite, changes: changes}
+    function fresh(id, name, icon, favorite, changes, effects) {
+        return {id: id || ("profile-" + Date.now()), name: name, icon: icon, favorite: favorite, changes: changes, effects: effects || {}}
     }
     function file(op, save) {
         fileAction = op
         picker.fileMode = save ? Dialogs.FileDialog.SaveFile : Dialogs.FileDialog.OpenFile
         picker.open()
     }
+    function effectValue(value) {
+        return typeof value === "boolean" ? (value ? "Ativo" : "Desativado") : (value || "—")
+    }
     function showDiff(result) {
         const keys = Object.keys(result.diff)
-        if (!keys.length) {
+        const effectKeys = Object.keys(result.effectDiff || {})
+        if (!keys.length && !effectKeys.length) {
             feedback = i18n("The current state already matches.")
             if (controller.currentRequest.profile)
                 activeProfile = controller.currentRequest.profile
             return
         }
-        const list = keys.map(k => controller.label(k) + " · " +
+        let list = keys.map(k => controller.label(k) + " · " +
             controller.display(k, result.before[k]) + " → " + controller.display(k, result.diff[k]) +
             (controller.catalog[k].reboot ? " · " + i18n("Headset restart") : "") +
-            (controller.catalog[k].experimental ? " · " + i18n("Experimental") : "")).join("\n")
+            (controller.catalog[k].experimental ? " · " + i18n("Experimental") : "")).concat(
+                effectKeys.map(key => "EasyEffects · " + ({output: "Saída", input: "Entrada", bypass: "Bypass"})[key]
+                    + " · " + effectValue(result.effectBefore[key]) + " → " + effectValue(result.effectDiff[key]))).join("\n")
+        const condition = controller.currentRequest.effects?.eq_condition
+        if (condition)
+            list += condition === "studio"
+                ? "\n\nConfirme que o preset interno Studio está ativo no fone."
+                : "\n\nConfirme que o EQ interno do fone está no padrão da medição, sem Studio."
         if (previewFile)
             ask(list, "backup_apply", {file: previewFile, expected: result.diff, old: result.before, confirmed: true})
         else
             ask(list, "apply", {changes: controller.currentRequest.changes, expected: result.diff, old: result.before,
-                               profile: controller.currentRequest.profile, confirmed: true})
+                               effects: controller.currentRequest.effects || {}, expectedEffects: result.effectDiff || {},
+                               oldEffects: result.effectBefore || {}, profile: controller.currentRequest.profile, confirmed: true})
     }
 
     Connections {
@@ -153,7 +166,13 @@ ColumnLayout {
             if (result.diff)
                 panel.showDiff(result)
             if (result.report) {
-                panel.previous = result.report.previous
+                panel.previous = result.report.previous || {}
+                const previousEffects = Object.assign({}, result.report.previousEffects || {})
+                for (const pipeline of ["input", "output"]) {
+                    if (!previousEffects[pipeline] || previousEffects[pipeline].startsWith("AKG N9 Hybrid - AutoEq ANC"))
+                        delete previousEffects[pipeline]
+                }
+                panel.previousEffects = previousEffects
                 panel.lastReport = result.report
                 panel.feedback = result.ok ? i18n("Changes confirmed") : i18n("Some changes could not be confirmed")
                 if (result.ok && controller.currentRequest.profile)
@@ -394,14 +413,14 @@ ColumnLayout {
                                 text: i18n("Edit")
                                 onClicked: {
                                     const p = profileRow.modelData
-                                    panel.editorProfile = panel.fresh(p.id, panel.nameOf(p), p.icon, p.favorite, p.changes)
+                                    panel.editorProfile = panel.fresh(p.id, panel.nameOf(p), p.icon, p.favorite, p.changes, p.effects)
                                 }
                             }
                             PC.Button {
                                 text: i18n("Duplicate")
                                 onClicked: {
                                     const p = profileRow.modelData
-                                    panel.editorProfile = panel.fresh("", i18n("%1 copy", panel.nameOf(p)), p.icon, p.favorite, p.changes)
+                                    panel.editorProfile = panel.fresh("", i18n("%1 copy", panel.nameOf(p)), p.icon, p.favorite, p.changes, p.effects)
                                 }
                             }
                             PC.ToolButton {
@@ -474,11 +493,11 @@ ColumnLayout {
                 PC.Button { text: i18n("Import widget preferences"); onClicked: panel.file("preferences_import", false) }
                 PC.Button {
                     text: i18n("Preview restoration of previous values")
-                    enabled: controller.connected && !controller.busy && Object.keys(panel.previous).length &&
+                    enabled: controller.connected && !controller.busy && (Object.keys(panel.previous).length || Object.keys(panel.previousEffects).length) &&
                              panel.previous.source === undefined
                     onClicked: {
                         panel.previewFile = ""
-                        controller.send("preview", {changes: panel.previous})
+                        controller.send("preview", {changes: panel.previous, effects: panel.previousEffects})
                     }
                 }
             }

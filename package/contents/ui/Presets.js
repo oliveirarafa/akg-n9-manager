@@ -10,8 +10,8 @@ function presets() {
         ["battery", "Economia de bateria", "Battery saver", "battery", 0, 0, 0, 0, 0, 15],
         ["hifi", "Música de alta fidelidade", "High fidelity music", "audio-x-generic", 5, 1, 1, 1, 0, 30]
     ]
-    return rows.map(r => {
-        const changes = {mode: r[4] ? "anc" : "off", anc_adapt: r[5], auto_comp: r[6], hires: r[7],
+    const profiles = rows.map(r => {
+        const changes = {mode: r[4] ? "anc" : "off", anc_adapt: r[5], auto_comp: r[6],
                          audio3d: r[8] ? {on: 1, type: r[8]} : {on: 0}, eq_bass: 0, safesound: 1,
                          audio_mode: r[0] === "meetings" ? 9 : 8, voice_prompt: 0,
                          auto_off: {on: 1, min: r[9]}}
@@ -21,4 +21,17 @@ function presets() {
             Object.assign(changes, {limiter: 1, sound_effect: 5, mic_effect: 1})
         return {id: r[0], pt: r[1], name: r[2], icon: r[3], favorite: true, changes: changes}
     })
+    for (const entry of [
+        ["daily", "balanced", "Balanced · AutoEq", "Balanced · AutoEq"],
+        ["hifi", "music-measured", "Música · AutoEq", "Music · AutoEq"]
+    ]) {
+        const base = profiles.find(profile => profile.id === entry[0])
+        profiles.push(Object.assign({}, base, {
+            id: entry[1], pt: entry[2], name: entry[3], favorite: false,
+            effects: {output: "AKG N9 Hybrid - AutoEq ANC", bypass: false, eq_condition: "anc"}
+        }))
+    }
+    profiles.push({id: "original", pt: "Original · sem processamento", name: "Original · no processing",
+                   icon: "audio-headphones", favorite: false, changes: {}, effects: {bypass: true}})
+    return profiles
 }

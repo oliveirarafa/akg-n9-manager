@@ -454,6 +454,8 @@ class Backend:
                 raise ValueError("invalid profile metadata")
             seen.add(profile["id"])
             profile["changes"] = self.changes(profile.get("changes"), profile=True)
+            if "effects" in profile:
+                profile["effects"] = system_audio.profile_effects(profile["effects"])
         return dict(version=1, profiles=items)
 
     def same_precondition(self, before, diff):
@@ -532,11 +534,43 @@ class Backend:
             wanted = self.changes(req.get("changes"), profile=bulk)
             before = self.refresh()
             diff = self.candidate(before, wanted)
+            effects = system_audio.profile_effects(req.get("effects", {})) if bulk else {}
+            if effects and self.demo:
+                raise Failure("restricted", "A demonstração não altera o EasyEffects")
+            effect_diff, effect_before = system_audio.effect_changes(
+                effects, wanted.get("mode", before["values"].get("mode")))
             if op == "preview":
-                return dict(ok=True, diff=diff, before=before["values"])
-            if bulk and (req.get("confirmed") is not True or diff != req.get("expected") or not self.same_precondition(before, diff)):
+                return dict(ok=True, diff=diff, before=before["values"],
+                            effectDiff=effect_diff, effectBefore=effect_before)
+            if bulk and (req.get("confirmed") is not True or diff != req.get("expected")
+                         or not self.same_precondition(before, diff)
+                         or effect_diff != req.get("expectedEffects", {})
+                         or effect_before != req.get("oldEffects", {})):
                 raise Failure("changed", "Refresh the preview")
-            return self.apply(before, wanted, bulk)
+            result = self.apply(before, wanted, bulk)
+            if not effect_diff:
+                return result
+            report = result["report"]
+            report.setdefault("previous", {})
+            report["previousEffects"] = effect_before
+            remaining = list(effect_diff)
+            if result["ok"]:
+                for key, value in effect_diff.items():
+                    remaining.remove(key)
+                    try:
+                        action = dict(op="system_bypass" if key == "bypass" else "system_preset",
+                                      direction=key, value=value, eq_condition=effects.get("eq_condition"))
+                        outcome = system_audio.operate(action)
+                        if not outcome["ok"]:
+                            raise ValueError(outcome.get("detail", "EasyEffects did not confirm the change"))
+                    except (OSError, ValueError, subprocess.SubprocessError) as error:
+                        report["failed"].append("EasyEffects · " + key)
+                        report["detail"] = str(error)
+                        result["ok"] = False
+                        break
+                    report["applied"].append("EasyEffects · " + key)
+            report["pending"].extend("EasyEffects · " + key for key in remaining)
+            return result
         raise ValueError("unknown operation")
 
 

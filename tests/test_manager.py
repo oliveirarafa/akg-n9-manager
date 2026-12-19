@@ -50,6 +50,20 @@ class ManagerTests(unittest.TestCase):
         self.assertEqual(manager.arguments("hires", 1), ["set", "hires", "1", "-y"])
         self.assertEqual(manager.arguments("audio3d", {"on": 0, "type": 3}), ["set", "audio3d", "off", "3"])
 
+    def test_combined_profile_preflight_and_partial_failure(self):
+        desired = {"bypass": True}
+        with patch.object(manager.system_audio, "status", return_value={"effects": {"bypass": False}}), \
+             patch.object(manager.system_audio, "operate", side_effect=OSError("EasyEffects ausente")):
+            changes = {"mode": "ambient"}
+            preview = self.call("preview", changes=changes, effects=desired)
+            self.assertEqual(preview["effectDiff"], desired)
+            result = self.call("apply", changes=changes, confirmed=True, expected=preview["diff"],
+                               old=preview["before"], effects=desired, expectedEffects=desired,
+                               oldEffects=preview["effectBefore"])
+            self.assertFalse(result["ok"])
+            self.assertEqual(result["report"]["applied"], ["mode"])
+            self.assertEqual(result["report"]["failed"], ["EasyEffects · bypass"])
+
     def test_poll_cache_backoff_and_invalid_json(self):
         first = self.call("poll")
         self.assertEqual(first["values"]["battery"], 100)

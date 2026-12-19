@@ -82,9 +82,13 @@ Item {
         }
         function test_presets() {
             const profiles = Presets.presets()
-            compare(profiles.length, 7)
+            compare(profiles.length, 10)
             for (const profile of profiles) {
-                compare(profile.changes.safesound, 1)
+                if (profile.id !== "original")
+                    compare(profile.changes.safesound, 1)
+                else
+                    verify(profile.effects.bypass)
+                verify(profile.changes.hires === undefined)
                 verify(profile.changes.source === undefined)
             }
         }
