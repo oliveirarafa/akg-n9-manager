@@ -4,10 +4,6 @@ script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(cd -- "$script_dir/.." && pwd)"
 widget_id=io.github.akgn9manager.plasmoid
 data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
-if ! command -v gh >/dev/null 2>&1; then
-  printf '%s\n' 'GitHub CLI (gh) is required.' >&2
-  exit 1
-fi
 if ! command -v plasmashell >/dev/null 2>&1 || [[ "$(plasmashell --version)" != 'plasmashell 6.'* ]]; then
   printf '%s\n' 'KDE Plasma 6 is required.' >&2
   exit 1
@@ -20,6 +16,7 @@ if ! command -v n9ctrl >/dev/null; then
 fi
 "$repo_root/scripts/package.sh"
 install -Dm755 "$repo_root/backend/manager.py" "$data_home/akg-n9-manager/manager.py"
+install -Dm644 "$repo_root/backend/system_audio.py" "$data_home/akg-n9-manager/system_audio.py"
 install -Dm644 "$repo_root/package/contents/data/catalog.json" "$data_home/akg-n9-manager/catalog.json"
 install -Dm644 "$repo_root/package/contents/data/demo.json" "$data_home/akg-n9-manager/demo.json"
 install -Dm644 "$repo_root/package/contents/data/preferences.json" "$data_home/akg-n9-manager/preferences.json"

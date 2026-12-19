@@ -12,6 +12,7 @@ fi
 prefix="${XDG_DATA_HOME:-$HOME/.local/share}/akg-n9-manager"
 install -d -- "$prefix" "$HOME/.local/bin"
 install -m755 backend/manager.py "$prefix/manager.py"
+install -m644 backend/system_audio.py "$prefix/system_audio.py"
 install -m644 package/contents/data/{catalog,demo,preferences}.json "$prefix/"
 install -Dm644 backend/knotifications/akg-n9-manager.notifyrc "${XDG_DATA_HOME:-$HOME/.local/share}/knotifications6/akg-n9-manager.notifyrc"
 ln -sfn -- "$prefix/manager.py" "$HOME/.local/bin/akg-n9-manager"

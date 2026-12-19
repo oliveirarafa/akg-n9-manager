@@ -12,6 +12,8 @@ import tempfile
 import time
 from urllib.parse import unquote, urlsplit
 
+import system_audio
+
 DATA = Path(__file__).resolve().parent
 if not (DATA / "catalog.json").exists():
     DATA = DATA.parent / "package/contents/data"
@@ -541,6 +543,13 @@ class Backend:
 def dispatch(request):
     if not isinstance(request, dict) or not isinstance(request.get("op"), str):
         raise ValueError("invalid request")
+    if request["op"].startswith("system_"):
+        if request.get("demo"):
+            return dict(ok=False, state="restricted", detail="Simulation does not control system audio")
+        try:
+            return system_audio.operate(request)
+        except subprocess.CalledProcessError as error:
+            return dict(ok=False, state="command", detail=error.stderr.strip())
     backend = Backend(request)
     RUNTIME.mkdir(mode=0o700, parents=True, exist_ok=True)
     namespace = "demo" if backend.demo else "physical"

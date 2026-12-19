@@ -11,3 +11,26 @@
 - [ ] Validar outros ajustes físicos, alertas nativos e instalação no painel em ambas as orientações.
 - [ ] Realizar medições prolongadas de desempenho e concluir a matriz de temas, escala e acessibilidade.
 - [ ] Avaliar serviço D-Bus, atalhos globais por ação e distribuição RPM/KDE Store.
+
+## Adaptive Audio Manager
+
+- [x] Auditar instalação, código do widget, scripts KDE, backup e estado do áudio.
+- [x] Integrar leitura WirePlumber, volume, mute e dispositivos padrão via wpctl.
+- [x] Integrar servidor local EasyEffects, consulta de presets e bypass e solicitação de carregamento.
+- [x] Expandir o instalador existente para dependências Fedora e bootstrap do N9Ctrl.
+- [ ] Validar restauração em Fedora limpo, permissões udev e comportamento após reconexão.
+- [ ] Importar filtros licenciados a partir das medições com ANC e ANC com Studio e validar os presets instalados.
+- [ ] Integrar perfis combinados, automações, editor de regras e diagnóstico expandido.
+- [ ] Validar roteamento por aplicativo, carregamento no EasyEffects nativo e Flatpak, latência e os cenários físicos.
+
+O Fedora 45 usa Plasma 6.8.4, PipeWire 1.6.12, WirePlumber 0.5.19 e EasyEffects 8.2.8.
+O N9Ctrl está em /usr/local/bin. O instalador dos dotfiles usa setup-common.sh.
+A configuração KDE está nos scripts install-plasma-desktop-layout.sh e
+configure-kde-system-preferences.sh. Presets antigos do EasyEffects existem no
+perfil do usuário e não servem como medição rastreável. O servidor Qt 8.2.8
+responde a comandos terminados em nova linha. O suporte Flatpak depende da
+exposição do socket e ainda requer validação.
+
+Fontes para equalização: https://fluideq.com/headphones/akg/n9-hybrid,
+https://kuulokenurkka.com/en/akg-n9-hybrid/ e https://github.com/jaakkopasanen/AutoEq.
+Não há validação física de filtros novos nesta etapa.
