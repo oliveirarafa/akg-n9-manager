@@ -40,5 +40,6 @@ Não há validação física de filtros novos nesta etapa.
 - [x] Fixar a origem das duas correções AutoEq com ANC e ANC + Studio.
 - [x] Gerar presets EasyEffects, preservar o headroom e integrar ao instalador.
 - [x] Exigir indicação da condição pelo usuário antes de carregar a correção.
-- [ ] Validar carregamento e roteamento das duas correções em ambiente de áudio isolado.
+- [x] Confirmar carregamento e leitura do nome das duas correções no EasyEffects 8.2.8 com PipeWire e D-Bus isolados.
+- [ ] Avaliar roteamento até o AKG físico e medir latência e margem real de pico.
 - [ ] Criar variantes de atividade e integrar os perfis combinados.
