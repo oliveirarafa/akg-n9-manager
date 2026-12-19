@@ -24,3 +24,4 @@ else
 fi
 printf '%s\n' 'Adicione AKG N9 Manager pelo seletor de widgets do painel.' \
     'Em caso de erro de acesso USB, consulte docs/SOLUCAO-DE-PROBLEMAS.md.'
+python3 "./backend/autoeq.py" "./audio/autoeq"

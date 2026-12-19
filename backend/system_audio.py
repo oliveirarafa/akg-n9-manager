@@ -86,6 +86,10 @@ def operate(request):
         name = request["value"]
         if pipeline not in TARGETS or name not in preset_names(pipeline):
             raise ValueError("Unknown EasyEffects preset")
+        if pipeline == "output" and name.startswith("AKG N9 Hybrid - AutoEq ANC"):
+            condition = "studio" if name.endswith(" Studio") else "anc"
+            if request.get("eq_condition") != condition:
+                raise ValueError("Confirm the matching ANC and internal EQ condition")
         effects(f"load_preset:{pipeline}:{name}", reply=False)
         for _ in range(5):
             if effects(f"get_last_loaded_preset:{pipeline}") == name:

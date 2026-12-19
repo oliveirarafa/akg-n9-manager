@@ -34,3 +34,11 @@ exposição do socket e ainda requer validação.
 Fontes para equalização: https://fluideq.com/headphones/akg/n9-hybrid,
 https://kuulokenurkka.com/en/akg-n9-hybrid/ e https://github.com/jaakkopasanen/AutoEq.
 Não há validação física de filtros novos nesta etapa.
+
+### Continuação da equalização
+
+- [x] Fixar a origem das duas correções AutoEq com ANC e ANC + Studio.
+- [x] Gerar presets EasyEffects, preservar o headroom e integrar ao instalador.
+- [x] Exigir indicação da condição pelo usuário antes de carregar a correção.
+- [ ] Validar carregamento e roteamento das duas correções em ambiente de áudio isolado.
+- [ ] Criar variantes de atividade e integrar os perfis combinados.

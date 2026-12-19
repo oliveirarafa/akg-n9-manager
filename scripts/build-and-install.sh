@@ -26,3 +26,4 @@ if kpackagetool6 --type Plasma/Applet --show "$widget_id" >/dev/null 2>&1; then
 else
   kpackagetool6 --type Plasma/Applet --install "$repo_root/akg-n9-manager.plasmoid"
 fi
+python3 "$repo_root/backend/autoeq.py" "$repo_root/audio/autoeq"

@@ -78,19 +78,30 @@ ColumnLayout {
         text: root.report.effects?.bypass === undefined ? "Servidor local indisponível" :
             "Saída: " + (root.report.effects.output || "—") + "\nEntrada: " + (root.report.effects.input || "—")
     }
+    PC.ComboBox {
+        id: condition
+        Layout.fillWidth: true
+        implicitWidth: Kirigami.Units.gridUnit * 14
+        model: ["EQ interno não confirmado", "ANC ligado · EQ interno padrão", "ANC ligado · Studio"]
+        enabled: root.controller.connected && root.controller.values.mode === "anc"
+        QQC.ToolTip.visible: hovered || activeFocus
+        QQC.ToolTip.text: "Confirme o EQ interno configurado no app da AKG. O N9Ctrl não lê o preset interno."
+    }
     Repeater {
         model: ["output", "input"]
         PC.ComboBox {
             required property string modelData
             Layout.fillWidth: true
             implicitWidth: Kirigami.Units.gridUnit * 12
-            model: root.report.effects?.presets?.[modelData] || []
+            model: (root.report.effects?.presets?.[modelData] || []).filter(name =>
+                modelData !== "output" || !name.startsWith("AKG N9 Hybrid - AutoEq ANC") ||
+                (condition.enabled && condition.currentIndex === (name.endsWith(" Studio") ? 2 : 1)))
             currentIndex: model.indexOf(root.report.effects?.[modelData])
             displayText: currentIndex >= 0 ? currentText :
                 modelData === "output" ? "Preset de saída" : "Preset de entrada"
             enabled: model.length > 0 && !root.controller.busy
             onActivated: index => root.controller.send("system_preset",
-                {direction: modelData, value: model[index]})
+                {direction: modelData, value: model[index], eq_condition: ["", "anc", "studio"][condition.currentIndex]})
         }
     }
     PC.Button {

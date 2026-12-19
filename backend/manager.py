@@ -546,6 +546,12 @@ def dispatch(request):
     if request["op"].startswith("system_"):
         if request.get("demo"):
             return dict(ok=False, state="restricted", detail="Simulation does not control system audio")
+        if (request["op"] == "system_preset" and request.get("direction") == "output"
+                and str(request.get("value")).startswith("AKG N9 Hybrid - AutoEq ANC")):
+            snapshot = read(RUNTIME / "cache.json", {})
+            if (snapshot.get("state") != "connected" or snapshot.get("values", {}).get("mode") != "anc"
+                    or time.time() - snapshot.get("updated", 0) > 60):
+                return dict(ok=False, state="restricted", detail="Atualize o estado do fone e confirme ANC ligado.")
         try:
             return system_audio.operate(request)
         except subprocess.CalledProcessError as error:
