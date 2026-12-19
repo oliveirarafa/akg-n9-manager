@@ -726,6 +726,8 @@ class Backend:
 def system_operation(request):
     if request.get("demo"):
         return dict(ok=False, state="restricted", detail="Simulation does not control system audio")
+    if request["op"] == "system_app_events":
+        return app_audio.wait_for_change(request.get("direction"))
     if request["op"] in ("system_apps", "system_app_volume", "system_app_mute", "system_app_route", "system_app_restore"):
         path = RUNTIME / "app-routes.json"
         try:
@@ -747,7 +749,7 @@ def system_operation(request):
 def dispatch(request):
     if not isinstance(request, dict) or not isinstance(request.get("op"), str):
         raise ValueError("invalid request")
-    if request["op"] in ("system_status", "system_open"):
+    if request["op"] in ("system_status", "system_open", "system_app_events"):
         return system_operation(request)
     backend = Backend(request)
     RUNTIME.mkdir(mode=0o700, parents=True, exist_ok=True)

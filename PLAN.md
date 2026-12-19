@@ -140,3 +140,17 @@ A restauração pertence ao stream atual. O identificador combina a geração
 do servidor e o serial confirmado do stream. Mudanças de rota feitas por
 outro aplicativo são preservadas. Streams auxiliares do EasyEffects e
 destinos virtuais genéricos ficam fora da seleção para evitar loops.
+
+### Captura por aplicativo e atualização por eventos
+
+- [x] Separar reprodução e captura na seção Aplicativos.
+- [x] Ajustar ganho e mudo por stream de captura e encaminhá-lo para um microfone físico ou para a entrada virtual do EasyEffects.
+- [x] Restaurar a fonte anterior sem alterar o microfone padrão e excluir monitores de saída da seleção.
+- [x] Observar eventos de reprodução e captura enquanto a seção está aberta, adiando a atualização durante a interação com os controles.
+- [x] Validar ganho, mudo, roteamento, restauração e evento de captura com fontes sintéticas em um servidor PipeWire isolado.
+- [ ] Validar aplicativos que capturam no AKG físico, roteamento completo pelo EasyEffects e reconexões.
+- [ ] Validar o provisionamento e a restauração após instalação limpa.
+
+A assinatura usa eventos locais do PipeWire-Pulse. Ela ignora mudanças de
+clientes e observa somente os streams e dispositivos da aba selecionada.
+As rotas são operáveis enquanto o servidor e o stream mantêm sua identidade.

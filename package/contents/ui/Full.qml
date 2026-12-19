@@ -352,6 +352,7 @@ ColumnLayout {
             spacing: Kirigami.Units.smallSpacing
             AppAudio {
                 visible: panel.page === 10
+                observing: panel.widget.expanded && panel.page === 10
                 Layout.fillWidth: true
                 controller: panel.controller
             }

@@ -46,7 +46,7 @@ ColumnLayout {
             visible: !row.forceHelp
             icon.name: "help-about"
             icon.width: Kirigami.Units.iconSizes.small
-            icon.height: icon.width
+            icon.height: Kirigami.Units.iconSizes.small
             opacity: hovered || activeFocus || checked ? 1 : 0.72
             text: i18n("Help for %1", row.controller.label(row.setting))
             display: QQC.AbstractButton.IconOnly
@@ -144,6 +144,7 @@ ColumnLayout {
     }
     PC.ComboBox {
         implicitWidth: Kirigami.Units.gridUnit * 10
+        implicitHeight: Kirigami.Units.gridUnit * 1.5
         Layout.fillWidth: true
         visible: !row.forceHelp && row.available && row.setting !== "mode" &&
             ((row.spec.kind === "enum") || (!!row.spec.field && row.options.length > 0))
@@ -212,6 +213,7 @@ ColumnLayout {
         visible: !row.forceHelp && row.available && (row.setting === "smart_talk" || row.setting === "auto_off")
         PC.ComboBox {
             implicitWidth: Kirigami.Units.gridUnit * 6
+            implicitHeight: Kirigami.Units.gridUnit * 1.5
             Layout.fillWidth: true
             enabled: row.editable && !!row.current?.on
             model: (row.spec.presets || []).map(n => row.setting === "auto_off" ? i18n("%1 min", n) : String(n))

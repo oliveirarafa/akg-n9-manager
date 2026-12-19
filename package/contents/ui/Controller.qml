@@ -8,7 +8,7 @@ Item {
     property bool expanded: false
     property bool inFlight: false
     property var queued: null
-    readonly property bool backgroundOperation: ["poll", "profiles", "context_monitor_status"].includes(operation)
+    readonly property bool backgroundOperation: ["poll", "profiles", "context_monitor_status", "system_apps"].includes(operation)
     readonly property bool busy: queued !== null || (inFlight && !backgroundOperation)
     property var snapshot: ({state: "starting", values: {}, quality: {}})
     property var catalog: ({})
@@ -75,10 +75,13 @@ Item {
         operation = request.op
         currentRequest = request
         inFlight = true
+        command.connectSource(commandFor(request))
+    }
+    function commandFor(request) {
         const directory = StandardPaths.writableLocation(StandardPaths.GenericDataLocation).toString()
         const helper = decodeURIComponent(directory.startsWith("file://") ? directory.slice(7) : directory) + "/akg-n9-manager/manager.py"
         const quoted = "'" + helper.replace(/'/g, "'\\''") + "'"
-        command.connectSource(quoted + " " + encoded(request))
+        return quoted + " " + encoded(request)
     }
     function poll(force) {
         send("poll", {full: expanded, force: force, interval: expanded ? settings.foreground : settings.background,
