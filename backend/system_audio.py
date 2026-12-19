@@ -35,7 +35,10 @@ def devices(direction):
 
 def preset_names(direction):
     config = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
-    folders = [config / "easyeffects", Path.home() / ".var/app/com.github.wwmm.easyeffects/config/easyeffects"]
+    data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+    flatpak = Path.home() / ".var/app/com.github.wwmm.easyeffects"
+    folders = [data / "easyeffects", flatpak / "data/easyeffects",
+               config / "easyeffects", flatpak / "config/easyeffects"]
     return sorted({path.stem for folder in folders for path in (folder / direction).glob("*.json")
                    if re.fullmatch(r"[^:\r\n]{1,160}", path.stem)})
 

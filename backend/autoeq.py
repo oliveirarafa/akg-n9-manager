@@ -54,8 +54,14 @@ def install(sources, config):
 if __name__ == "__main__":
     import sys
 
-    config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
-    flatpak = Path.home() / ".var/app/com.github.wwmm.easyeffects/config"
-    if not config.joinpath("easyeffects").exists() and flatpak.is_dir():
-        config = flatpak
-    install(Path(sys.argv[1]), config)
+    import shutil
+    import subprocess
+
+    data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+    flatpak = Path.home() / ".var/app/com.github.wwmm.easyeffects/data"
+    if not shutil.which("easyeffects") and shutil.which("flatpak"):
+        available = subprocess.run(["flatpak", "info", "com.github.wwmm.easyeffects"],
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if available.returncode == 0:
+            data = flatpak
+    install(Path(sys.argv[1]), data)
