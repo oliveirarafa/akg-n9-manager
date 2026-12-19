@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+repo_root="$(cd -- "$script_dir/.." && pwd)"
+widget_id=io.github.akgn9manager.plasmoid
+data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
+if ! command -v gh >/dev/null 2>&1; then
+  printf '%s\n' 'GitHub CLI (gh) is required.' >&2
+  exit 1
+fi
+if ! command -v plasmashell >/dev/null 2>&1 || [[ "$(plasmashell --version)" != 'plasmashell 6.'* ]]; then
+  printf '%s\n' 'KDE Plasma 6 is required.' >&2
+  exit 1
+fi
+command -v kpackagetool6 >/dev/null
+command -v zip >/dev/null
+if ! command -v n9ctrl >/dev/null; then
+  printf '%s\n' 'Install N9Ctrl from https://github.com/FosioDev/n9ctrl' >&2
+  exit 1
+fi
+"$repo_root/scripts/package.sh"
+install -Dm755 "$repo_root/backend/manager.py" "$data_home/akg-n9-manager/manager.py"
+install -Dm644 "$repo_root/package/contents/data/catalog.json" "$data_home/akg-n9-manager/catalog.json"
+install -Dm644 "$repo_root/package/contents/data/demo.json" "$data_home/akg-n9-manager/demo.json"
+install -Dm644 "$repo_root/package/contents/data/preferences.json" "$data_home/akg-n9-manager/preferences.json"
+install -Dm644 "$repo_root/backend/knotifications/akg-n9-manager.notifyrc" "$data_home/knotifications6/akg-n9-manager.notifyrc"
+if kpackagetool6 --type Plasma/Applet --show "$widget_id" >/dev/null 2>&1; then
+  kpackagetool6 --type Plasma/Applet --upgrade "$repo_root/akg-n9-manager.plasmoid"
+else
+  kpackagetool6 --type Plasma/Applet --install "$repo_root/akg-n9-manager.plasmoid"
+fi
