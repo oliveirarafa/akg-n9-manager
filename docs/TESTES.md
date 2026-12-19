@@ -36,3 +36,17 @@ Antes de alterar um campo, faça backup e anote o valor inicial. Após cada alte
 - [ ] Testar perfil com os dois níveis de ruído, reinicialização, alteração externa e recuperação de uma restauração parcial.
 - [ ] Testar painel horizontal e vertical, temas claro e escuro, escala fracionária, traduções e teclado.
 - [ ] Testar entrega e histerese de notificações com limiares configuráveis.
+
+## Período do grafo no AKG físico
+
+No Fedora 45, um stream de silêncio alimentou o EasyEffects e o AKG
+durante cinco amostras do `pw-top`. Três amostras mostram a saída
+AKG rodando como driver com período de 2.048 quadros a 48 kHz,
+cerca de 42,7 ms por ciclo. Os nós observados apresentaram contador
+`ERR` zero nessas amostras. O EasyEffects da sessão não reportou
+presets ativos nesse ensaio.
+
+O período do grafo é uma medida de agendamento, conforme
+[a documentação de pw-top](https://docs.pipewire.org/page_man_pw-top_1.html).
+A latência total, a comparação com presets ativos e o desempenho durante
+jogos e chamadas continuam por medir.

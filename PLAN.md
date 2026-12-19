@@ -179,3 +179,12 @@ de presets carregados. O grafo não comprova equalização ativa.
 - [x] Desativar a seleção padrão do instalador legado e remover mudanças automáticas de volume e mudo dele.
 - [ ] Repetir o provisionamento integral de RPMs, udev e sessão em uma VM Fedora limpa.
 - [ ] Validar reconexão física, latência e o microfone do N9 no EasyEffects.
+
+### Empacotamento e provisionamento Fedora
+
+- [x] Montar bundle que instala o plasmoide, helper e presets da mesma versão.
+- [x] Adicionar verificação de versão da tag e testes Python ao workflow.
+- [x] Validar sintaxe da regra udev e localizar exatamente a interface AKG física para atualizar.
+- [x] Medir o período do grafo PipeWire no AKG com um stream silencioso e registrar o contador de erros observado.
+- [ ] Validar inicialização em sessão gráfica limpa com o dongle físico.
+- [ ] Medir latência total com presets ativos e sob carga.

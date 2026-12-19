@@ -2,7 +2,13 @@
 set -euo pipefail
 cd -- "$(dirname -- "$0")/.."
 id=io.github.akgn9manager.plasmoid
-for cmd in plasmashell kpackagetool6 zip msgfmt /usr/bin/python3; do
+package_mode="${1:-}"
+case "$package_mode" in
+    "") tools=(zip msgfmt) ;;
+    --package) tools=(); [[ -f ./akg-n9-manager.plasmoid ]] || { printf 'Pacote instalável ausente.\n' >&2; exit 1; } ;;
+    *) printf 'Uso: %s [--package]\n' "$0" >&2; exit 2 ;;
+esac
+for cmd in plasmashell kpackagetool6 /usr/bin/python3 "${tools[@]}"; do
     command -v "$cmd" >/dev/null || { printf 'Dependência ausente %s\n' "$cmd" >&2; exit 1; }
 done
 [[ $(plasmashell --version) == 'plasmashell 6.'* ]]
@@ -22,7 +28,7 @@ install -m644 backend/context_automation.py "$prefix/context_automation.py"
 install -m644 package/contents/data/{catalog,demo,preferences}.json "$prefix/"
 install -Dm644 backend/knotifications/akg-n9-manager.notifyrc "${XDG_DATA_HOME:-$HOME/.local/share}/knotifications6/akg-n9-manager.notifyrc"
 ln -sfn -- "$prefix/manager.py" "$HOME/.local/bin/akg-n9-manager"
-scripts/package.sh
+if [[ -z "$package_mode" ]]; then scripts/package.sh; fi
 if kpackagetool6 --type Plasma/Applet --show "$id" >/dev/null 2>&1; then
     kpackagetool6 --type Plasma/Applet --upgrade ./akg-n9-manager.plasmoid
 else

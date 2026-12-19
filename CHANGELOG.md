@@ -1,5 +1,14 @@
 # Histórico de versões
 
+## 0.2.0
+
+- Perfis combinados de fone e EasyEffects com prévia e confirmação.
+- Presets AutoEq do AKG N9 Hybrid e variantes de atividade.
+- Simulação e automação autorizada com suspensão e restauração.
+- Controle de reprodução e captura por aplicativo.
+- Diagnóstico de áudio e backup portátil com restauração aditiva.
+- Bundle instalável com helper, plasmoide e presets.
+
 ## 0.1.0
 
 - Widget de painel e popup para o AKG N9 Hybrid.
