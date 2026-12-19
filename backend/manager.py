@@ -17,6 +17,7 @@ import audio_diagnostics
 import context_automation
 import context_detector
 import context_monitor
+import environment_backup
 import system_audio
 
 DATA = Path(__file__).resolve().parent
@@ -570,9 +571,38 @@ class Backend:
         save(RUNTIME / "context-pause.json", {"manual": True, "detail": detail})
         (RUNTIME / "context-automatic.json").unlink(missing_ok=True)
 
+    def environment(self):
+        req = self.request
+        if self.demo:
+            raise Failure("restricted", "O backup do ambiente usa apenas dados físicos")
+        operation = req["op"]
+        native_data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+        flatpak_data = Path.home() / ".var/app/com.github.wwmm.easyeffects/data"
+        effects = environment_backup.preset_root(native_data if shutil.which("easyeffects") or not flatpak_data.is_dir() else None)
+        validation = dict(profiles=self.validate_profiles, rules=context_detector.validate_rules,
+                          observation=context_monitor.validate_settings)
+        path = local_file(req["file"])
+        if operation == "environment_export":
+            archive, omitted = environment_backup.export(self.saved, effects, validation, preferences(req.get("settings", {})))
+            environment_backup.write_new(path, archive)
+            return dict(ok=True, environmentExport=dict(presets=len(archive["presets"]), omitted=omitted))
+        entries, preview, portable = environment_backup.restoration(
+            self.saved, effects, environment_backup.load(path), validation, preferences)
+        if operation == "environment_preview":
+            return dict(ok=True, environmentPreview=preview)
+        if req.get("confirmed") is not True or preview["fingerprint"] != req.get("expected"):
+            raise Failure("changed", "Revise a prévia da restauração")
+        result = environment_backup.restore(entries, preview)
+        response = dict(ok=not result["failed"], environmentRestore=result)
+        if req.get("restorePreferences") is True and not result["failed"]:
+            response["preferences"] = portable
+        return response
+
     def work(self, cached):
         req = self.request
         op = req["op"]
+        if op in ("environment_export", "environment_preview", "environment_restore"):
+            return self.environment()
         if op == "catalog":
             return dict(ok=True, catalog=CATALOG, preferenceKeys=list(PREFERENCES))
         if op == "context_automatic" and not self.demo:
@@ -789,15 +819,27 @@ def dispatch(request):
 
 def main():
     try:
-        token, = sys.argv[1:]
+        arguments = sys.argv[1:]
+        if len(arguments) == 2 and arguments[0] == "--restore-environment":
+            path = Path(arguments[1]).absolute().as_uri()
+            preview = dispatch(dict(op="environment_preview", file=path))
+            if not preview["ok"]:
+                result = preview
+            else:
+                result = dispatch(dict(op="environment_restore", file=path, confirmed=True,
+                                       expected=preview["environmentPreview"]["fingerprint"]))
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0 if result["ok"] else 1
+        token, = arguments
         if not re.fullmatch(r"[0-9a-f]{2,1048576}", token):
             raise ValueError("invalid request token")
         result = dispatch(json.loads(bytes.fromhex(token)))
     except (OSError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired) as error:
         result = dict(ok=False, state="invalid", detail=str(error))
     print(json.dumps(result, ensure_ascii=True))
+    return 1 if arguments and arguments[0] == "--restore-environment" else 0
 
 
 if __name__ == "__main__":
     os.umask(0o077)
-    main()
+    sys.exit(main())

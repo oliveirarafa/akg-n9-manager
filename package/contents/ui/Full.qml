@@ -25,6 +25,7 @@ ColumnLayout {
     property string fileAction: ""
     property string previewFile: ""
     property var backupFiles: []
+    property bool includeEnvironmentPreferences: false
     property bool loadedProfiles: false
     readonly property var defaults: Presets.presets()
     readonly property var profiles: defaults.map(original => savedProfiles.find(p => p.id === original.id) || original)
@@ -150,12 +151,44 @@ ColumnLayout {
             if (op !== "catalog" && op !== "profiles" && widget.expanded && !panel.loadedProfiles && !controller.inFlight) {
                 Qt.callLater(() => controller.send("profiles"))
             }
+            if (result.environmentPreview) {
+                const preview = result.environmentPreview
+                const lines = [
+                    "Arquivos que serão restaurados: " + preview.available.length,
+                    ...preview.available,
+                    "\nArquivos existentes que serão preservados: " + preview.existing.length,
+                    ...preview.existing
+                ]
+                if (preview.preferences && panel.includeEnvironmentPreferences)
+                    lines.push("\nAs preferências portáteis deste widget serão substituídas.")
+                if (preview.available.length || (preview.preferences && panel.includeEnvironmentPreferences))
+                    panel.ask(lines.join("\n"), "environment_restore", {
+                        file: controller.currentRequest.file, expected: preview.fingerprint, confirmed: true,
+                        restorePreferences: panel.includeEnvironmentPreferences
+                    })
+                else
+                    panel.feedback = "Todos os arquivos do backup já existem."
+            }
+            if (result.environmentExport) {
+                const info = result.environmentExport
+                panel.feedback = "Backup salvo. Presets incluídos: " + info.presets +
+                    (info.omitted.length ? " · Presets fora do formato portátil: " + info.omitted.length : "")
+            }
+            if (result.environmentRestore) {
+                const info = result.environmentRestore
+                const failed = Object.keys(info.failed)
+                panel.feedback = "Restaurados: " + info.restored.length + " · Preservados: " + info.preserved.length +
+                    (failed.length ? " · Falhas: " + failed.join(", ") : "")
+                if (info.restored.includes("Estado/profiles"))
+                    panel.loadedProfiles = false
+            }
             if (result.identification)
                 panel.identification = result.identification
             if (result.preferences) {
                 for (const key of Object.keys(result.preferences))
                     panel.settings[key] = result.preferences[key]
-                panel.feedback = i18n("Preferences imported")
+                if (op !== "environment_restore")
+                    panel.feedback = i18n("Preferences imported")
             }
             if (result.profiles) {
                 panel.savedProfiles = result.profiles
@@ -194,7 +227,7 @@ ColumnLayout {
         onAccepted: {
             panel.previewFile = panel.fileAction === "backup_preview" ? selectedFile.toString() : ""
             const args = {file: selectedFile.toString()}
-            if (panel.fileAction === "preferences_export") {
+            if (panel.fileAction === "preferences_export" || panel.fileAction === "environment_export") {
                 args.settings = {}
                 for (const key of controller.preferenceKeys)
                     args.settings[key] = panel.settings[key]
@@ -498,6 +531,21 @@ ColumnLayout {
                             controller.send("backup_preview", {file: panel.previewFile})
                         }
                     }
+                }
+                PC.Button {
+                    text: "Exportar ambiente de áudio"
+                    enabled: !controller.busy && !panel.settings.demo
+                    onClicked: panel.file("environment_export", true)
+                }
+                PC.Button {
+                    text: "Restaurar ambiente de áudio"
+                    enabled: !controller.busy && !panel.settings.demo
+                    onClicked: panel.file("environment_preview", false)
+                }
+                PC.CheckBox {
+                    text: "Também restaurar preferências do widget"
+                    checked: panel.includeEnvironmentPreferences
+                    onToggled: panel.includeEnvironmentPreferences = checked
                 }
                 PC.Button { text: i18n("Export profiles"); onClicked: panel.file("profiles_export", true) }
                 PC.Button { text: i18n("Import profiles"); onClicked: panel.file("profiles_import", false) }

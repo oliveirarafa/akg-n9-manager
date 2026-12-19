@@ -169,3 +169,13 @@ O ensaio prova os links ativos do PipeWire e a acessibilidade do dongle.
 Como foi usado um sinal silencioso, não mede qualidade sonora ou latência.
 O servidor local do EasyEffects respondeu com bypass desligado e sem nomes
 de presets carregados. O grafo não comprova equalização ativa.
+
+### Restauração portátil do ambiente
+
+- [x] Exportar e revisar um backup versionado de perfis, regras, preferências e presets portáteis.
+- [x] Restaurar somente arquivos ausentes, com verificação da prévia e escrita exclusiva.
+- [x] Integrar restauração opcional no instalador por `AKG_N9_AUDIO_BACKUP`, antes de instalar os presets fornecidos.
+- [x] Testar restauração, instalação e remoção de duplicidade com XDG isolado e reinstalação.
+- [x] Desativar a seleção padrão do instalador legado e remover mudanças automáticas de volume e mudo dele.
+- [ ] Repetir o provisionamento integral de RPMs, udev e sessão em uma VM Fedora limpa.
+- [ ] Validar reconexão física, latência e o microfone do N9 no EasyEffects.

@@ -1,0 +1,148 @@
+"""Portable, additive backups of the user's audio configuration."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import tempfile
+
+MAX_BYTES = 4 * 1024 * 1024
+PRESET_LIMIT = 128
+STATE = {"profiles": "profiles.json", "rules": "context-rules.json", "observation": "context-monitor.json"}
+PORTABLE_PLUGINS = {"equalizer", "compressor", "rnnoise"}
+PIPELINES = ("output", "input")
+
+
+def preset_root(native):
+    flatpak = Path.home() / ".var/app/com.github.wwmm.easyeffects/data"
+    return (native if native else flatpak) / "easyeffects"
+
+
+def load(path, maximum=MAX_BYTES):
+    if not path.is_file():
+        raise ValueError("Selecione um arquivo JSON regular")
+    with path.open("rb") as source:
+        payload = source.read(maximum + 1)
+    if len(payload) > maximum:
+        raise ValueError("O arquivo excede o limite de tamanho")
+    return json.loads(payload)
+
+
+def encode(value):
+    return (json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
+
+
+def write_new(path, value, maximum=MAX_BYTES):
+    payload = encode(value)
+    if len(payload) > maximum:
+        raise ValueError("O backup excede o limite de tamanho")
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as output:
+        temporary = Path(output.name)
+        try:
+            output.write(payload)
+            output.close()
+            os.link(temporary, path)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+
+def validate_preset(pipeline, name, data):
+    if pipeline not in PIPELINES or not isinstance(name, str) or not re.fullmatch(r"[^/:\\\r\n\x00-\x1f]{1,140}", name):
+        raise ValueError("Nome ou direção de preset inválidos")
+    if name in (".", "..") or not isinstance(data, dict) or set(data) != {pipeline}:
+        raise ValueError("Estrutura de preset inválida")
+    section = data[pipeline]
+    if not isinstance(section, dict):
+        raise ValueError("Pipeline inválido")
+    plugins = section.get("plugins_order")
+    if not isinstance(plugins, list) or len(plugins) > 12 or any(
+        not isinstance(plugin, str) or not re.fullmatch(r"[a-z]+#[0-9]{1,2}", plugin)
+        or plugin.split("#")[0] not in PORTABLE_PLUGINS for plugin in plugins
+    ):
+        raise ValueError("Preset usa efeitos fora do conjunto portátil")
+    if len(set(plugins)) != len(plugins) or set(section) - (set(plugins) | {"plugins_order", "blocklist"}):
+        raise ValueError("Pipeline contém efeitos inesperados")
+    blocklist = section.get("blocklist", [])
+    if not isinstance(blocklist, list) or any(not isinstance(item, str) for item in blocklist):
+        raise ValueError("Blocklist inválida")
+    for plugin in plugins:
+        parameters = section.get(plugin)
+        if not isinstance(parameters, dict) or (plugin.startswith("rnnoise#") and parameters.get("model-name")):
+            raise ValueError("Preset requer um recurso externo ou está incompleto")
+    encode(data)
+    return dict(pipeline=pipeline, name=name, data=data)
+
+
+def export(saved, effects, validation, preferences):
+    result = {"type": "akg-audio-environment", "version": 1, "state": {}, "presets": [],
+              "preferences": preferences}
+    omitted = []
+    for key, filename in STATE.items():
+        path = saved / filename
+        if path.is_file():
+            result["state"][key] = validation[key](load(path))
+    for pipeline in PIPELINES:
+        for path in sorted((effects / pipeline).glob("*.json")):
+            try:
+                if len(result["presets"]) >= PRESET_LIMIT:
+                    raise ValueError("Limite de presets")
+                preset = validate_preset(pipeline, path.stem, load(path, 128 * 1024))
+            except (OSError, ValueError):
+                omitted.append(f"{pipeline}/{path.name}")
+                continue
+            result["presets"].append(preset)
+    return result, omitted
+
+
+def validated(value, validation, validate_preferences):
+    if not isinstance(value, dict) or value.get("type") != "akg-audio-environment" or type(value.get("version")) is not int or value["version"] != 1:
+        raise ValueError("Formato de backup do ambiente incompatível")
+    state, presets = value.get("state"), value.get("presets")
+    if (not isinstance(state, dict) or set(state) - STATE.keys()
+            or not isinstance(presets, list) or len(presets) > PRESET_LIMIT):
+        raise ValueError("Conteúdo do backup inválido")
+    clean_state = {key: validation[key](data) for key, data in state.items()}
+    if "observation" in clean_state:
+        clean_state["observation"] = dict(clean_state["observation"], enabled=False, apply=False)
+    clean_presets = []
+    seen = set()
+    for item in presets:
+        if not isinstance(item, dict):
+            raise ValueError("Preset inválido no backup")
+        preset = validate_preset(item.get("pipeline"), item.get("name"), item.get("data"))
+        identity = (preset["pipeline"], preset["name"])
+        if identity in seen:
+            raise ValueError("Preset duplicado no backup")
+        clean_presets.append(preset)
+        seen.add(identity)
+    return clean_state, clean_presets, validate_preferences(value.get("preferences", {}))
+
+
+def restoration(saved, effects, value, validation, validate_preferences):
+    state, presets, preferences = validated(value, validation, validate_preferences)
+    entries = {f"Estado/{key}": (saved / STATE[key], data) for key, data in state.items()}
+    for item in presets:
+        name = item["name"] + ".json"
+        entries[f"EasyEffects/{item['pipeline']}/{name}"] = (effects / item["pipeline"] / name, item["data"])
+    existing = [label for label, (path, _) in entries.items() if os.path.lexists(path)]
+    available = [label for label in entries if label not in existing]
+    fingerprint = hashlib.sha256(encode(dict(state=state, presets=presets, preferences=preferences,
+                                              existing=sorted(existing)))).hexdigest()
+    return entries, dict(available=available, existing=existing, preferences=bool(preferences),
+                         fingerprint=fingerprint), preferences
+
+
+def restore(entries, preview):
+    restored, failed, preserved = [], {}, list(preview["existing"])
+    for label in preview["available"]:
+        path, data = entries[label]
+        try:
+            write_new(path, data, MAX_BYTES)
+        except FileExistsError:
+            preserved.append(label)
+        except OSError as error:
+            failed[label] = error.strerror
+        else:
+            restored.append(label)
+    return dict(restored=restored, preserved=preserved, failed=failed)
