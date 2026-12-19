@@ -9,15 +9,17 @@ import subprocess
 import sys
 import time
 
+from context_automation import paused as is_paused
 from context_detector import DEFAULT_RULES, choose, signals_now, validate_rules
 
-DEFAULT_SETTINGS = {"enabled": False, "activation": 5, "release": 20, "hold": 30}
+DEFAULT_SETTINGS = {"enabled": False, "apply": False, "activation": 5, "release": 20, "hold": 30}
 
 
 def validate_settings(settings):
-    if not isinstance(settings, dict) or set(settings) != set(DEFAULT_SETTINGS):
+    if not isinstance(settings, dict) or set(settings) - DEFAULT_SETTINGS.keys():
         raise ValueError("Configuração de monitoramento inválida")
-    if type(settings["enabled"]) is not bool:
+    settings = dict(DEFAULT_SETTINGS, **settings)
+    if type(settings["enabled"]) is not bool or type(settings["apply"]) is not bool:
         raise ValueError("Estado do monitoramento inválido")
     for key, limit in (("activation", 60), ("release", 120), ("hold", 300)):
         if type(settings[key]) is not int or not 0 <= settings[key] <= limit:
@@ -96,7 +98,7 @@ class PipeWireEvents:
 
 
 def watch(base, runtime):
-    from manager import read, save
+    from manager import dispatch, read, save
 
     runtime.mkdir(mode=0o700, exist_ok=True, parents=True)
     with (runtime / "context-monitor.lock").open("a") as lock:
@@ -104,10 +106,10 @@ def watch(base, runtime):
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             return
-        monitor(base, runtime, read, save)
+        monitor(base, runtime, read, save, dispatch)
 
 
-def monitor(base, runtime, read, save):
+def monitor(base, runtime, read, save, dispatch):
     config = base / "context-monitor.json"
     pause = runtime / "context-pause.json"
     status_file = runtime / "context-status.json"
@@ -123,10 +125,23 @@ def monitor(base, runtime, read, save):
     signals, missing = set(), []
     last_report = None
     last_write = 0
+    last_transition = object()
+    applied = None
+    automation_error = ""
+    retry_at = 0
+
+    def transition(match):
+        try:
+            return dispatch({"op": "context_automatic", "match": match,
+                             "expectedRule": rules[match["ruleIndex"]] if match else None})
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
+            return dict(ok=False, state="command", detail=str(error))
     try:
         while True:
             settings = validate_settings(read(config, DEFAULT_SETTINGS))
-            if not settings["enabled"] or not Path(__file__).is_file():
+            if not Path(__file__).is_file():
+                return
+            if not settings["enabled"] and not (runtime / "context-automatic.json").exists():
                 return
             now = time.monotonic()
             for args in commands:
@@ -151,12 +166,28 @@ def monitor(base, runtime, read, save):
                 snapshot_due = None
 
             pause_state = read(pause, {})
-            paused = pause_state.get("session") is True or pause_state.get("until", 0) > time.time()
+            paused = is_paused(pause_state)
             if paused:
                 stability = Stability()
             else:
                 stability.update(choose(rules, signals), now, settings)
-            report = dict(running=True, paused=paused, candidate=stability.candidate,
+            match = stability.active if settings["enabled"] and settings["apply"] and not paused else None
+            fingerprint = (match, previous_rules, pause_state, settings["apply"])
+            journal = (runtime / "context-automatic.json").exists()
+            if (match or journal) and fingerprint != last_transition and now >= retry_at:
+                result = transition(match)
+                if result.get("state") in ("busy", "offline", "dongle", "timeout"):
+                    retry_at = now + 5
+                else:
+                    last_transition = fingerprint
+                applied = result.get("automatic")
+                automation_error = "" if result["ok"] else result.get("detail", result.get("state", ""))
+            elif not match and not journal:
+                last_transition = fingerprint
+                applied = None
+                automation_error = ""
+            report = dict(running=settings["enabled"], paused=paused, candidate=stability.candidate,
+                          manual=pause_state.get("manual", False), automatic=applied, automationError=automation_error,
                           suggestion=stability.active, missing=missing,
                           signals=[dict(kind=kind, app=app) for kind, app in sorted(signals)])
             if report != last_report or now - last_write >= 4:

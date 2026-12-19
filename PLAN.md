@@ -93,3 +93,20 @@ O observador permanece em simulação. Ele acompanha eventos e mantém um
 estado temporário da sugestão. O painel consulta esse estado quando a página
 está visível. Não há histórico permanente de atividades. Após o login, o
 widget inicia novamente o observador somente se a opção estiver habilitada.
+
+### Aplicação automática inicial
+
+- [x] Aplicar ajustes seguros do fone somente após habilitação global e autorização por regra.
+- [x] Registrar valores anteriores, restaurar na transição e preservar a proteção auditiva.
+- [x] Priorizar ação manual e permitir fixar o estado atual até retomar.
+- [x] Validar transição, restauração, bloqueio de ajustes perigosos e intervenção manual com N9Ctrl simulado.
+- [ ] Autorizar e restaurar presets do EasyEffects automaticamente com verificação do estado anterior.
+- [ ] Verificar aplicação por eventos com MPRIS e o fone físico.
+
+A autorização salva uma cópia dos campos permitidos e não acompanha edições
+posteriores do perfil. Uma escrita manual pelo plasmoide fixa o estado
+resultante e encerra a responsabilidade da regra pelos valores anteriores.
+Se o fone mudar externamente, o observador sinaliza o conflito e preserva
+a leitura atual. A recuperação conserva somente ajustes ainda atribuíveis
+à ação automática. Hi-Res, fonte, volume, mudo, efeitos experimentais e
+EasyEffects ficam fora desta etapa da aplicação automática.

@@ -73,6 +73,27 @@ class ManagerTests(unittest.TestCase):
         self.assertEqual(stale["state"], "changed")
         self.assertEqual(self.call("context_rules")["rules"], rules)
 
+    def test_automatic_rules_and_manual_takeover(self):
+        config = self.root / "device/context-monitor.json"
+        manager.save(config, dict(manager.context_monitor.DEFAULT_SETTINGS, enabled=True, apply=True))
+        rules = self.call("context_rules")["rules"]
+        rules[0]["automatic"] = {"mode": "ambient"}
+        manager.save(self.root / "device/context-rules.json", rules)
+        match = {"ruleIndex": 0, "profile": rules[0]["profile"], "rule": rules[0]["name"]}
+        original = self.call("poll")["values"]["mode"]
+
+        def apply_automatic():
+            return self.call("context_automatic", match=match, expectedRule=rules[0])
+
+        self.assertTrue(apply_automatic()["ok"])
+        self.assertEqual(self.call("poll", force=True)["values"]["mode"], "ambient")
+        self.assertTrue(self.call("context_automatic", match=None)["ok"])
+        self.assertEqual(self.call("poll", force=True)["values"]["mode"], original)
+        self.assertTrue(apply_automatic()["ok"])
+        self.assertTrue(self.call("set", changes={"mode": "off"})["ok"])
+        self.assertIsNone(apply_automatic()["automatic"])
+        self.assertEqual(self.call("poll", force=True)["values"]["mode"], "off")
+
     def test_poll_cache_backoff_and_invalid_json(self):
         first = self.call("poll")
         self.assertEqual(first["values"]["battery"], 100)

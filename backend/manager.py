@@ -12,6 +12,7 @@ import tempfile
 import time
 from urllib.parse import unquote, urlsplit
 
+import context_automation
 import context_detector
 import context_monitor
 import system_audio
@@ -466,11 +467,50 @@ class Backend:
             before["values"].get(key) == expected.get(key) for key in diff
         ))
 
+    def automatic_transition(self):
+        req = self.request
+        config = context_monitor.validate_settings(
+            read(self.saved / "context-monitor.json", context_monitor.DEFAULT_SETTINGS))
+        journal_path = RUNTIME / "context-automatic.json"
+        journal = read(journal_path, {})
+        pause = read(RUNTIME / "context-pause.json", {})
+        match = req.get("match")
+        desired = {}
+        if match and config["enabled"] and config["apply"] and not context_automation.paused(pause):
+            rules = context_detector.validate_rules(
+                read(self.saved / "context-rules.json", context_detector.DEFAULT_RULES))
+            index = integer(match.get("ruleIndex"), (0, len(rules) - 1))
+            rule = rules[index]
+            if rule != req.get("expectedRule") or rule["profile"] != match.get("profile") or rule["name"] != match.get("rule"):
+                raise Failure("changed", "A regra mudou durante a observação")
+            desired = self.changes(context_automation.approved(rule.get("automatic", {})), profile=True)
+        if not desired and not journal:
+            return dict(ok=True, automatic=None)
+
+        before = self.refresh()
+        try:
+            wanted, pending, final = context_automation.plan(before["values"], journal, desired)
+        except ValueError as error:
+            raise Failure("changed", str(error)) from error
+        if wanted:
+            save(journal_path, pending)
+            result = self.apply(before, wanted, True)
+            if not result["ok"]:
+                return dict(ok=False, state="command", automatic=None, report=result["report"],
+                            detail="Parte dos ajustes automáticos não foi confirmada. O estado anterior foi registrado.")
+        if final["expected"]:
+            save(journal_path, final)
+        else:
+            journal_path.unlink(missing_ok=True)
+        return dict(ok=True, automatic=match["profile"] if desired else None)
+
     def work(self, cached):
         req = self.request
         op = req["op"]
         if op == "catalog":
             return dict(ok=True, catalog=CATALOG, preferenceKeys=list(PREFERENCES))
+        if op == "context_automatic" and not self.demo:
+            return self.automatic_transition()
         if op in ("context_monitor_status", "context_monitor_config", "context_monitor_pause"):
             if self.demo:
                 return dict(ok=True, monitor=dict(settings=context_monitor.DEFAULT_SETTINGS, running=False))
@@ -480,7 +520,10 @@ class Backend:
                 save(config, context_monitor.validate_settings(req.get("settings")))
             if op == "context_monitor_pause":
                 duration = req.get("duration")
-                if duration == "session":
+                if duration == "manual":
+                    save(pause, {"manual": True})
+                    (RUNTIME / "context-automatic.json").unlink(missing_ok=True)
+                elif duration == "session":
                     save(pause, {"session": True})
                 elif type(duration) is int and duration in (0, 15, 30, 60):
                     save(pause, {"until": time.time() + duration * 60 if duration else 0})
@@ -489,7 +532,8 @@ class Backend:
             settings = context_monitor.validate_settings(read(config, context_monitor.DEFAULT_SETTINGS))
             state = read(RUNTIME / "context-status.json", {})
             fresh = time.time() - state.get("updated", 0) < 10
-            if settings["enabled"] and (not fresh or op == "context_monitor_config"):
+            has_recovery = (RUNTIME / "context-automatic.json").exists()
+            if (settings["enabled"] or has_recovery) and (not fresh or op == "context_monitor_config"):
                 subprocess.Popen([sys.executable, str(Path(__file__).with_name("context_monitor.py")),
                                   str(self.saved), str(RUNTIME)], stdin=subprocess.DEVNULL,
                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
@@ -643,6 +687,10 @@ def dispatch(request):
         if cached.get("identity") != backend.identity:
             cached = {}
         try:
+            if (not backend.demo and request["op"] in ("apply", "set", "backup_apply")
+                    and read(backend.saved / "context-monitor.json", {}).get("apply") is True):
+                save(RUNTIME / "context-pause.json", {"manual": True})
+                (RUNTIME / "context-automatic.json").unlink(missing_ok=True)
             return backend.work(cached)
         except Failure as error:
             result = dict(ok=False, state=error.code, detail=str(error), diagnostic=error.result or backend.last)

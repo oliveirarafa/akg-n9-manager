@@ -11,7 +11,7 @@ ColumnLayout {
     property var rules: []
     property var result: null
     property var monitor: ({})
-    property var timing: ({enabled: false, activation: 5, release: 20, hold: 30})
+    property var timing: ({enabled: false, apply: false, activation: 5, release: 20, hold: 30})
     function refreshMonitor() {
         if (!controller.inFlight)
             controller.send("context_monitor_status")
@@ -32,6 +32,18 @@ ColumnLayout {
         kind.currentIndex = rule ? kinds.indexOf(rule.signal) : 0
         target.currentIndex = rule ? profiles.findIndex(item => item.id === rule.profile) : 0
         priority.value = rule ? rule.priority : 50
+        approve.checked = !!rule?.automatic
+    }
+    function approvedChanges(profile) {
+        const keys = ["mode", "anc_level", "amb_level", "anc_adapt", "auto_comp", "audio_mode",
+            "limiter", "sound_effect", "mic_effect", "voice_prompt", "auto_off", "safesound"]
+        const changes = profile?.changes || {}
+        const approved = {}
+        for (const key of keys) {
+            if (changes[key] !== undefined && (key !== "safesound" || changes[key] === 1))
+                approved[key] = changes[key]
+        }
+        return approved
     }
     Connections {
         target: root.controller
@@ -65,7 +77,7 @@ ColumnLayout {
     PC.Label {
         Layout.fillWidth: true
         wrapMode: Text.WordWrap
-        text: "A simulação avalia os aplicativos ativos e mostra o perfil sugerido. O áudio permanece como está."
+        text: "A simulação avalia os aplicativos ativos. A aplicação automática exige que você habilite a opção e autorize cada regra."
     }
     RowLayout {
         PC.Button {
@@ -100,7 +112,8 @@ ColumnLayout {
         Layout.fillWidth: true
         wrapMode: Text.WordWrap
         textFormat: Text.PlainText
-        text: root.monitor.paused ? "Observação suspensa" : root.monitor.suggestion
+        text: root.monitor.manual ? "Controle manual fixado · retome para voltar às regras"
+            : root.monitor.paused ? "Observação suspensa" : root.monitor.suggestion
             ? "Sugestão estável: " + root.label(root.monitor.suggestion.profile) + " · " + root.monitor.suggestion.rule
             : root.monitor.candidate ? "Aguardando estabilidade: " + root.label(root.monitor.candidate.profile)
             : root.monitor.running ? "Observando atividades" : "Observação desligada"
@@ -110,6 +123,21 @@ ColumnLayout {
         text: "Observar eventos em segundo plano"
         checked: root.timing.enabled
         enabled: !root.controller.settings.demo
+    }
+    PC.CheckBox {
+        id: applyEnabled
+        text: "Aplicar regras autorizadas ao fone"
+        checked: root.timing.apply
+        enabled: watchEnabled.checked && !root.controller.settings.demo
+        QQC.ToolTip.visible: hovered || activeFocus
+        QQC.ToolTip.text: "Aplica os ajustes aprovados do fone. Volumes, fonte, Hi-Res, microfone do sistema e EasyEffects são preservados."
+    }
+    PC.Label {
+        Layout.fillWidth: true
+        wrapMode: Text.WordWrap
+        textFormat: Text.PlainText
+        visible: !!root.monitor.automatic || !!root.monitor.automationError
+        text: root.monitor.automationError || ("Aplicado ao fone: " + root.label(root.monitor.automatic))
     }
     GridLayout {
         columns: 2
@@ -124,19 +152,19 @@ ColumnLayout {
         text: "Salvar observação"
         enabled: !root.controller.inFlight && !root.controller.settings.demo
         onClicked: root.controller.send("context_monitor_config", {settings: {
-            enabled: watchEnabled.checked, activation: activation.value, release: release.value, hold: hold.value
+            enabled: watchEnabled.checked, apply: watchEnabled.checked && applyEnabled.checked, activation: activation.value, release: release.value, hold: hold.value
         }})
     }
     PC.ComboBox {
         Layout.fillWidth: true
         implicitWidth: Kirigami.Units.gridUnit * 14
         model: ["Retomar agora", "Suspender 15 minutos", "Suspender 30 minutos",
-                "Suspender 1 hora", "Suspender até o próximo login"]
+                "Suspender 1 hora", "Suspender até o próximo login", "Fixar estado atual"]
         enabled: !root.controller.inFlight && root.timing.enabled
         Accessible.name: "Suspensão da observação"
         displayText: "Suspender ou retomar"
         onActivated: index => root.controller.send("context_monitor_pause",
-            {duration: [0, 15, 30, 60, "session"][index]})
+            {duration: [0, 15, 30, 60, "session", "manual"][index]})
     }
     PC.ComboBox {
         Layout.fillWidth: true
@@ -174,6 +202,23 @@ ColumnLayout {
         model: root.profiles.map(item => item.pt || item.name)
         Accessible.name: "Perfil sugerido"
     }
+    PC.CheckBox {
+        id: approve
+        text: "Autorizar ajustes do fone para esta regra"
+        enabled: !root.controller.settings.demo
+        QQC.ToolTip.visible: hovered || activeFocus
+        QQC.ToolTip.text: "Salva uma cópia dos ajustes permitidos. Mudanças futuras no perfil exigem salvar a regra novamente."
+    }
+    PC.Label {
+        Layout.fillWidth: true
+        wrapMode: Text.WordWrap
+        visible: approve.checked
+        text: {
+            const keys = Object.keys(root.approvedChanges(root.profiles[target.currentIndex]))
+            return keys.length ? keys.map(key => root.controller.label(key)).join(" · ")
+                               : "Este perfil não contém ajustes autorizáveis no fone."
+        }
+    }
     RowLayout {
         PC.Label { text: "Prioridade" }
         QQC.SpinBox { id: priority; from: 0; to: 999; value: 50; editable: true }
@@ -184,6 +229,8 @@ ColumnLayout {
                 const updated = root.rules.slice()
                 const rule = {name: ruleName.text, apps: apps.text, signal: root.kinds[kind.currentIndex],
                               profile: root.profiles[target.currentIndex].id, priority: priority.value}
+                if (approve.checked)
+                    rule.automatic = root.approvedChanges(root.profiles[target.currentIndex])
                 if (root.editing < 0) {
                     root.editing = updated.length
                     updated.push(rule)

@@ -82,16 +82,20 @@ def validate_rules(rules):
                 or type(priority) is not int or not 0 <= priority <= 999
                 or not isinstance(signal, str) or signal not in SIGNALS):
             raise ValueError("Nome, aplicativos, perfil, sinal ou prioridade inválidos")
-        valid.append(dict(name=name.strip(), apps=identity(apps), profile=profile,
-                          priority=priority, signal=signal))
+        entry = dict(name=name.strip(), apps=identity(apps), profile=profile,
+                     priority=priority, signal=signal)
+        if "automatic" in rule:
+            from context_automation import approved
+            entry["automatic"] = approved(rule["automatic"])
+        valid.append(entry)
     return valid
 
 
 def choose(rules, signals):
-    for rule in sorted(rules, key=lambda item: -item["priority"]):
+    for index, rule in sorted(enumerate(rules), key=lambda pair: -pair[1]["priority"]):
         aliases = {identity(app) for app in rule["apps"].split(",")} - {""}
         matching = sorted(app for signal, app in signals if signal == rule["signal"] and app in aliases)
         if matching:
             return dict(rule=rule["name"], profile=rule["profile"], app=matching[0],
-                        signal=rule["signal"], priority=rule["priority"])
+                        signal=rule["signal"], priority=rule["priority"], ruleIndex=index)
     return None
