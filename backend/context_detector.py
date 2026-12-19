@@ -87,6 +87,9 @@ def validate_rules(rules):
         if "automatic" in rule:
             from context_automation import approved
             entry["automatic"] = approved(rule["automatic"])
+        if "automaticEffects" in rule:
+            from system_audio import profile_effects
+            entry["automaticEffects"] = profile_effects(rule["automaticEffects"])
         valid.append(entry)
     return valid
 

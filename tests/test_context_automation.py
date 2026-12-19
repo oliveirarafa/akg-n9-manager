@@ -31,3 +31,19 @@ class AutomationTests(unittest.TestCase):
                                          {"mode": "anc", "safesound": 1})
         change, _, _ = automation.plan({"mode": "off", "safesound": 1}, pending, {})
         self.assertEqual(change, {})
+
+    def test_effects_restore_across_rules(self):
+        original = dict(output="Daily", input="Direct", bypass=False,
+                        presets={"input": ["Direct", "Meeting"], "output": ["Daily", "Cinema"]})
+        changes, _, saved = automation.plan_effects(original, {}, {"output": "Cinema"}, "anc")
+        self.assertEqual(changes, {"output": "Cinema"})
+        changes, _, saved = automation.plan_effects(dict(original, output="Cinema"), saved,
+                                                      {"input": "Meeting"}, "anc")
+        self.assertEqual(changes, {"output": "Daily", "input": "Meeting"})
+        self.assertEqual(automation.plan_effects(dict(original, input="Meeting"), saved, {}, "off")[0],
+                         {"input": "Direct"})
+        with self.assertRaises(ValueError):
+            automation.plan_effects(dict(original, output=""), {}, {"output": "Cinema"}, "anc")
+        with self.assertRaises(ValueError):
+            automation.plan_effects(original, {}, {"output": "AKG N9 Hybrid - AutoEq ANC",
+                                                    "eq_condition": "anc"}, "off")

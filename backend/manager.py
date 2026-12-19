@@ -476,6 +476,14 @@ class Backend:
         pause = read(RUNTIME / "context-pause.json", {})
         match = req.get("match")
         desired = {}
+        desired_effects = {}
+        if req.get("verifyOnly"):
+            effects_journal = journal.get("effects", {})
+            if effects_journal and context_automation.externally_changed(system_audio.effects_status(), effects_journal):
+                detail = "O estado do EasyEffects mudou fora da automação."
+                self.pin_manual(detail)
+                return dict(ok=False, state="changed", detail=detail)
+            return dict(ok=True)
         if match and config["enabled"] and config["apply"] and not context_automation.paused(pause):
             rules = context_detector.validate_rules(
                 read(self.saved / "context-rules.json", context_detector.DEFAULT_RULES))
@@ -484,25 +492,81 @@ class Backend:
             if rule != req.get("expectedRule") or rule["profile"] != match.get("profile") or rule["name"] != match.get("rule"):
                 raise Failure("changed", "A regra mudou durante a observação")
             desired = self.changes(context_automation.approved(rule.get("automatic", {})), profile=True)
-        if not desired and not journal:
+            desired_effects = system_audio.profile_effects(rule.get("automaticEffects", {}))
+        if not desired and not desired_effects and not journal:
             return dict(ok=True, automatic=None)
 
-        before = self.refresh()
+        effect_journal = journal.get("effects", {})
+        needs_headset = desired or journal.get("previous") or desired_effects.get("eq_condition")
+        before = self.refresh() if needs_headset else {"values": {}}
         try:
             wanted, pending, final = context_automation.plan(before["values"], journal, desired)
+            if desired_effects or effect_journal:
+                effects_current = system_audio.effects_status()
+                if not effects_current:
+                    raise Failure("effects_offline", "O servidor local do EasyEffects está indisponível.")
+                effect_wanted, effect_pending, effect_final = context_automation.plan_effects(
+                    effects_current, effect_journal, desired_effects,
+                    wanted.get("mode", before["values"].get("mode")))
+            else:
+                effect_wanted, effect_pending, effect_final = {}, {}, {}
         except ValueError as error:
             raise Failure("changed", str(error)) from error
+
+        applied = []
+        order = sorted(effect_wanted, key=lambda key: 0 if key == "bypass" and effect_wanted[key]
+                       else 2 if key == "bypass" else 1)
+
+        def apply_effects(headset_journal):
+            save(journal_path, dict(headset_journal, effects=effect_pending))
+            for index, key in enumerate(order):
+                try:
+                    result = system_audio.operate(dict(
+                        op="system_bypass" if key == "bypass" else "system_preset",
+                        direction=key, value=effect_wanted[key], eq_condition=desired_effects.get("eq_condition")))
+                    if not result["ok"]:
+                        raise ValueError(result.get("detail", "EasyEffects não confirmou a alteração"))
+                except (OSError, ValueError, subprocess.SubprocessError) as error:
+                    raise Failure("command", f"EasyEffects · {key}: {error}", dict(
+                        applied=applied, failed=[f"EasyEffects · {key}"],
+                        pending=[f"EasyEffects · {item}" for item in order[index + 1:]])) from error
+                applied.append(f"EasyEffects · {key}")
+
+        effects_first = ("mode" in wanted and wanted["mode"] != "anc" and
+                         bool(effect_wanted) and effect_pending["observed"].get("output", "")
+                         .startswith("AKG N9 Hybrid - AutoEq ANC"))
+        if effects_first:
+            try:
+                apply_effects({key: value for key, value in journal.items() if key != "effects"})
+            except Failure as error:
+                error.result["pending"].extend(wanted)
+                return dict(ok=False, state=error.code, detail=str(error), report=error.result)
+            effect_journal = effect_final
+
         if wanted:
-            save(journal_path, pending)
+            save(journal_path, dict(pending, effects=effect_journal))
             result = self.apply(before, wanted, True)
             if not result["ok"]:
+                result["report"]["applied"] = applied + result["report"]["applied"]
+                if not effects_first:
+                    result["report"]["pending"].extend(f"EasyEffects · {item}" for item in order)
                 return dict(ok=False, state="command", automatic=None, report=result["report"],
-                            detail="Parte dos ajustes automáticos não foi confirmada. O estado anterior foi registrado.")
-        if final["expected"]:
-            save(journal_path, final)
+                            detail="Parte dos ajustes do fone não foi confirmada. O estado anterior foi registrado.")
+            applied.extend(result["report"]["applied"])
+        if effect_wanted and not effects_first:
+            try:
+                apply_effects(final)
+            except Failure as error:
+                return dict(ok=False, state=error.code, detail=str(error), report=error.result)
+        if final["expected"] or effect_final.get("expected"):
+            save(journal_path, dict(final, effects=effect_final) if effect_final.get("expected") else final)
         else:
             journal_path.unlink(missing_ok=True)
-        return dict(ok=True, automatic=match["profile"] if desired else None)
+        return dict(ok=True, automatic=match["profile"] if desired or desired_effects else None)
+
+    def pin_manual(self, detail=""):
+        save(RUNTIME / "context-pause.json", {"manual": True, "detail": detail})
+        (RUNTIME / "context-automatic.json").unlink(missing_ok=True)
 
     def work(self, cached):
         req = self.request
@@ -521,8 +585,7 @@ class Backend:
             if op == "context_monitor_pause":
                 duration = req.get("duration")
                 if duration == "manual":
-                    save(pause, {"manual": True})
-                    (RUNTIME / "context-automatic.json").unlink(missing_ok=True)
+                    self.pin_manual()
                 elif duration == "session":
                     save(pause, {"session": True})
                 elif type(duration) is int and duration in (0, 15, 30, 60):
@@ -659,22 +722,26 @@ class Backend:
         raise ValueError("unknown operation")
 
 
+def system_operation(request):
+    if request.get("demo"):
+        return dict(ok=False, state="restricted", detail="Simulation does not control system audio")
+    if (request["op"] == "system_preset" and request.get("direction") == "output"
+            and str(request.get("value")).startswith("AKG N9 Hybrid - AutoEq ANC")):
+        snapshot = read(RUNTIME / "cache.json", {})
+        if (snapshot.get("state") != "connected" or snapshot.get("values", {}).get("mode") != "anc"
+                or time.time() - snapshot.get("updated", 0) > 60):
+            return dict(ok=False, state="restricted", detail="Atualize o estado do fone e confirme ANC ligado.")
+    try:
+        return system_audio.operate(request)
+    except subprocess.CalledProcessError as error:
+        return dict(ok=False, state="command", detail=error.stderr.strip())
+
+
 def dispatch(request):
     if not isinstance(request, dict) or not isinstance(request.get("op"), str):
         raise ValueError("invalid request")
-    if request["op"].startswith("system_"):
-        if request.get("demo"):
-            return dict(ok=False, state="restricted", detail="Simulation does not control system audio")
-        if (request["op"] == "system_preset" and request.get("direction") == "output"
-                and str(request.get("value")).startswith("AKG N9 Hybrid - AutoEq ANC")):
-            snapshot = read(RUNTIME / "cache.json", {})
-            if (snapshot.get("state") != "connected" or snapshot.get("values", {}).get("mode") != "anc"
-                    or time.time() - snapshot.get("updated", 0) > 60):
-                return dict(ok=False, state="restricted", detail="Atualize o estado do fone e confirme ANC ligado.")
-        try:
-            return system_audio.operate(request)
-        except subprocess.CalledProcessError as error:
-            return dict(ok=False, state="command", detail=error.stderr.strip())
+    if request["op"] in ("system_status", "system_open"):
+        return system_operation(request)
     backend = Backend(request)
     RUNTIME.mkdir(mode=0o700, parents=True, exist_ok=True)
     namespace = "demo" if backend.demo else "physical"
@@ -687,10 +754,11 @@ def dispatch(request):
         if cached.get("identity") != backend.identity:
             cached = {}
         try:
-            if (not backend.demo and request["op"] in ("apply", "set", "backup_apply")
+            if (not backend.demo and request["op"] in ("apply", "set", "backup_apply", "system_preset", "system_bypass")
                     and read(backend.saved / "context-monitor.json", {}).get("apply") is True):
-                save(RUNTIME / "context-pause.json", {"manual": True})
-                (RUNTIME / "context-automatic.json").unlink(missing_ok=True)
+                backend.pin_manual()
+            if request["op"].startswith("system_"):
+                return system_operation(request)
             return backend.work(cached)
         except Failure as error:
             result = dict(ok=False, state=error.code, detail=str(error), diagnostic=error.result or backend.last)

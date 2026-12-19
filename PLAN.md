@@ -110,3 +110,19 @@ Se o fone mudar externamente, o observador sinaliza o conflito e preserva
 a leitura atual. A recuperação conserva somente ajustes ainda atribuíveis
 à ação automática. Hi-Res, fonte, volume, mudo, efeitos experimentais e
 EasyEffects ficam fora desta etapa da aplicação automática.
+
+### EasyEffects nas regras autorizadas
+
+- [x] Autorizar separadamente presets e bypass global por regra.
+- [x] Verificar se os presets iniciais estão disponíveis para restauração antes de alterar o fone ou os efeitos.
+- [x] Preservar um ajuste externo e fixar o controle manual quando o EasyEffects diverge do estado automático.
+- [x] Confirmar em EasyEffects real isolado a troca de entrada direta para RNNoise, a restauração e a intervenção externa.
+- [ ] Verificar transições combinadas no AKG físico e com aplicativos MPRIS reais.
+- [ ] Ampliar roteamento e volume por aplicativo e validar o provisionamento após instalação limpa.
+
+Uma regra que troca um preset exige que haja um preset anterior selecionado e
+disponível. Uma correção AutoEq já ativa como ponto de partida pode impedir a troca
+automática de saída quando sua condição interna não pode ser restaurada com
+segurança. A regra salva a condição AutoEq confirmada pelo usuário. O verificador
+do EasyEffects consulta o estado em intervalos de 15 segundos enquanto existe um
+perfil em vigor, pois o socket de controle não oferece notificações de mudanças.

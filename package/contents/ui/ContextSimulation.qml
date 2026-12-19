@@ -33,6 +33,7 @@ ColumnLayout {
         target.currentIndex = rule ? profiles.findIndex(item => item.id === rule.profile) : 0
         priority.value = rule ? rule.priority : 50
         approve.checked = !!rule?.automatic
+        approveEffects.checked = !!rule?.automaticEffects
     }
     function approvedChanges(profile) {
         const keys = ["mode", "anc_level", "amb_level", "anc_adapt", "auto_comp", "audio_mode",
@@ -126,18 +127,18 @@ ColumnLayout {
     }
     PC.CheckBox {
         id: applyEnabled
-        text: "Aplicar regras autorizadas ao fone"
+        text: "Aplicar regras autorizadas"
         checked: root.timing.apply
         enabled: watchEnabled.checked && !root.controller.settings.demo
         QQC.ToolTip.visible: hovered || activeFocus
-        QQC.ToolTip.text: "Aplica os ajustes aprovados do fone. Volumes, fonte, Hi-Res, microfone do sistema e EasyEffects são preservados."
+        QQC.ToolTip.text: "Aplica apenas os ajustes do fone e do EasyEffects aprovados em cada regra. Volume, fonte, Hi-Res e mudo são preservados."
     }
     PC.Label {
         Layout.fillWidth: true
         wrapMode: Text.WordWrap
         textFormat: Text.PlainText
         visible: !!root.monitor.automatic || !!root.monitor.automationError
-        text: root.monitor.automationError || ("Aplicado ao fone: " + root.label(root.monitor.automatic))
+        text: root.monitor.automationError || ("Perfil aplicado: " + root.label(root.monitor.automatic))
     }
     GridLayout {
         columns: 2
@@ -201,6 +202,10 @@ ColumnLayout {
         implicitWidth: Kirigami.Units.gridUnit * 14
         model: root.profiles.map(item => item.pt || item.name)
         Accessible.name: "Perfil sugerido"
+        onActivated: {
+            approve.checked = false
+            approveEffects.checked = false
+        }
     }
     PC.CheckBox {
         id: approve
@@ -219,6 +224,26 @@ ColumnLayout {
                                : "Este perfil não contém ajustes autorizáveis no fone."
         }
     }
+    PC.CheckBox {
+        id: approveEffects
+        text: "Autorizar EasyEffects para esta regra"
+        enabled: !root.controller.settings.demo && Object.keys(root.profiles[target.currentIndex]?.effects || {}).length > 0
+        QQC.ToolTip.visible: hovered || activeFocus
+        QQC.ToolTip.text: "Requer presets iniciais que possam ser restaurados. Ao autorizar AutoEq, confirme que o EQ interno corresponde à condição exibida."
+    }
+    PC.Label {
+        Layout.fillWidth: true
+        wrapMode: Text.WordWrap
+        textFormat: Text.PlainText
+        visible: approveEffects.checked
+        text: {
+            const e = root.profiles[target.currentIndex]?.effects || {}
+            return [e.output ? "Saída: " + e.output : "", e.input ? "Entrada: " + e.input : "",
+                    e.bypass === undefined ? "" : "Bypass: " + (e.bypass ? "ativo" : "desativado"),
+                    e.eq_condition ? "Confirme ANC e EQ interno " + (e.eq_condition === "studio" ? "Studio" : "padrão") : ""]
+                       .filter(Boolean).join("\n")
+        }
+    }
     RowLayout {
         PC.Label { text: "Prioridade" }
         QQC.SpinBox { id: priority; from: 0; to: 999; value: 50; editable: true }
@@ -231,6 +256,8 @@ ColumnLayout {
                               profile: root.profiles[target.currentIndex].id, priority: priority.value}
                 if (approve.checked)
                     rule.automatic = root.approvedChanges(root.profiles[target.currentIndex])
+                if (approveEffects.checked && approveEffects.enabled)
+                    rule.automaticEffects = root.profiles[target.currentIndex].effects
                 if (root.editing < 0) {
                     root.editing = updated.length
                     updated.push(rule)

@@ -129,6 +129,7 @@ def monitor(base, runtime, read, save, dispatch):
     applied = None
     automation_error = ""
     retry_at = 0
+    verify_at = 0
 
     def transition(match):
         try:
@@ -176,7 +177,7 @@ def monitor(base, runtime, read, save, dispatch):
             journal = (runtime / "context-automatic.json").exists()
             if (match or journal) and fingerprint != last_transition and now >= retry_at:
                 result = transition(match)
-                if result.get("state") in ("busy", "offline", "dongle", "timeout"):
+                if result.get("state") in ("busy", "offline", "dongle", "timeout", "effects_offline"):
                     retry_at = now + 5
                 else:
                     last_transition = fingerprint
@@ -185,7 +186,13 @@ def monitor(base, runtime, read, save, dispatch):
             elif not match and not journal:
                 last_transition = fingerprint
                 applied = None
-                automation_error = ""
+                automation_error = pause_state.get("detail", "")
+            elif journal and not paused and now >= verify_at:
+                verify_at = now + 15
+                checked = dispatch({"op": "context_automatic", "verifyOnly": True})
+                if checked.get("state") == "changed":
+                    automation_error = checked["detail"]
+                    applied = None
             report = dict(running=settings["enabled"], paused=paused, candidate=stability.candidate,
                           manual=pause_state.get("manual", False), automatic=applied, automationError=automation_error,
                           suggestion=stability.active, missing=missing,

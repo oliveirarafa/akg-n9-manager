@@ -56,16 +56,20 @@ def status():
                                                    muted=bool(match[2]), devices=devices(direction))
         except (OSError, subprocess.SubprocessError) as error:
             result["audio"][direction] = {"error": str(error)}
+    result["effects"] = effects_status()
+    return result
+
+
+def effects_status():
     try:
         bypass = effects("get_global_bypass")
         if bypass in ("1", "2"):
-            result["effects"] = dict(bypass=bypass == "1",
-                output=effects("get_last_loaded_preset:output"),
-                input=effects("get_last_loaded_preset:input"),
-                presets={direction: preset_names(direction) for direction in TARGETS})
+            return dict(bypass=bypass == "1", output=effects("get_last_loaded_preset:output"),
+                        input=effects("get_last_loaded_preset:input"),
+                        presets={direction: preset_names(direction) for direction in TARGETS})
     except (OSError, KeyError):
         pass
-    return result
+    return {}
 
 
 def profile_effects(data):

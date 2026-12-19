@@ -94,6 +94,31 @@ class ManagerTests(unittest.TestCase):
         self.assertIsNone(apply_automatic()["automatic"])
         self.assertEqual(self.call("poll", force=True)["values"]["mode"], "off")
 
+    def test_automatic_effects_recovery_and_external_takeover(self):
+        manager.save(self.root / "device/context-monitor.json",
+                     dict(manager.context_monitor.DEFAULT_SETTINGS, enabled=True, apply=True))
+        rule = dict(manager.context_detector.DEFAULT_RULES[0], automaticEffects={"output": "Meeting"})
+        manager.save(self.root / "device/context-rules.json", [rule])
+        match = {"ruleIndex": 0, "profile": rule["profile"], "rule": rule["name"]}
+        state = {"output": "Daily", "input": "Direct", "bypass": False,
+                 "presets": {"output": ["Daily", "Meeting", "External"], "input": ["Direct"]}}
+
+        def apply_effect(request):
+            state[request["direction"]] = request["value"]
+            return {"ok": True}
+
+        with patch.object(manager.system_audio, "effects_status", side_effect=lambda: dict(state)), \
+             patch.object(manager.system_audio, "operate", side_effect=apply_effect):
+            self.assertTrue(self.call("context_automatic", match=match, expectedRule=rule)["ok"])
+            self.assertEqual(state["output"], "Meeting")
+            self.assertTrue(self.call("context_automatic", match=None)["ok"])
+            self.assertEqual(state["output"], "Daily")
+            self.assertTrue(self.call("context_automatic", match=match, expectedRule=rule)["ok"])
+            state["output"] = "External"
+            self.assertEqual(self.call("context_automatic", verifyOnly=True)["state"], "changed")
+            self.assertIsNone(self.call("context_automatic", match=match, expectedRule=rule)["automatic"])
+            self.assertEqual(state["output"], "External")
+
     def test_poll_cache_backoff_and_invalid_json(self):
         first = self.call("poll")
         self.assertEqual(first["values"]["battery"], 100)
