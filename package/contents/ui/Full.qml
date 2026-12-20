@@ -211,7 +211,7 @@ ColumnLayout {
                     panel.activeProfile = controller.currentRequest.profile
                 if (op !== "set" && panel.settings.notifications && panel.settings.profileAlerts && !panel.settings.demo)
                     controller.notification("AKG N9 Hybrid", panel.feedback)
-            } else if (!result.ok && op !== "poll" && result.state) {
+            } else if (!result.ok && !["poll", "system_compare", "system_compare_status"].includes(op) && result.state) {
                 panel.feedback = controller.connection(result.state) + (result.detail ? " · " + result.detail : "")
             } else if (result.ok && (op === "export" || op === "profiles_export" || op === "profiles_import" || op === "preferences_export" || op === "system_diagnostics_export")) {
                 panel.feedback = i18n("File operation completed")
@@ -421,6 +421,10 @@ ColumnLayout {
             ColumnLayout {
                 visible: panel.page === 4 && !panel.editorProfile
                 Layout.fillWidth: true
+                EffectsComparison {
+                    controller: panel.controller
+                    Layout.fillWidth: true
+                }
                 PC.Label {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap

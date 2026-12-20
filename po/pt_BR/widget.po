@@ -477,3 +477,30 @@ msgstr "Aplicativo · %1"
 
 msgid "EasyEffects · %1"
 msgstr "EasyEffects · %1"
+
+msgid "EasyEffects A/B"
+msgstr "EasyEffects A/B"
+
+msgid "A · Processed"
+msgstr "A · Processado"
+
+msgid "B · Bypass"
+msgstr "B · Bypass"
+
+msgid "Current audio processing"
+msgstr "Processamento atual"
+
+msgid "Compares EasyEffects processing on input and output and keeps the headset settings."
+msgstr "Compara o processamento de entrada e saída do EasyEffects e preserva os ajustes do fone."
+
+msgid "Comparison is unavailable in demonstration mode."
+msgstr "A comparação fica indisponível no modo de demonstração."
+
+msgid "EasyEffects bypass unavailable."
+msgstr "Bypass do EasyEffects indisponível."
+
+msgid "EasyEffects changed externally. Select A or B again."
+msgstr "O EasyEffects mudou externamente. Selecione A ou B novamente."
+
+msgid "EasyEffects did not confirm the comparison change."
+msgstr "O EasyEffects não confirmou a mudança da comparação."

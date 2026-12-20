@@ -292,3 +292,10 @@ corresponde. A aprovação por regra continua obrigatória para executar ações
 - [x] Sincronizar perfil manual entre instâncias e ignorar estados de automação expirados.
 - [x] Adaptar a representação compacta para painéis horizontais e verticais.
 - [x] Validar comportamento do indicador em Qt Quick Test com Wayland e offscreen.
+
+### Comparação A/B
+
+- [x] Alternar entre processamento e bypass pelo editor de perfis ou pela seção EasyEffects.
+- [x] Confirmar o estado no servidor e recusar alterações baseadas em uma leitura obsoleta.
+- [x] Verificar ida e volta no EasyEffects real com dois presets carregados e PipeWire isolado.
+- [ ] Realizar uma comparação auditiva com o AKG, usando o mesmo conteúdo e volume.

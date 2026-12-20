@@ -8,7 +8,7 @@ Item {
     property bool expanded: false
     property bool inFlight: false
     property var queued: null
-    readonly property bool backgroundOperation: ["poll", "profiles", "context_monitor_status", "system_apps"].includes(operation)
+    readonly property bool backgroundOperation: ["poll", "profiles", "context_monitor_status", "system_apps", "system_compare_status"].includes(operation)
     readonly property bool busy: queued !== null || (inFlight && !backgroundOperation)
     property var snapshot: ({state: "starting", values: {}, quality: {}})
     property var catalog: ({})
@@ -16,6 +16,8 @@ Item {
     property var builtInProfiles: []
     property var diagnostic: ({})
     property var panelState: ({})
+    property var effectsBypass: null
+    property string comparisonError: ""
     readonly property string panelProfileName: {
         const profile = panelState.profile
         return profile ? text(profile.pt || profile.name, profile.name) : ""
@@ -79,7 +81,7 @@ Item {
             retention: settings.retention, panelProfile: settings.panelProfile, panelMic: settings.panelMic
         }, options || {})
         if (inFlight) {
-            if (op !== "poll" && op !== "context_monitor_status" && !queued && backgroundOperation)
+            if (!["poll", "context_monitor_status", "system_compare_status"].includes(op) && !queued && backgroundOperation)
                 queued = request
             return
         }
@@ -175,6 +177,20 @@ Item {
                 root.diagnostic = result.diagnostic
             if (result.panel)
                 root.panelState = result.panel
+            if (result.effects)
+                root.effectsBypass = result.effects.bypass ?? null
+            if (finished === "system_compare") {
+                if (result.ok)
+                    root.comparisonError = ""
+                else if (result.state === "changed")
+                    root.comparisonError = i18n("EasyEffects changed externally. Select A or B again.")
+                else if (result.state === "effects_offline")
+                    root.comparisonError = i18n("EasyEffects bypass unavailable.")
+                else if (result.state === "unconfirmed")
+                    root.comparisonError = i18n("EasyEffects did not confirm the comparison change.")
+                else
+                    root.comparisonError = result.detail || root.connection(result.state)
+            }
             const next = result.state === "busy" ? result.cached : result
             if (next && (next.values !== undefined || root.operation === "poll" || next.state === "reconnecting") && next.state) {
                 checkNotifications(root.snapshot, next)
@@ -201,6 +217,8 @@ Item {
         function onDemoChanged() {
             root.values = {}
             root.panelState = {}
+            root.effectsBypass = null
+            root.comparisonError = ""
             root.snapshot = {state: "starting", values: {}, quality: {}}
             root.poll(true)
         }

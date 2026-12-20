@@ -993,6 +993,8 @@ def system_operation(request):
         if request["op"] == "system_diagnostics_export":
             save(local_file(request["file"]), report)
         return dict(ok=True, audioDiagnostics=report)
+    if request["op"] == "system_compare_status":
+        return dict(ok=True, effects=system_audio.comparison_status())
     if request["op"] == "system_app_events":
         return app_audio.wait_for_change(request.get("direction"))
     if request["op"] in ("system_apps", "system_app_volume", "system_app_mute", "system_app_route", "system_app_restore"):
@@ -1016,7 +1018,7 @@ def system_operation(request):
 def dispatch(request):
     if not isinstance(request, dict) or not isinstance(request.get("op"), str):
         raise ValueError("invalid request")
-    if request["op"] in ("system_status", "system_open", "system_app_events", "system_diagnostics", "system_diagnostics_export", "system_diagnostics_measure"):
+    if request["op"] in ("system_status", "system_open", "system_app_events", "system_compare_status", "system_diagnostics", "system_diagnostics_export", "system_diagnostics_measure"):
         return system_operation(request)
     backend = Backend(request)
     RUNTIME.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -1036,6 +1038,12 @@ def dispatch(request):
         if cached.get("identity") != backend.identity:
             cached = {}
         try:
+            if request["op"] == "system_compare":
+                if backend.demo:
+                    return dict(ok=False, state="restricted")
+                applying = read(backend.saved / "context-monitor.json", {}).get("apply") is True
+                return system_audio.compare(request.get("value"), request.get("expected"),
+                                            on_write=backend.pin_manual if applying else None)
             if (not backend.demo and request["op"] in ("apply", "set", "backup_apply", "system_preset", "system_bypass")
                     and read(backend.saved / "context-monitor.json", {}).get("apply") is True):
                 backend.pin_manual()

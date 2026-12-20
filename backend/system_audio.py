@@ -66,6 +66,41 @@ def status():
     return result
 
 
+def comparison_status():
+    try:
+        reply = effects("get_global_bypass")
+    except (OSError, KeyError):
+        reply = None
+    return {"bypass": reply == "1"} if reply in ("1", "2") else {}
+
+
+def compare(value, expected, on_write=None):
+    if type(value) is not bool or type(expected) is not bool:
+        raise ValueError("Estado de bypass inválido")
+    current = comparison_status()
+    if not current:
+        return dict(ok=False, state="effects_offline", effects={})
+    if current["bypass"] != expected:
+        return dict(ok=False, state="changed", effects=current)
+    if current["bypass"] == value:
+        return dict(ok=True, effects=current)
+    try:
+        effects(f"global_bypass:{int(value)}", reply=False)
+    except (OSError, KeyError):
+        return dict(ok=False, state="effects_offline", effects={})
+    if on_write:
+        on_write()
+    for attempt in range(5):
+        if attempt:
+            time.sleep(0.1)
+        current = comparison_status()
+        if not current or current["bypass"] == value:
+            break
+    if current.get("bypass") == value:
+        return dict(ok=True, effects=current)
+    return dict(ok=False, state="unconfirmed" if current else "effects_offline", effects=current)
+
+
 def effects_status(include_presets=True):
     try:
         bypass = effects("get_global_bypass")

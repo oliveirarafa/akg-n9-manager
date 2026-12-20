@@ -180,3 +180,18 @@ vertical. Os testes Python confirmam a expiração do estado do observador,
 a prioridade do perfil automático e a invalidação do perfil manual após
 uma alteração externa. A leitura do microfone foi simulada e conferida
 apenas quando a opção estava habilitada.
+
+### Comparação A/B
+
+No Fedora 45 com EasyEffects 8.2.8, o teste em PipeWire e D-Bus isolados
+carregou os presets Gaming Competitive na saída e Meeting Direto na entrada.
+O teste alternou o bypass, recusou uma solicitação baseada no estado anterior,
+restaurou o bypass inicial e confirmou que os dois presets continuaram carregados.
+
+```bash
+dbus-run-session -- /usr/bin/python3 tests/integration/easyeffects_comparison.py
+```
+
+O ensaio verifica protocolo e estado, sem reproduzir áudio no fone físico.
+O Qt Quick Test verifica que o destaque acompanha a resposta confirmada
+e que os botões ficam indisponíveis em demonstração.

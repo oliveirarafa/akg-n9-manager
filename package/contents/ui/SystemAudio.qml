@@ -104,12 +104,9 @@ ColumnLayout {
                 {direction: modelData, value: model[index], eq_condition: ["", "anc", "studio"][condition.currentIndex]})
         }
     }
-    PC.Button {
-        enabled: root.report.effects?.bypass !== undefined && !root.controller.busy
-        text: root.report.effects?.bypass ? "Ativar processamento" : "Ignorar processamento"
-        onClicked: root.controller.send("system_bypass", {value: !root.report.effects.bypass})
-        QQC.ToolTip.visible: hovered || activeFocus
-        QQC.ToolTip.text: "O bypass global afeta a entrada e a saída do EasyEffects. Os efeitos internos do fone são independentes."
+    EffectsComparison {
+        controller: root.controller
+        Layout.fillWidth: true
     }
     Flow {
         Layout.fillWidth: true

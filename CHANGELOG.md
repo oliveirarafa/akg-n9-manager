@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.2.13
+
+- Comparação A/B do processamento do EasyEffects com confirmação de estado e preservação dos presets e dos ajustes do fone.
+
 ## 0.2.12
 
 - Indicadores opcionais de perfil, estado da automação e microfone padrão silenciado no painel.

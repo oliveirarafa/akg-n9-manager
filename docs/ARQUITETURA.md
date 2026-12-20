@@ -124,3 +124,16 @@ A última aplicação manual confirmada fica disponível para as instâncias do
 widget nesta sessão. Uma leitura que confirme divergência invalida esse perfil.
 Quando houver perfil automático ativo e informação recente do observador, ele
 tem precedência. Em painéis verticais, o nome do perfil fica no tooltip.
+
+### Comparação A/B do EasyEffects
+
+Em **Perfis** ou na seção **EasyEffects**, escolha **A · Processado** para usar
+os efeitos carregados, ou **B · Bypass** para ignorá-los. O bypass global
+abrange entrada e saída. O controle preserva presets, volume, roteamento e
+ajustes internos do fone. Quando a automação está habilitada, uma mudança
+manual bem encaminhada fixa o estado manual. Use **Retomar agora** em
+Automações para voltar às regras.
+
+O botão selecionado representa a última leitura confirmada. O widget consulta
+somente o bypass enquanto a seção está visível. Se outra interface alterá-lo
+entre a leitura e o clique, o widget atualiza o estado e pede nova seleção.

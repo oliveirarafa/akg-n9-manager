@@ -317,6 +317,19 @@ class ManagerTests(unittest.TestCase):
         self.call("set", changes={"mode": "ambient"})
         self.assertNotIn("profile", self.call("poll")["panel"])
 
+    def test_effects_comparison_uses_manual_priority_only_after_write(self):
+        manager.save(self.root / "device/context-monitor.json", {"enabled": True, "apply": True})
+        pause = manager.RUNTIME / "context-pause.json"
+        with patch.object(manager.system_audio, "effects", return_value="1"):
+            self.assertEqual(self.call("system_compare", value=True, expected=False)["state"], "changed")
+        self.assertFalse(pause.exists())
+        with patch.object(manager.system_audio, "effects", side_effect=["2", None, "1"]):
+            self.assertTrue(self.call("system_compare", value=True, expected=False)["ok"])
+        self.assertTrue(manager.read(pause)["manual"])
+        with patch.object(manager.system_audio, "compare") as compare:
+            self.assertFalse(self.call("system_compare", value=False, expected=True, demo=True)["ok"])
+            compare.assert_not_called()
+
     def test_timeout(self):
         backend = manager.Backend(self.options)
         with patch.dict(os.environ, {"AKG_FAKE_CASE": "timeout"}):
