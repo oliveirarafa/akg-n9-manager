@@ -117,11 +117,31 @@ def equalizer_gain(data, pipeline):
     return plugin, gain
 
 
+def editable_bands(plugin):
+    if plugin.get("split-channels") is not False:
+        return []
+    left, right = plugin.get("left"), plugin.get("right")
+    total = plugin.get("num-bands")
+    if not isinstance(left, dict) or not isinstance(right, dict) or type(total) is not int:
+        return []
+    bands = []
+    for index in range(min(total, 32)):
+        key = f"band{index}"
+        band = left.get(key)
+        if not isinstance(band, dict) or band != right.get(key) or band.get("type") != "Bell":
+            continue
+        gain, frequency = band.get("gain"), band.get("frequency")
+        if (type(gain) in (int, float) and -35 <= gain <= 36
+                and type(frequency) in (int, float) and math.isfinite(frequency) and frequency > 0):
+            bands.append(dict(index=index, frequency=frequency, gain=gain))
+    return bands
+
+
 def preset_digest(data):
     return hashlib.sha256(encode(data)).hexdigest()
 
 
-def exchange_preset(operation, pipeline, path, folders, destination, name=None, copy_name=None, attenuation=None, expected=None):
+def exchange_preset(operation, pipeline, path, folders, destination, name=None, copy_name=None, attenuation=None, expected=None, band=None):
     if operation != "duplicate" and path.suffix.lower() != ".json":
         raise ValueError("Selecione um arquivo .json")
     if operation == "import":
@@ -151,9 +171,21 @@ def exchange_preset(operation, pipeline, path, folders, destination, name=None, 
                 if expected != preset_digest(data):
                     raise ValueError("O preset mudou. Abra a edição novamente.")
                 plugin, gain = equalizer_gain(data, pipeline)
+                target = None
+                if band is not None:
+                    target = next((item for item in editable_bands(plugin)
+                                   if type(band) is int and item["index"] == band), None)
+                    if target is None:
+                        raise ValueError("Esta banda não pode ser editada como um par estéreo.")
+                    gain = target["gain"]
                 if gain - attenuation < -36:
                     raise ValueError("A atenuação ultrapassa o limite de −36 dB do equalizador.")
-                plugin["input-gain"] = round(gain - attenuation, 6)
+                adjusted = round(gain - attenuation, 6)
+                if target is None:
+                    plugin["input-gain"] = adjusted
+                else:
+                    for channel in ("left", "right"):
+                        plugin[channel][f"band{band}"]["gain"] = adjusted
     else:
         raise ValueError("Operação de preset inválida")
     try:

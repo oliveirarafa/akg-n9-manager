@@ -998,16 +998,17 @@ def preset_library(request):
             if operation == "system_preset_inspect":
                 name = request.get("name")
                 data = environment_backup.installed_preset(pipeline, name, folders)
-                _, gain = environment_backup.equalizer_gain(data, pipeline)
-                if gain < -35:
+                plugin, gain = environment_backup.equalizer_gain(data, pipeline)
+                bands = environment_backup.editable_bands(plugin)
+                if gain < -35 and not bands:
                     raise ValueError("Este preset já está próximo do limite de −36 dB.")
-                return dict(ok=True, presetInspection=dict(direction=pipeline, name=name, gain=gain,
+                return dict(ok=True, presetInspection=dict(direction=pipeline, name=name, gain=gain, bands=bands,
                                                            fingerprint=environment_backup.preset_digest(data)))
             action, label = operations[operation]
             path = None if action == "duplicate" else local_file(request["file"])
             name = environment_backup.exchange_preset(action, pipeline, path, folders, destination,
                                                       request.get("name"), request.get("copyName"),
-                                                      request.get("attenuation"), request.get("expected"))
+                                                      request.get("attenuation"), request.get("expected"), request.get("band"))
             message = f"{label}: {name}"
         elif operation == "system_preset_favorite":
             pipeline, name, selected = (request.get(key) for key in ("direction", "name", "favorite"))

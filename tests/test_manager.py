@@ -394,6 +394,28 @@ class ManagerTests(unittest.TestCase):
             variant = manager.read(original.with_name("Cinema Cópia.json"))
             self.assertEqual(variant["output"]["equalizer#0"]["input-gain"], -6.5)
 
+    def test_stereo_band_attenuation_preserves_other_equalizer_parameters(self):
+        data = self.root / "data"
+        path = data / "easyeffects/output/Cinema.json"
+        bell = dict(type="Bell", frequency=500, q=1.3, gain=2.5)
+        plugin = {"input-gain": -5, "num-bands": 1, "split-channels": False,
+                  "left": {"band0": bell}, "right": {"band0": dict(bell)}}
+        original = {"output": {"plugins_order": ["equalizer#0"], "equalizer#0": plugin}}
+        manager.save(path, original)
+        with patch.dict(os.environ, {"XDG_DATA_HOME": str(data)}), \
+             patch.object(manager, "preset_install_root", return_value=data / "easyeffects"):
+            source = dict(direction="output", name="Cinema")
+            inspection = self.call("system_preset_inspect", **source)["presetInspection"]
+            self.assertEqual(inspection["bands"], [{"index": 0, "frequency": 500, "gain": 2.5}])
+            args = dict(source, expected=inspection["fingerprint"], attenuation=3, copyName="Variante")
+            self.assertFalse(self.call("system_preset_duplicate", **args, band=1)["ok"])
+            self.assertTrue(self.call("system_preset_duplicate", **args, band=0)["ok"])
+            saved = manager.read(path.with_name("Variante.json"))["output"]["equalizer#0"]
+            self.assertEqual(saved["input-gain"], -5)
+            for channel in ("left", "right"):
+                self.assertEqual(saved[channel]["band0"], dict(bell, gain=-0.5))
+            self.assertEqual(manager.read(path), original)
+
     def test_timeout(self):
         backend = manager.Backend(self.options)
         with patch.dict(os.environ, {"AKG_FAKE_CASE": "timeout"}):

@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.2.17
+
+- Atenuação de bandas paramétricas Bell em cópias de presets estéreo do EasyEffects.
+
 ## 0.2.16
 
 - Cria cópias de presets com atenuação adicional no ganho de entrada do equalizador.

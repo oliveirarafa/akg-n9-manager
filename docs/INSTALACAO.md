@@ -110,3 +110,8 @@ reduz o nível antes da equalização, deixando mais margem para filtros que
 reforçam frequências. Salve com um nome novo e selecione depois a cópia para
 experimentar. O controle oferece de 1 a 12 dB de atenuação adicional,
 respeitando o limite de −36 dB do equalizador do EasyEffects 8.2.8.
+
+O mesmo editor pode atenuar uma banda Bell com parâmetros iguais nos dois
+canais. Selecione a frequência na lista. O ajuste mantém a frequência e o
+Q da banda, o ganho de entrada e os demais filtros. A prévia usa o arquivo
+atual e pede nova revisão se ele mudar antes de salvar.

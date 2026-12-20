@@ -570,3 +570,18 @@ msgstr "Atenuação adicional em dB"
 
 msgid "Reduce the level before equalization to leave more headroom. The change is saved as a copy."
 msgstr "Reduza o nível antes da equalização para dar mais margem aos filtros. O ajuste é salvo em uma cópia."
+
+msgid "Equalizer gain"
+msgstr "Ganho do equalizador"
+
+msgid "Reduce the input gain or one frequency band. The change is saved as a copy."
+msgstr "Reduza o ganho de entrada ou o ganho de uma banda. O ajuste é salvo em uma cópia."
+
+msgid "Input gain"
+msgstr "Ganho de entrada"
+
+msgid "Band %1 · %2 Hz"
+msgstr "Banda %1 · %2 Hz"
+
+msgid "Gain to edit"
+msgstr "Ganho para editar"

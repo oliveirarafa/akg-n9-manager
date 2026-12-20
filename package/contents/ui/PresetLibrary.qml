@@ -40,6 +40,7 @@ ColumnLayout {
             if (result.presetInspection) {
                 root.inspection = result.presetInspection
                 gainCopyName.text = root.copyLabel(root.inspection.name)
+                bandChoice.currentIndex = 0
                 attenuation.value = 1
                 gainEdit.open()
             }
@@ -150,14 +151,14 @@ ColumnLayout {
         parent: QQC.Overlay.overlay || root
         anchors.centerIn: parent
         modal: true
-        title: i18n("Equalizer input gain")
+        title: i18n("Equalizer gain")
         standardButtons: QQC.Dialog.Save | QQC.Dialog.Cancel
         contentItem: ColumnLayout {
             implicitWidth: Kirigami.Units.gridUnit * 16
             PC.Label {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
-                text: i18n("Reduce the level before equalization to leave more headroom. The change is saved as a copy.")
+                text: i18n("Reduce the input gain or one frequency band. The change is saved as a copy.")
             }
             PC.TextField {
                 id: gainCopyName
@@ -165,21 +166,35 @@ ColumnLayout {
                 maximumLength: 140
                 Accessible.name: i18n("Name for the copy")
             }
+            PC.ComboBox {
+                id: bandChoice
+                Layout.fillWidth: true
+                implicitWidth: Kirigami.Units.gridUnit * 14
+                implicitHeight: Kirigami.Units.gridUnit * 1.5
+                model: (root.inspection.gain >= -35 ? [{label: i18n("Input gain"), gain: root.inspection.gain, index: null}] : [])
+                    .concat((root.inspection.bands || []).map(item =>
+                        ({label: i18n("Band %1 · %2 Hz", item.index + 1, item.frequency), gain: item.gain, index: item.index})))
+                textRole: "label"
+                Accessible.name: i18n("Gain to edit")
+                onActivated: attenuation.value = 1
+            }
             QQC.SpinBox {
                 id: attenuation
+                readonly property real currentGain: bandChoice.model[bandChoice.currentIndex]?.gain ?? 0
                 from: 1
-                to: Math.max(1, Math.min(12, Math.floor((root.inspection.gain ?? 0) + 36)))
+                to: Math.max(1, Math.min(12, Math.floor(attenuation.currentGain + 36)))
                 editable: true
                 Accessible.name: i18n("Additional attenuation in dB")
             }
             PC.Label {
-                text: i18n("%1 dB → %2 dB", root.inspection.gain ?? 0,
-                           (Number(root.inspection.gain ?? 0) - attenuation.value).toFixed(2))
+                text: i18n("%1 dB → %2 dB", attenuation.currentGain,
+                           (attenuation.currentGain - attenuation.value).toFixed(2))
             }
         }
         onAccepted: root.controller.send("system_preset_duplicate",
             {direction: root.inspection.direction, name: root.inspection.name, copyName: gainCopyName.text.trim(),
-             attenuation: attenuation.value, expected: root.inspection.fingerprint})
+             attenuation: attenuation.value, band: bandChoice.model[bandChoice.currentIndex]?.index,
+             expected: root.inspection.fingerprint})
     }
     QQC.Dialog {
         id: duplicate

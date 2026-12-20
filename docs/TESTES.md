@@ -212,3 +212,7 @@ O teste do ganho confere a alteração no JSON e a rejeição de uma prévia
 obsoleta. O EasyEffects 8.2.8 isolado confirma o carregamento da cópia.
 A consulta do ganho ao vivo pelo servidor local não respondeu nessa versão,
 então o teste não infere o ganho efetivo do processamento.
+
+A edição de bandas verifica a atenuação nos dois canais, a preservação da
+frequência, Q e ganho de entrada e a rejeição de uma banda indisponível.
+O teste de integração carrega a cópia editada no EasyEffects isolado.
