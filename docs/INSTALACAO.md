@@ -131,3 +131,8 @@ Em um preset de entrada com RNNoise, **Editar RNNoise** permite habilitar a
 detecção de atividade de voz e ajustar seu limiar. Um limiar maior exige um
 sinal de fala mais evidente e pode cortar sílabas baixas. A edição preserva
 o ganho do microfone e salva uma cópia do preset.
+
+No editor do compressor, **Ataque** ajusta a rapidez da reação ao sinal que
+passa do limiar. **Recuperação** ajusta quanto tempo a redução de ganho leva
+para diminuir. Os campos usam milissegundos e seguem as faixas do EasyEffects
+8.2.8, de 0 a 2.000 ms e de 0 a 5.000 ms, respectivamente.

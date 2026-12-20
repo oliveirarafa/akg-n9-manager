@@ -77,7 +77,7 @@ def run(root):
             variant = cinema + " - Compressor suave"
             assert manager.system_operation(dict(op="system_preset_duplicate", direction="output", name=cinema,
                                                  copyName=variant, expected=previous["fingerprint"],
-                                                 compression={"threshold": -15, "ratio": 1.6}))["ok"]
+                                                 compression={"attack": 10, "release": 200}))["ok"]
             system_audio.effects(f"load_preset:output:{variant}", reply=False)
             wait_for(lambda: system_audio.effects("get_last_loaded_preset:output") == variant)
             meeting = "AKG N9 Hybrid - Meeting RNNoise"

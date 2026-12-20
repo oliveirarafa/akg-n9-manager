@@ -427,12 +427,14 @@ class ManagerTests(unittest.TestCase):
              patch.object(manager, "preset_install_root", return_value=data / "easyeffects"):
             source = dict(direction="output", name="Cinema")
             inspection = self.call("system_preset_inspect", **source, effect="compressor")["compressorInspection"]
-            self.assertEqual(inspection["values"], {"threshold": -20, "ratio": 2})
-            args = dict(source, copyName="Cinema suave", compression={"threshold": -15, "ratio": 1.6})
+            self.assertEqual(inspection["values"], {"threshold": -20, "ratio": 2, "attack": 15, "release": 100})
+            args = dict(source, copyName="Cinema suave", compression={"threshold": -15, "ratio": 1.6, "release": 130})
             self.assertFalse(self.call("system_preset_duplicate", **args, expected="stale")["ok"])
+            invalid = dict(args, compression={"attack": 2001})
+            self.assertFalse(self.call("system_preset_duplicate", **invalid, expected=inspection["fingerprint"])["ok"])
             self.assertTrue(self.call("system_preset_duplicate", **args, expected=inspection["fingerprint"])["ok"])
             output = manager.read(path.with_name("Cinema suave.json"))["output"]
-            self.assertEqual(output["compressor#0"], dict(plugin, threshold=-15, ratio=1.6))
+            self.assertEqual(output["compressor#0"], dict(plugin, threshold=-15, ratio=1.6, release=130))
             self.assertEqual(manager.read(path), original)
 
     def test_rnnoise_vad_copy_validates_values_and_keeps_microphone_gain(self):

@@ -317,3 +317,5 @@ corresponde. A aprovação por regra continua obrigatória para executar ações
 - [ ] Ampliar a edição para outros parâmetros do compressor e do RNNoise.
 
 - [x] Editar a detecção de voz do RNNoise em presets de entrada, mantendo o ganho e o modelo.
+
+- [x] Editar ataque e recuperação do compressor preservando os ajustes que o usuário não selecionou.

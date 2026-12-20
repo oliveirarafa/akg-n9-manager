@@ -642,3 +642,21 @@ msgstr "Limiar de detecção de voz (%)"
 
 msgid "Enter a valid voice detection threshold."
 msgstr "Informe um limiar de detecção de voz válido."
+
+msgid "Attack (ms)"
+msgstr "Ataque (ms)"
+
+msgid "Release (ms)"
+msgstr "Recuperação (ms)"
+
+msgid "A shorter attack reacts faster to peaks. A longer attack lets more of the initial hit through."
+msgstr "Um ataque curto reage mais rápido aos picos. Um ataque longo preserva mais do impacto inicial."
+
+msgid "A shorter release restores gain faster. A longer release can smooth changes between peaks."
+msgstr "Uma recuperação curta restaura o ganho mais rápido. Uma recuperação longa pode suavizar mudanças entre picos."
+
+msgid "Enter valid compressor settings."
+msgstr "Informe valores válidos para o compressor."
+
+msgid "Change at least one compressor setting."
+msgstr "Altere pelo menos um ajuste do compressor."

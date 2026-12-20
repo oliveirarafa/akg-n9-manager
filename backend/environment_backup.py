@@ -138,14 +138,15 @@ def editable_bands(plugin):
     return bands
 
 
-COMPRESSOR_LIMITS = {"threshold": (-60, 0), "ratio": (1, 100)}
+COMPRESSOR_LIMITS = {"threshold": (-60, 0), "ratio": (1, 100),
+                     "attack": (0, 2000), "release": (0, 5000)}
 
 
 def compressor_values(values):
-    if not isinstance(values, dict) or values.keys() != COMPRESSOR_LIMITS.keys():
-        raise ValueError("Informe limiar e taxa de compressão.")
-    for key, (minimum, maximum) in COMPRESSOR_LIMITS.items():
-        value = values[key]
+    if not isinstance(values, dict) or not values or values.keys() - COMPRESSOR_LIMITS.keys():
+        raise ValueError("Selecione um parâmetro válido do compressor.")
+    for key, value in values.items():
+        minimum, maximum = COMPRESSOR_LIMITS[key]
         if type(value) not in (int, float) or not minimum <= value <= maximum:
             raise ValueError(f"Valor fora da faixa para {key}.")
     return values
@@ -157,7 +158,8 @@ def compressor(data, pipeline):
     if len(plugins) != 1:
         raise ValueError("Selecione um preset com um único compressor.")
     params = section[plugins[0]]
-    current = compressor_values({key: params.get(key) for key in COMPRESSOR_LIMITS})
+    defaults = {"threshold": -12, "ratio": 4, "attack": 20, "release": 100}
+    current = compressor_values({key: params.get(key, default) for key, default in defaults.items()})
     return params, current
 
 

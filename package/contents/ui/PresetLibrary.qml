@@ -49,8 +49,7 @@ ColumnLayout {
             if (result.compressorInspection) {
                 root.compressorInspection = result.compressorInspection
                 compressorName.text = root.copyLabel(root.compressorInspection.name)
-                threshold.text = root.compressorInspection.values.threshold.toLocaleString(Qt.locale(), "f", 2)
-                ratio.text = root.compressorInspection.values.ratio.toLocaleString(Qt.locale(), "f", 2)
+                compressorEdit.resetFields()
                 compressorEdit.open()
             }
             if (result.rnnoiseInspection) {
@@ -274,6 +273,12 @@ ColumnLayout {
         modal: true
         title: i18n("Compressor settings")
         standardButtons: QQC.Dialog.Save | QQC.Dialog.Cancel
+        function resetFields() {
+            for (let index = 0; index < compressorFields.count; index++) {
+                const row = compressorFields.itemAt(index)
+                row.field.text = root.compressorInspection.values[row.modelData.key].toLocaleString(Qt.locale(), "f", 2)
+            }
+        }
         contentItem: ColumnLayout {
             implicitWidth: Kirigami.Units.gridUnit * 16
             PC.TextField {
@@ -282,35 +287,60 @@ ColumnLayout {
                 maximumLength: 140
                 Accessible.name: i18n("Name for the copy")
             }
-            PC.Label { text: i18n("Threshold (dB)") }
-            PC.TextField {
-                id: threshold
-                Layout.fillWidth: true
-                validator: DoubleValidator { bottom: -60; top: 0; decimals: 2; notation: DoubleValidator.StandardNotation }
-                Accessible.name: i18n("Threshold (dB)")
-                QQC.ToolTip.visible: hovered || activeFocus
-                QQC.ToolTip.text: i18n("A lower threshold compresses more of the signal.")
-            }
-            PC.Label { text: i18n("Compression ratio") }
-            PC.TextField {
-                id: ratio
-                Layout.fillWidth: true
-                validator: DoubleValidator { bottom: 1; top: 100; decimals: 2; notation: DoubleValidator.StandardNotation }
-                Accessible.name: i18n("Compression ratio")
-                QQC.ToolTip.visible: hovered || activeFocus
-                QQC.ToolTip.text: i18n("With a 2:1 ratio, an increase of 2 dB above the threshold becomes 1 dB.")
+            Repeater {
+                id: compressorFields
+                model: [
+                    {key: "threshold", label: i18n("Threshold (dB)"), min: -60, max: 0,
+                     help: i18n("A lower threshold compresses more of the signal.")},
+                    {key: "ratio", label: i18n("Compression ratio"), min: 1, max: 100,
+                     help: i18n("With a 2:1 ratio, an increase of 2 dB above the threshold becomes 1 dB.")},
+                    {key: "attack", label: i18n("Attack (ms)"), min: 0, max: 2000,
+                     help: i18n("A shorter attack reacts faster to peaks. A longer attack lets more of the initial hit through.")},
+                    {key: "release", label: i18n("Release (ms)"), min: 0, max: 5000,
+                     help: i18n("A shorter release restores gain faster. A longer release can smooth changes between peaks.")}
+                ]
+                RowLayout {
+                    id: parameter
+                    required property var modelData
+                    property alias field: valueField
+                    Layout.fillWidth: true
+                    PC.Label { text: parameter.modelData.label; Layout.fillWidth: true }
+                    PC.TextField {
+                        id: valueField
+                        Layout.preferredWidth: Kirigami.Units.gridUnit * 6
+                        validator: DoubleValidator {
+                            bottom: parameter.modelData.min
+                            top: parameter.modelData.max
+                            decimals: 2
+                            notation: DoubleValidator.StandardNotation
+                        }
+                        Accessible.name: parameter.modelData.label
+                        QQC.ToolTip.visible: hovered || activeFocus
+                        QQC.ToolTip.text: parameter.modelData.help
+                    }
+                }
             }
         }
         onAccepted: {
-            if (!threshold.acceptableInput || !ratio.acceptableInput) {
-                root.feedback = i18n("Enter a valid threshold and ratio.")
+            const source = root.compressorInspection
+            const updates = {}
+            for (let index = 0; index < compressorFields.count; index++) {
+                const row = compressorFields.itemAt(index)
+                if (!row.field.acceptableInput) {
+                    root.feedback = i18n("Enter valid compressor settings.")
+                    return
+                }
+                const key = row.modelData.key
+                const value = Number.fromLocaleString(Qt.locale(), row.field.text)
+                if (value !== Number(source.values[key].toFixed(2)))
+                    updates[key] = value
+            }
+            if (!Object.keys(updates).length) {
+                root.feedback = i18n("Change at least one compressor setting.")
                 return
             }
-            const source = root.compressorInspection
             root.controller.send("system_preset_duplicate", {direction: source.direction, name: source.name,
-                copyName: compressorName.text.trim(), expected: source.fingerprint,
-                compression: {threshold: Number.fromLocaleString(Qt.locale(), threshold.text),
-                              ratio: Number.fromLocaleString(Qt.locale(), ratio.text)}})
+                copyName: compressorName.text.trim(), expected: source.fingerprint, compression: updates})
         }
     }
     QQC.Dialog {

@@ -229,3 +229,8 @@ do Cinema Noturno com os ajustes.
 A variante de microfone com detecção de voz foi carregada no EasyEffects
 8.2.8 isolado. A suíte confere os valores escritos e o ganho preservado.
 A comparação da qualidade da voz com captação real segue pendente.
+
+A suíte verifica a edição parcial dos tempos, a preservação dos outros
+campos e a rejeição de ataque acima do limite. O EasyEffects isolado
+confirmou o carregamento de uma variante do Cinema Noturno com ataque
+e recuperação modificados.

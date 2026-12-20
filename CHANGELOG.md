@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.2.21
+
+- Edição dos tempos de ataque e recuperação em cópias de presets do compressor.
+
 ## 0.2.20
 
 - Edição da detecção de atividade de voz do RNNoise em cópias de presets de microfone.
