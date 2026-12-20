@@ -16,9 +16,15 @@ ColumnLayout {
     readonly property var favoriteNames: favorites[pipeline] || []
     readonly property var names: presets[pipeline] || []
     readonly property var actions: ["system_preset_list", "system_preset_import", "system_preset_export",
-                                    "system_preset_favorite", "system_preset_duplicate"]
+                                    "system_preset_favorite", "system_preset_duplicate", "system_preset_inspect"]
     property string feedback: ""
     property var fileRequest: ({})
+    property var inspection: ({})
+
+    function copyLabel(source) {
+        return source.startsWith("AKG N9 Hybrid - AutoEq ANC") && source.endsWith(" Studio")
+            ? source.slice(0, -7) + i18n(" - Copy") + " Studio" : source + i18n(" - Copy")
+    }
 
     function chooseFile(operation) {
         fileRequest = {op: operation, direction: pipeline, name: name.currentValue}
@@ -31,6 +37,12 @@ ColumnLayout {
         function onCompleted(op, result) {
             if (!root.actions.includes(op))
                 return
+            if (result.presetInspection) {
+                root.inspection = result.presetInspection
+                gainCopyName.text = root.copyLabel(root.inspection.name)
+                attenuation.value = 1
+                gainEdit.open()
+            }
             if (result.presetLibrary)
                 root.presets = result.presetLibrary
             if (result.presetFavorites)
@@ -109,10 +121,14 @@ ColumnLayout {
                 onClicked: {
                     const source = name.currentValue
                     root.fileRequest = {direction: root.pipeline, name: source}
-                    copyName.text = source.startsWith("AKG N9 Hybrid - AutoEq ANC") && source.endsWith(" Studio")
-                        ? source.slice(0, -7) + i18n(" - Copy") + " Studio" : source + i18n(" - Copy")
+                    copyName.text = root.copyLabel(source)
                     duplicate.open()
                 }
+            }
+            PC.Button {
+                text: i18n("Edit EQ gain")
+                enabled: name.currentIndex >= 0 && !root.controller.busy && !root.controller.settings.demo
+                onClicked: root.controller.send("system_preset_inspect", {direction: root.pipeline, name: name.currentValue})
             }
             PC.ToolButton {
                 icon.name: "view-refresh"
@@ -128,6 +144,42 @@ ColumnLayout {
             visible: text.length > 0
             text: root.feedback
         }
+    }
+    QQC.Dialog {
+        id: gainEdit
+        parent: QQC.Overlay.overlay || root
+        anchors.centerIn: parent
+        modal: true
+        title: i18n("Equalizer input gain")
+        standardButtons: QQC.Dialog.Save | QQC.Dialog.Cancel
+        contentItem: ColumnLayout {
+            implicitWidth: Kirigami.Units.gridUnit * 16
+            PC.Label {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                text: i18n("Reduce the level before equalization to leave more headroom. The change is saved as a copy.")
+            }
+            PC.TextField {
+                id: gainCopyName
+                Layout.fillWidth: true
+                maximumLength: 140
+                Accessible.name: i18n("Name for the copy")
+            }
+            QQC.SpinBox {
+                id: attenuation
+                from: 1
+                to: Math.max(1, Math.min(12, Math.floor((root.inspection.gain ?? 0) + 36)))
+                editable: true
+                Accessible.name: i18n("Additional attenuation in dB")
+            }
+            PC.Label {
+                text: i18n("%1 dB → %2 dB", root.inspection.gain ?? 0,
+                           (Number(root.inspection.gain ?? 0) - attenuation.value).toFixed(2))
+            }
+        }
+        onAccepted: root.controller.send("system_preset_duplicate",
+            {direction: root.inspection.direction, name: root.inspection.name, copyName: gainCopyName.text.trim(),
+             attenuation: attenuation.value, expected: root.inspection.fingerprint})
     }
     QQC.Dialog {
         id: duplicate

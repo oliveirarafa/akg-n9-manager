@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.2.16
+
+- Cria cópias de presets com atenuação adicional no ganho de entrada do equalizador.
+
 ## 0.2.15
 
 - Favoritos por entrada e saída e duplicação de presets portáteis do EasyEffects.

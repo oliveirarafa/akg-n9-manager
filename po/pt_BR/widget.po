@@ -558,3 +558,15 @@ msgstr " - Cópia"
 
 msgid "Name for the copy"
 msgstr "Nome da cópia"
+
+msgid "Edit EQ gain"
+msgstr "Editar ganho do EQ"
+
+msgid "Equalizer input gain"
+msgstr "Ganho de entrada do equalizador"
+
+msgid "Additional attenuation in dB"
+msgstr "Atenuação adicional em dB"
+
+msgid "Reduce the level before equalization to leave more headroom. The change is saved as a copy."
+msgstr "Reduza o nível antes da equalização para dar mais margem aos filtros. O ajuste é salvo em uma cópia."

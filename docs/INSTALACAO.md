@@ -104,3 +104,9 @@ da sua direção. Os favoritos ficam no backup portátil do ambiente. **Duplicar
 preset** cria um JSON com outro nome para edição posterior. As cópias de
 presets AutoEq identificados preservam a indicação de ANC e, quando aplicável,
 Studio. O preset em uso continua carregado durante a duplicação.
+
+**Editar ganho do EQ** abre uma prévia da atenuação adicional. O ajuste
+reduz o nível antes da equalização, deixando mais margem para filtros que
+reforçam frequências. Salve com um nome novo e selecione depois a cópia para
+experimentar. O controle oferece de 1 a 12 dB de atenuação adicional,
+respeitando o limite de −36 dB do equalizador do EasyEffects 8.2.8.

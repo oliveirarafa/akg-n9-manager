@@ -62,8 +62,10 @@ def run(root):
             assert manager.system_operation(dict(op="system_preset_export", direction="output",
                                                  name=source.stem, file=export.as_uri()))["ok"]
             copy = source.stem + " - Cópia"
-            assert manager.system_operation(dict(op="system_preset_duplicate", direction="output",
-                                                 name=source.stem, copyName=copy))["ok"]
+            preview = manager.system_operation(dict(op="system_preset_inspect", direction="output", name=source.stem))
+            inspection = preview["presetInspection"]
+            assert manager.system_operation(dict(op="system_preset_duplicate", direction="output", name=source.stem,
+                                                 copyName=copy, attenuation=2, expected=inspection["fingerprint"]))["ok"]
             for pipeline, name in (("output", copy),
                                    ("input", "AKG N9 Hybrid - Meeting Direto")):
                 system_audio.effects(f"load_preset:{pipeline}:{name}", reply=False)

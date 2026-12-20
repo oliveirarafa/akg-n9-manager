@@ -990,15 +990,24 @@ def preset_library(request):
     favorites_path = BASE / "device/preset-favorites.json"
     favorites = environment_backup.validate_favorites(read(favorites_path, {}))
     try:
-        if operation in operations:
+        if operation in operations or operation == "system_preset_inspect":
             pipeline = request.get("direction")
             folders = system_audio.preset_folders(pipeline)
             destination = preset_install_root()
             folders = list(dict.fromkeys([destination / pipeline, *folders]))
+            if operation == "system_preset_inspect":
+                name = request.get("name")
+                data = environment_backup.installed_preset(pipeline, name, folders)
+                _, gain = environment_backup.equalizer_gain(data, pipeline)
+                if gain < -35:
+                    raise ValueError("Este preset já está próximo do limite de −36 dB.")
+                return dict(ok=True, presetInspection=dict(direction=pipeline, name=name, gain=gain,
+                                                           fingerprint=environment_backup.preset_digest(data)))
             action, label = operations[operation]
             path = None if action == "duplicate" else local_file(request["file"])
             name = environment_backup.exchange_preset(action, pipeline, path, folders, destination,
-                                                      request.get("name"), request.get("copyName"))
+                                                      request.get("name"), request.get("copyName"),
+                                                      request.get("attenuation"), request.get("expected"))
             message = f"{label}: {name}"
         elif operation == "system_preset_favorite":
             pipeline, name, selected = (request.get(key) for key in ("direction", "name", "favorite"))
@@ -1032,7 +1041,7 @@ def system_operation(request):
             save(local_file(request["file"]), report)
         return dict(ok=True, audioDiagnostics=report)
     if request["op"] in ("system_preset_list", "system_preset_import", "system_preset_export",
-                         "system_preset_favorite", "system_preset_duplicate"):
+                         "system_preset_favorite", "system_preset_duplicate", "system_preset_inspect"):
         return preset_library(request)
     if request["op"] == "system_compare_status":
         return dict(ok=True, effects=system_audio.comparison_status())

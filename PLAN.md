@@ -307,3 +307,6 @@ corresponde. A aprovação por regra continua obrigatória para executar ações
 - [x] Validar importação, exportação e carregamento em uma instância isolada do EasyEffects.
 - [x] Favoritar e duplicar presets, preservando a condição acústica dos presets AutoEq identificados.
 - [ ] Adicionar edição dos parâmetros de efeitos.
+
+- [x] Editar a atenuação do ganho de entrada do equalizador em uma cópia revisável.
+- [ ] Ampliar a edição para bandas paramétricas e outros parâmetros de efeitos.

@@ -207,3 +207,8 @@ Os testes da biblioteca verificam persistência dos favoritos, preservação
 da seleção após reordenação, proteção contra nomes em conflito e cópia
 preservando os arquivos originais. O ensaio isolado carrega o JSON duplicado
 no EasyEffects antes de confirmar o ciclo de bypass.
+
+O teste do ganho confere a alteração no JSON e a rejeição de uma prévia
+obsoleta. O EasyEffects 8.2.8 isolado confirma o carregamento da cópia.
+A consulta do ganho ao vivo pelo servidor local não respondeu nessa versão,
+então o teste não infere o ganho efetivo do processamento.

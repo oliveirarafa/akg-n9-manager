@@ -377,6 +377,23 @@ class ManagerTests(unittest.TestCase):
             self.assertEqual(self.call("system_preset_favorite", **args, favorite=False)["presetFavorites"]["output"], [])
             effects.assert_not_called()
 
+    def test_preset_gain_copy_rejects_stale_inspection_and_preserves_source(self):
+        data = self.root / "data"
+        original = data / "easyeffects/output/Cinema.json"
+        payload = {"output": {"plugins_order": ["equalizer#0"], "equalizer#0": {"input-gain": -4.5}}}
+        manager.save(original, payload)
+        with patch.dict(os.environ, {"XDG_DATA_HOME": str(data)}), \
+             patch.object(manager, "preset_install_root", return_value=data / "easyeffects"):
+            args = dict(direction="output", name="Cinema")
+            inspection = self.call("system_preset_inspect", **args)["presetInspection"]
+            self.assertEqual(inspection["gain"], -4.5)
+            copy = dict(args, copyName="Cinema Cópia", attenuation=2)
+            self.assertFalse(self.call("system_preset_duplicate", **copy, expected="outdated")["ok"])
+            self.assertTrue(self.call("system_preset_duplicate", **copy, expected=inspection["fingerprint"])["ok"])
+            self.assertEqual(manager.read(original), payload)
+            variant = manager.read(original.with_name("Cinema Cópia.json"))
+            self.assertEqual(variant["output"]["equalizer#0"]["input-gain"], -6.5)
+
     def test_timeout(self):
         backend = manager.Backend(self.options)
         with patch.dict(os.environ, {"AKG_FAKE_CASE": "timeout"}):

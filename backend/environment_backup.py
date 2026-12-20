@@ -1,6 +1,7 @@
 """Portable, additive backups of the user's audio configuration."""
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -95,7 +96,32 @@ def validate_favorites(favorites):
     return result
 
 
-def exchange_preset(operation, pipeline, path, folders, destination, name=None, copy_name=None):
+def installed_preset(pipeline, name, folders):
+    validate_preset_name(pipeline, name)
+    for folder in folders:
+        path = folder / f"{name}.json"
+        if path.is_file():
+            return validate_preset(pipeline, name, load(path, 128 * 1024))["data"]
+    raise ValueError("Preset indisponível. Atualize a lista.")
+
+
+def equalizer_gain(data, pipeline):
+    section = data[pipeline]
+    equalizers = [key for key in section["plugins_order"] if key.startswith("equalizer#")]
+    if len(equalizers) != 1:
+        raise ValueError("Selecione um preset com um único equalizador.")
+    plugin = section[equalizers[0]]
+    gain = plugin.get("input-gain")
+    if type(gain) not in (int, float) or not math.isfinite(gain) or not -36 <= gain <= 36:
+        raise ValueError("Ganho de entrada do equalizador indisponível.")
+    return plugin, gain
+
+
+def preset_digest(data):
+    return hashlib.sha256(encode(data)).hexdigest()
+
+
+def exchange_preset(operation, pipeline, path, folders, destination, name=None, copy_name=None, attenuation=None, expected=None):
     if operation != "duplicate" and path.suffix.lower() != ".json":
         raise ValueError("Selecione um arquivo .json")
     if operation == "import":
@@ -106,12 +132,8 @@ def exchange_preset(operation, pipeline, path, folders, destination, name=None, 
             raise ValueError("Já existe um preset com este nome. Renomeie o arquivo antes de importar.")
         output = destination / pipeline / f"{name}.json"
     elif operation in ("export", "duplicate"):
-        validate_preset_name(pipeline, name)
-        original_path = next((folder / f"{name}.json" for folder in folders
-                              if (folder / f"{name}.json").is_file()), None)
-        if original_path is None:
-            raise ValueError("Preset indisponível. Atualize a lista.")
-        preset = validate_preset(pipeline, name, load(original_path, 128 * 1024))
+        data = installed_preset(pipeline, name, folders)
+        preset = {"name": name, "data": data}
         output = path
         if operation == "duplicate":
             validate_preset_name(pipeline, copy_name)
@@ -123,6 +145,15 @@ def exchange_preset(operation, pipeline, path, folders, destination, name=None, 
                 raise ValueError("Já existe um preset com este nome.")
             output = destination / pipeline / f"{copy_name}.json"
             preset["name"] = copy_name
+            if attenuation is not None:
+                if type(attenuation) is not int or not 1 <= attenuation <= 12:
+                    raise ValueError("Escolha de 1 a 12 dB de atenuação adicional.")
+                if expected != preset_digest(data):
+                    raise ValueError("O preset mudou. Abra a edição novamente.")
+                plugin, gain = equalizer_gain(data, pipeline)
+                if gain - attenuation < -36:
+                    raise ValueError("A atenuação ultrapassa o limite de −36 dB do equalizador.")
+                plugin["input-gain"] = round(gain - attenuation, 6)
     else:
         raise ValueError("Operação de preset inválida")
     try:
