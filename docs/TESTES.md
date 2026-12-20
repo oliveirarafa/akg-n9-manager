@@ -273,7 +273,8 @@ nos dois ciclos, portanto não foi observado o estado desconectado no popup.
 
 ### Desconexão visível no painel
 
-O usuário confirmou que o indicador de bateria desapareceu durante a retirada.
+O usuário confirmou que o indicador de bateria desapareceu durante a retirada
+e reapareceu sozinho após a reconexão.
 Na versão 0.2.21, o cache do widget declarou dongle ausente cerca de 21 s após
 a retirada e só voltou a conectado cerca de 42 s após a recolocação.
 A versão 0.2.22 passa a procurar a volta do dongle em até 10 s entre
