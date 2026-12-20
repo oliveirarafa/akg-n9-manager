@@ -249,3 +249,13 @@ a ordem foi invertida e essa versão foi reproduzida 0,7 dB abaixo da
 outra. O ouvinte relatou volumes parecidos e nenhuma diferença de
 clareza. Esse ensaio com um ouvinte e um trecho não mostrou vantagem
 de clareza para a variante. O preset distribuído manteve 15/180 ms.
+
+### Microfone físico pelo EasyEffects
+
+Fedora 45, PipeWire 1.6.12, WirePlumber 0.5.19, EasyEffects 8.2.8 e
+N9Ctrl no commit `a0d834309af645f5f84883ead9b12beff941268a`.
+O microfone padrão foi alterado temporariamente do Ryzen para o AKG.
+Uma captura explícita na fonte virtual do EasyEffects, descartada em
+`/dev/null`, confirmou links ativos do microfone físico até o EasyEffects
+e do EasyEffects até o aplicativo. A entrada padrão anterior foi
+restaurada e verificada. O ensaio confirma o caminho de captação.

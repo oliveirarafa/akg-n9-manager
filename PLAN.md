@@ -321,3 +321,5 @@ corresponde. A aprovação por regra continua obrigatória para executar ações
 - [x] Editar ataque e recuperação do compressor preservando os ajustes que o usuário não selecionou.
 
 - [x] Comparar os tempos do Cinema Noturno por escuta no AKG físico e registrar o resultado.
+
+- [x] Confirmar captação do microfone físico pelo EasyEffects e restaurar a entrada padrão.
