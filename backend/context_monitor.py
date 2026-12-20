@@ -10,7 +10,7 @@ import sys
 import time
 
 from context_automation import paused as is_paused
-from context_detector import DEFAULT_RULES, choose, signals_now, validate_rules
+from context_detector import DEFAULT_RULES, choose, fresh_battery, signals_now, validate_rules
 
 DEFAULT_SETTINGS = {"enabled": False, "apply": False, "activation": 5, "release": 20, "hold": 30, "history": False, "retention": 14}
 
@@ -197,7 +197,9 @@ def monitor(base, runtime, read, save, dispatch):
             if paused:
                 stability = Stability()
             else:
-                stability.update(choose(rules, signals), now, settings)
+                battery = fresh_battery(read(runtime / "cache.json", {})) if any(
+                    "batteryBelow" in rule for rule in rules) else None
+                stability.update(choose(rules, signals, battery=battery), now, settings)
             match = stability.active if settings["enabled"] and settings["apply"] and not paused else None
             fingerprint = (match, previous_rules, pause_state, settings["apply"])
             journal = (runtime / "context-automatic.json").exists()

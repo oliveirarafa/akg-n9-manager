@@ -19,6 +19,8 @@ ColumnLayout {
     property bool loaded: false
     property int editing: -1
     property var kinds: ["playback", "capture", "mpris"]
+    readonly property bool limitsOnly: kind.currentIndex === root.kinds.length
+    property var kindNames: ["Áudio em reprodução", "Captura de microfone", "Player em reprodução (MPRIS)"]
 
     function label(profile) {
         const match = profiles.find(item => item.id === profile)
@@ -29,11 +31,19 @@ ColumnLayout {
         editing = index
         ruleName.text = rule ? rule.name : ""
         apps.text = rule ? rule.apps : ""
-        kind.currentIndex = rule ? kinds.indexOf(rule.signal) : 0
+        kind.currentIndex = rule ? (rule.signal === "limits" ? kinds.length : Math.max(0, kinds.indexOf(rule.signal))) : 0
         target.currentIndex = rule ? profiles.findIndex(item => item.id === rule.profile) : 0
         priority.value = rule ? rule.priority : 50
         approve.checked = !!rule?.automatic
         approveEffects.checked = !!rule?.automaticEffects
+        operator.currentIndex = rule?.operator === "all" ? 1 : rule?.operator === "any" ? 2 : 0
+        secondApps.text = rule?.second?.apps || ""
+        secondKind.currentIndex = rule ? Math.max(0, kinds.indexOf(rule.second?.signal)) : 0
+        lowBattery.checked = rule?.batteryBelow !== undefined
+        batteryLimit.value = rule?.batteryBelow ?? 20
+        limitHours.checked = !!rule?.hours
+        startHour.text = rule?.hours?.[0] || "22:00"
+        endHour.text = rule?.hours?.[1] || "07:00"
     }
     function approvedChanges(profile) {
         const keys = ["mode", "anc_level", "amb_level", "anc_adapt", "auto_comp", "audio_mode",
@@ -100,7 +110,8 @@ ColumnLayout {
         text: {
             if (!root.result) return ""
             const match = root.result.suggestion
-            const recommendation = match ? root.label(match.profile) + "\n" + match.rule + " · " + match.app
+            const recommendation = match ? root.label(match.profile) + "\n" + match.rule + " · "
+                                             + (match.evidence || [match]).map(item => item.app + " (" + item.signal + ")").join(", ")
                                          : "Nenhuma regra corresponde aos sinais atuais."
             const evidence = root.result.signals.map(item => item.kind + " · " + item.app).join("\n")
             return [recommendation, evidence,
@@ -183,6 +194,7 @@ ColumnLayout {
     }
     PC.TextField {
         id: apps
+        visible: !root.limitsOnly
         Layout.fillWidth: true
         placeholderText: "Identificadores de apps separados por vírgulas"
         maximumLength: 300
@@ -193,8 +205,52 @@ ColumnLayout {
         id: kind
         Layout.fillWidth: true
         implicitWidth: Kirigami.Units.gridUnit * 14
-        model: ["Áudio em reprodução", "Captura de microfone", "Player em reprodução (MPRIS)"]
+        model: root.kindNames.concat(["Somente bateria ou horário"])
         Accessible.name: "Sinal da regra"
+    }
+    PC.ComboBox {
+        id: operator
+        visible: !root.limitsOnly
+        Layout.fillWidth: true
+        implicitWidth: Kirigami.Units.gridUnit * 14
+        implicitHeight: Kirigami.Units.gridUnit * 1.5
+        model: ["Um sinal", "E · exigir os dois sinais", "OU · aceitar qualquer sinal"]
+        Accessible.name: "Combinação de condições"
+    }
+    PC.TextField {
+        id: secondApps
+        visible: !root.limitsOnly && operator.currentIndex > 0
+        Layout.fillWidth: true
+        placeholderText: "Aplicativos para o segundo sinal"
+        maximumLength: 300
+    }
+    PC.ComboBox {
+        id: secondKind
+        visible: !root.limitsOnly && operator.currentIndex > 0
+        Layout.fillWidth: true
+        implicitWidth: Kirigami.Units.gridUnit * 14
+        implicitHeight: Kirigami.Units.gridUnit * 1.5
+        model: root.kindNames
+        Accessible.name: "Segundo sinal da regra"
+    }
+    RowLayout {
+        PC.CheckBox { id: lowBattery; text: "Exigir bateria abaixo de" }
+        QQC.SpinBox {
+            id: batteryLimit
+            visible: lowBattery.checked
+            from: 1
+            to: 100
+            value: 20
+            editable: true
+            Accessible.name: "Percentual limite da bateria"
+        }
+        PC.Label { text: "%"; visible: lowBattery.checked }
+    }
+    PC.CheckBox { id: limitHours; text: "Restringir ao horário local" }
+    RowLayout {
+        visible: limitHours.checked
+        PC.TextField { id: startHour; text: "22:00"; maximumLength: 5; Accessible.name: "Horário inicial" }
+        PC.TextField { id: endHour; text: "07:00"; maximumLength: 5; Accessible.name: "Horário final" }
     }
     PC.ComboBox {
         id: target
@@ -249,11 +305,21 @@ ColumnLayout {
         QQC.SpinBox { id: priority; from: 0; to: 999; value: 50; editable: true }
         PC.Button {
             text: "Salvar regra"
-            enabled: root.loaded && !root.controller.busy && !!ruleName.text.trim() && !!apps.text.trim() && target.currentIndex >= 0
+            enabled: root.loaded && !root.controller.busy && !!ruleName.text.trim() && target.currentIndex >= 0 &&
+                (root.limitsOnly ? lowBattery.checked || limitHours.checked :
+                    !!apps.text.trim() && (operator.currentIndex === 0 || !!secondApps.text.trim()))
             onClicked: {
                 const updated = root.rules.slice()
-                const rule = {name: ruleName.text, apps: apps.text, signal: root.kinds[kind.currentIndex],
+                const rule = {name: ruleName.text, apps: root.limitsOnly ? "" : apps.text, signal: root.limitsOnly ? "limits" : root.kinds[kind.currentIndex],
                               profile: root.profiles[target.currentIndex].id, priority: priority.value}
+                if (!root.limitsOnly && operator.currentIndex) {
+                    rule.operator = operator.currentIndex === 1 ? "all" : "any"
+                    rule.second = {apps: secondApps.text, signal: root.kinds[secondKind.currentIndex]}
+                }
+                if (lowBattery.checked)
+                    rule.batteryBelow = batteryLimit.value
+                if (limitHours.checked)
+                    rule.hours = [startHour.text, endHour.text]
                 if (approve.checked)
                     rule.automatic = root.approvedChanges(root.profiles[target.currentIndex])
                 if (approveEffects.checked && approveEffects.enabled)

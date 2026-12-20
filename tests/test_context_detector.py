@@ -32,3 +32,29 @@ class ContextTests(unittest.TestCase):
         rules = detector.validate_rules([first, dict(second, priority=first["priority"])])
         match = detector.choose(rules, {("capture", "zoom"), ("playback", "rpcs3")})
         self.assertEqual(match["rule"], first["name"])
+
+    def test_and_or_battery_and_midnight_window(self):
+        original = detector.DEFAULT_RULES[0]
+        rule = dict(original, second={"apps": "elisa", "signal": "mpris"}, operator="all",
+                    batteryBelow=30, hours=["22:00", "06:00"])
+        rules = detector.validate_rules([rule])
+        signals = {("capture", "zoom"), ("mpris", "elisa")}
+        result = detector.choose(rules, signals, battery=29, clock="02:00")
+        self.assertEqual({item["app"] for item in result["evidence"]}, {"zoom", "elisa"})
+        self.assertIsNone(detector.choose(rules, signals, battery=None, clock="02:00"))
+        self.assertIsNone(detector.choose(rules, signals, battery=30, clock="02:00"))
+        self.assertIsNone(detector.choose(rules, signals, battery=29, clock="13:00"))
+        self.assertIsNone(detector.choose(rules, {("mpris", "elisa")}, battery=29, clock="02:00"))
+        any_rules = detector.validate_rules([dict(rule, operator="any")])
+        result = detector.choose(any_rules, {("mpris", "elisa")}, battery=29, clock="02:00")
+        self.assertEqual(result["signal"], "mpris")
+
+    def test_limit_only_and_stale_battery(self):
+        original = detector.DEFAULT_RULES[0]
+        rule = detector.validate_rules([dict(original, signal="limits", apps="", batteryBelow=15)])
+        self.assertIsNone(detector.choose(rule, set(), clock="02:00"))
+        result = detector.choose(rule, set(), battery=14, clock="02:00")
+        self.assertEqual(result["evidence"], [{"signal": "limite", "app": "Bateria"}])
+        reading = dict(state="connected", values={"battery": 11}, attempt=500.0)
+        self.assertEqual(detector.fresh_battery(reading, now=590), 11)
+        self.assertIsNone(detector.fresh_battery(reading, now=621))

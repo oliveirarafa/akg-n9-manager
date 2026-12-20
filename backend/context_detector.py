@@ -1,5 +1,7 @@
 """Read local context and suggest a profile without changing audio."""
+from datetime import datetime
 import json
+import time
 import re
 import shutil
 import subprocess
@@ -77,13 +79,35 @@ def validate_rules(rules):
         name, apps, profile = (rule.get(key) for key in ("name", "apps", "profile"))
         priority, signal = rule.get("priority"), rule.get("signal")
         if (not isinstance(name, str) or not name.strip() or len(name) > 100
-                or not isinstance(apps, str) or not apps.strip() or len(apps) > 300
+                or not isinstance(apps, str) or (signal != "limits" and not apps.strip()) or len(apps) > 300
                 or not isinstance(profile, str) or not re.fullmatch(r"[a-zA-Z0-9_-]{1,100}", profile)
                 or type(priority) is not int or not 0 <= priority <= 999
-                or not isinstance(signal, str) or signal not in SIGNALS):
+                or not isinstance(signal, str) or signal not in SIGNALS | {"limits"}):
             raise ValueError("Nome, aplicativos, perfil, sinal ou prioridade inválidos")
         entry = dict(name=name.strip(), apps=identity(apps), profile=profile,
                      priority=priority, signal=signal)
+        if "second" in rule:
+            second = rule["second"]
+            operator = rule.get("operator")
+            if (signal == "limits" or not isinstance(second, dict) or operator not in ("all", "any")
+                    or not isinstance(second.get("signal"), str) or second["signal"] not in SIGNALS or not isinstance(second.get("apps"), str)
+                    or not second["apps"].strip() or len(second["apps"]) > 300):
+                raise ValueError("Segunda condição inválida")
+            entry.update(second=dict(apps=identity(second["apps"]), signal=second["signal"]), operator=operator)
+        if "batteryBelow" in rule:
+            value = rule["batteryBelow"]
+            if type(value) is not int or not 1 <= value <= 100:
+                raise ValueError("Limite de bateria inválido")
+            entry["batteryBelow"] = value
+        if "hours" in rule:
+            hours = rule["hours"]
+            if (not isinstance(hours, list) or len(hours) != 2 or hours[0] == hours[1]
+                    or any(not isinstance(value, str) or not re.fullmatch(
+                        r"(?:[01][0-9]|2[0-3]):[0-5][0-9]", value) for value in hours)):
+                raise ValueError("Use dois horários diferentes no formato HH:MM")
+            entry["hours"] = hours
+        if signal == "limits" and not ({"batteryBelow", "hours"} & entry.keys()):
+            raise ValueError("Defina horário ou limite de bateria para esta regra")
         if "automatic" in rule:
             from context_automation import approved
             entry["automatic"] = approved(rule["automatic"])
@@ -94,11 +118,46 @@ def validate_rules(rules):
     return valid
 
 
-def choose(rules, signals):
+def fresh_battery(snapshot, now=None):
+    now = time.time() if now is None else now
+    battery = snapshot.get("values", {}).get("battery")
+    updated = snapshot.get("attempt", snapshot.get("updated", 0))
+    if (snapshot.get("state") == "connected" and type(battery) is int and 0 <= battery <= 100
+            and type(updated) in (int, float) and 0 <= now - updated <= 120):
+        return battery
+    return None
+
+
+def matches(condition, signals):
+    aliases = {identity(app) for app in condition["apps"].split(",")} - {""}
+    signal = condition["signal"]
+    return [dict(signal=signal, app=app) for app in sorted(app for kind, app in signals
+                                                            if kind == signal and app in aliases)]
+
+
+def choose(rules, signals, *, battery=None, clock=None):
+    clock = datetime.now().strftime("%H:%M") if clock is None else clock
     for index, rule in sorted(enumerate(rules), key=lambda pair: -pair[1]["priority"]):
-        aliases = {identity(app) for app in rule["apps"].split(",")} - {""}
-        matching = sorted(app for signal, app in signals if signal == rule["signal"] and app in aliases)
-        if matching:
-            return dict(rule=rule["name"], profile=rule["profile"], app=matching[0],
-                        signal=rule["signal"], priority=rule["priority"], ruleIndex=index)
+        if "batteryBelow" in rule and (battery is None or battery >= rule["batteryBelow"]):
+            continue
+        if "hours" in rule:
+            start, end = rule["hours"]
+            inside = start <= clock < end if start < end else clock >= start or clock < end
+            if not inside:
+                continue
+        if rule["signal"] == "limits":
+            reasons = ([dict(signal="limite", app="Bateria")] if "batteryBelow" in rule else [])
+            if "hours" in rule:
+                reasons.append(dict(signal="limite", app="Horário local"))
+            primary = reasons
+        else:
+            primary = matches(rule, signals)
+        secondary = matches(rule["second"], signals) if "second" in rule else []
+        if "second" in rule and rule.get("operator") == "all" and (not primary or not secondary):
+            continue
+        evidence = primary + [item for item in secondary if item not in primary]
+        if evidence:
+            return dict(rule=rule["name"], profile=rule["profile"], app=evidence[0]["app"],
+                        signal=evidence[0]["signal"], evidence=evidence,
+                        priority=rule["priority"], ruleIndex=index)
     return None
