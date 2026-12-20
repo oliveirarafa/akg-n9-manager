@@ -90,6 +90,17 @@ O teste de sessão não aplicou perfis e não fez escritas no dispositivo.
 Os testes usam eventos de abas simulados para conferir a seleção pelo serviço,
 a exclusão de abas anônimas ou silenciadas e o encerramento do canal ao parar.
 O teste de integração executa o host Python real, envia quadros Native Messaging
-por stdin e confere a regra, a expiração e a limpeza. O ensaio isolado no Brave
-Origin em modo headless não produziu um sinal. A validação com uma extensão
-carregada em sessão gráfica e com serviços reais permanece pendente.
+por stdin e confere a regra, a expiração e a limpeza. O teste ao vivo no Brave Origin 159.1.101.63, em modo headless com um perfil
+temporário, carregou a extensão e o host reais. O áudio de uma página HTTP local,
+autorizada apenas na cópia de teste da extensão, acionou a regra Cinema.
+Ao parar o áudio ou fechar a aba, o sinal foi removido. Nenhum perfil foi aplicado
+ao fone.
+
+```bash
+/usr/bin/python3 tests/integration/browser_origin.py
+```
+
+O teste usa `/opt/brave.com/brave-origin/brave` por padrão. Informe o caminho do
+binário como argumento se a instalação usar outro diretório. Mantenha o fone em
+volume confortável, pois a página reproduz um tom breve. A validação com serviços
+comerciais e com o perfil gráfico normal ainda está pendente.

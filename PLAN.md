@@ -234,6 +234,7 @@ do aplicativo. O arquivo não reúne mídia, áudio capturado ou títulos.
 - [x] Exibir as evidências do resultado de simulação.
 - [x] Integrar foco e tela cheia do KWin com teste em uma sessão Wayland real.
 - [x] Identificar seis serviços pelo domínio de abas audíveis, com regras opt-in.
+- [x] Validar o fluxo completo do Native Messaging no Brave Origin com áudio local e perfil isolado.
 - [ ] Validar serviços autenticados e ampliar cobertura de reuniões web.
 
 Horários que atravessam a meia-noite são aceitos. O horário final é
