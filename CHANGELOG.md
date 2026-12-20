@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 0.2.1
+
+- Diagnóstico de período e contador ERR do PipeWire.
+- Histórico local opcional com filtro, retenção e limpeza.
+- Regras combinadas com E ou OU, horários locais e limites de bateria.
+
 ## 0.2.0
 
 - Perfis combinados de fone e EasyEffects com prévia e confirmação.
