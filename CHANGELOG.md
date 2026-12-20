@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.2.7
+
+- Suspende a automação ao confirmar ajustes manuais no fone ou no EasyEffects antes de aplicar ou restaurar um perfil.
+
 ## 0.2.6
 
 - Notificações opcionais para aplicação, restauração e falhas da automação.

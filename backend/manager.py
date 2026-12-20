@@ -471,7 +471,12 @@ class Backend:
             before["values"].get(key) == expected.get(key) for key in diff
         ))
 
-    def automatic_transition(self):
+    def automatic_external_change(self, component):
+        detail = f"O estado {component} mudou fora da automação. Revise os ajustes e selecione Retomar agora."
+        self.pin_manual(detail)
+        return dict(ok=False, state="changed", detail=detail)
+
+    def automatic_transition(self, cached):
         req = self.request
         config = context_monitor.validate_settings(
             read(self.saved / "context-monitor.json", context_monitor.DEFAULT_SETTINGS))
@@ -479,14 +484,17 @@ class Backend:
         journal = read(journal_path, {})
         pause = read(RUNTIME / "context-pause.json", {})
         match = req.get("match")
+        effect_journal = journal.get("effects", {})
         desired = {}
         desired_effects = {}
         if req.get("verifyOnly"):
-            effects_journal = journal.get("effects", {})
-            if effects_journal and context_automation.externally_changed(system_audio.effects_status(), effects_journal):
-                detail = "O estado do EasyEffects mudou fora da automação."
-                self.pin_manual(detail)
-                return dict(ok=False, state="changed", detail=detail)
+            if cached.get("state") == "connected":
+                values = {key: value for key, value in cached.get("values", {}).items()
+                          if cached.get("quality", {}).get(key) == "confirmed"}
+                if context_automation.externally_changed(values, journal):
+                    return self.automatic_external_change("do fone")
+            if effect_journal and context_automation.externally_changed(system_audio.effects_status(), effect_journal):
+                return self.automatic_external_change("do EasyEffects")
             return dict(ok=True)
         if match and config["enabled"] and config["apply"] and not context_automation.paused(pause):
             rules = context_detector.validate_rules(
@@ -500,15 +508,18 @@ class Backend:
         if not desired and not desired_effects and not journal:
             return dict(ok=True, automatic=None)
 
-        effect_journal = journal.get("effects", {})
         needs_headset = desired or journal.get("previous") or desired_effects.get("eq_condition")
         before = self.refresh() if needs_headset else {"values": {}}
+        if context_automation.externally_changed(before["values"], journal):
+            return self.automatic_external_change("do fone")
         try:
             wanted, pending, final = context_automation.plan(before["values"], journal, desired)
             if desired_effects or effect_journal:
                 effects_current = system_audio.effects_status()
                 if not effects_current:
                     raise Failure("effects_offline", "O servidor local do EasyEffects está indisponível.")
+                if context_automation.externally_changed(effects_current, effect_journal):
+                    return self.automatic_external_change("do EasyEffects")
                 effect_wanted, effect_pending, effect_final = context_automation.plan_effects(
                     effects_current, effect_journal, desired_effects,
                     wanted.get("mode", before["values"].get("mode")))
@@ -625,7 +636,7 @@ class Backend:
             return dict(ok=True, contextHistory=entries, historyEnabled=updated["history"],
                         historyRetention=updated["retention"])
         if op == "context_automatic" and not self.demo:
-            return self.automatic_transition()
+            return self.automatic_transition(cached)
         if op == "context_monitor_resume_closed" and not self.demo:
             pause = RUNTIME / "context-pause.json"
             current = read(pause, {})

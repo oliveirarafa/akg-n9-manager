@@ -1,6 +1,7 @@
 import fcntl
 import json
 import os
+import subprocess
 from pathlib import Path
 import sys
 import tempfile
@@ -109,6 +110,31 @@ class ManagerTests(unittest.TestCase):
         self.assertIsNone(apply_automatic()["automatic"])
         self.assertEqual(self.call("poll", force=True)["values"]["mode"], "off")
 
+    def test_external_headset_changes_pause_automation_before_it_can_write_again(self):
+        manager.save(self.root / "device/context-monitor.json", {"enabled": True, "apply": True})
+        rule = dict(manager.context_detector.DEFAULT_RULES[0], automatic={"mode": "ambient"})
+        manager.save(self.root / "device/context-rules.json", [rule])
+        match = dict(ruleIndex=0, profile=rule["profile"], rule=rule["name"])
+        for verify in (True, False):
+            with self.subTest(verify=verify):
+                manager.save(manager.RUNTIME / "context-pause.json", {})
+                self.assertTrue(self.call("context_automatic", match=match, expectedRule=rule)["ok"])
+                subprocess.run([self.options["executable"], "mode", "off"], check=True)
+                if verify:
+                    with patch.dict(os.environ, {"AKG_FAKE_CASE": "offline"}):
+                        self.assertEqual(self.call("poll", force=True)["state"], "offline")
+                    self.assertTrue(self.call("context_automatic", verifyOnly=True)["ok"])
+                    self.call("poll", force=True)
+                    with patch.object(manager.Backend, "run", side_effect=AssertionError("verify used the dongle")):
+                        result = self.call("context_automatic", verifyOnly=True)
+                else:
+                    result = self.call("context_automatic", match=None)
+                self.assertEqual(result["state"], "changed")
+                self.assertTrue(manager.read(manager.RUNTIME / "context-pause.json", {})["manual"])
+                self.assertFalse((manager.RUNTIME / "context-automatic.json").exists())
+                self.assertIsNone(self.call("context_automatic", match=match, expectedRule=rule)["automatic"])
+                self.assertEqual(self.call("poll", force=True)["values"]["mode"], "off")
+
     def test_automatic_effects_recovery_and_external_takeover(self):
         manager.save(self.root / "device/context-monitor.json",
                      dict(manager.context_monitor.DEFAULT_SETTINGS, enabled=True, apply=True))
@@ -133,6 +159,13 @@ class ManagerTests(unittest.TestCase):
             self.assertEqual(self.call("context_automatic", verifyOnly=True)["state"], "changed")
             self.assertIsNone(self.call("context_automatic", match=match, expectedRule=rule)["automatic"])
             self.assertEqual(state["output"], "External")
+
+            manager.save(manager.RUNTIME / "context-pause.json", {})
+            self.assertTrue(self.call("context_automatic", match=match, expectedRule=rule)["ok"])
+            state["output"] = "Daily"
+            self.assertEqual(self.call("context_automatic", match=None)["state"], "changed")
+            self.assertEqual(state["output"], "Daily")
+            self.assertTrue(manager.read(manager.RUNTIME / "context-pause.json", {})["manual"])
 
     def test_poll_cache_backoff_and_invalid_json(self):
         first = self.call("poll")

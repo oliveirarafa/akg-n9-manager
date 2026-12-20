@@ -257,3 +257,10 @@ corresponde. A aprovação por regra continua obrigatória para executar ações
 - [x] Evitar notificações duplicadas durante tentativas de recuperação ou uso de vários widgets.
 - [x] Validar a chamada de notificação em um barramento D-Bus de teste.
 - [ ] Validar o comportamento das notificações em uma sessão real com perfis e o AKG físico.
+
+### Prioridade para alterações externas
+
+- [x] Detectar divergência nos valores confirmados do fone sem aumentar a frequência de consultas.
+- [x] Suspender antes de escrever ao detectar mudança externa numa transição ou restauração.
+- [x] Validar controle manual, reconexão simulada e preservação do valor com N9Ctrl simulado.
+- [ ] Validar a tomada de controle usando o botão físico do fone com um perfil ativo.

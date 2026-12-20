@@ -127,3 +127,13 @@ Um daemon de teste no barramento isolado recebeu a chamada real de notificação
 com o nome do aplicativo, ícone, título e corpo esperados. Os testes unitários
 cobrem adesão explícita, tentativas repetidas, aplicação parcial e restauração.
 Nenhum perfil do AKG foi alterado nesses ensaios.
+
+### Mudanças externas com automação ativa
+
+O teste de integração executa o N9Ctrl simulado como processo separado para
+alterar o modo de ruído sem usar o widget. Confere que o estado em cache só
+provoca a suspensão após uma leitura confirmada, que o verificador não faz uma
+consulta adicional e que a restauração não sobrescreve o valor externo.
+Também foi testado o mesmo bloqueio ao restaurar um preset do EasyEffects
+alterado externamente, usando um adaptador simulado. Os testes não gravam no
+fone físico.

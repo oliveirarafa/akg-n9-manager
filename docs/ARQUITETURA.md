@@ -67,3 +67,14 @@ está fechado. Uma falha repetida da mesma regra só é notificada novamente ap�
 uma mudança significativa, como uma aplicação parcial ou a recuperação.
 Se o daemon estiver indisponível, a automação continua e o resultado permanece
 visível na interface.
+
+### Alterações externas durante uma automação
+
+O observador verifica os valores já confirmados pelo polling do widget. Isso
+evita uma segunda consulta periódica ao dongle. Antes de escrever numa troca
+ou restauração de perfil, o backend também usa a leitura de estado que a operação
+já executa. Se um ajuste sob controle da automação tiver mudado no fone ou no
+EasyEffects, ela suspende a aplicação e deixa os valores atuais intactos.
+Leituras indisponíveis, desconhecidas ou desatualizadas por uma desconexão não
+são tratadas como ajustes manuais. Use **Retomar agora** em Automações para
+voltar a aplicar regras depois de revisar os valores.
