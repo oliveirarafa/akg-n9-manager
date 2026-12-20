@@ -457,6 +457,18 @@ class ManagerTests(unittest.TestCase):
             self.assertEqual(output["rnnoise#0"], dict(plugin, **values))
             self.assertEqual(manager.read(path), original)
 
+    def test_usb_return_bypasses_pending_retry_without_forced_poll(self):
+        first = self.call("poll")
+        path = manager.RUNTIME / "cache.json"
+        absent = dict(first, state="dongle", backoff=120, attempt=manager.time.time())
+        manager.save(path, absent)
+        with patch.object(manager.audio_diagnostics, "hid_access", return_value={"accessible": False}), \
+             patch.object(manager.Backend, "run", side_effect=AssertionError("polled before retry")):
+            self.assertEqual(self.call("poll")["state"], "dongle")
+        with patch.object(manager.audio_diagnostics, "hid_access", return_value={"accessible": True}):
+            self.assertEqual(self.call("poll")["state"], "connected")
+            self.assertEqual(self.call("poll")["values"]["battery"], 100)
+
     def test_timeout(self):
         backend = manager.Backend(self.options)
         with patch.dict(os.environ, {"AKG_FAKE_CASE": "timeout"}):

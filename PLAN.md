@@ -326,3 +326,7 @@ corresponde. A aprovação por regra continua obrigatória para executar ações
 
 - [x] Validar retorno do acesso HID, do estado do fone e da reprodução pelo EasyEffects em dois ciclos de reconexão física.
 - [ ] Confirmar a apresentação do estado desconectado durante uma retirada prolongada.
+
+- [x] Confirmar que a bateria some do painel enquanto o dongle está fora.
+- [x] Reduzir o atraso observado na recuperação e testar a leitura imediata com o HID físico disponível.
+- [ ] Repetir a reconexão no painel carregado com a nova versão para medir a recuperação visual.

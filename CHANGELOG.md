@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.2.22
+
+- Acelera a recuperação do indicador de bateria após a reconexão do dongle.
+
 ## 0.2.21
 
 - Edição dos tempos de ataque e recuperação em cópias de presets do compressor.

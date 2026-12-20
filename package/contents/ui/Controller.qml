@@ -34,6 +34,12 @@ Item {
     property var currentRequest: ({})
     property var batteryAlerts: ({})
     readonly property bool connected: snapshot.state === "connected"
+    readonly property int normalPollInterval: expanded ? settings.foreground : Math.min(settings.background, settings.fullInterval)
+    readonly property int pollInterval: snapshot.state === "dongle"
+        ? Math.min(normalPollInterval, 10)
+        : ["offline", "timeout"].includes(snapshot.state)
+            ? Math.min(normalPollInterval, Math.max(10, snapshot.backoff || 10))
+            : normalPollInterval
     property var values: ({})
     readonly property bool portuguese: settings.language === "pt" ||
         (settings.language === "auto" && Qt.locale().name.startsWith("pt"))
@@ -100,7 +106,7 @@ Item {
         return quoted + " " + encoded(request)
     }
     function poll(force) {
-        send("poll", {full: expanded, force: force, interval: expanded ? settings.foreground : settings.background,
+        send("poll", {full: expanded, force: force, interval: pollInterval,
                      fullInterval: settings.fullInterval})
     }
     function canEdit(key) {
@@ -206,7 +212,7 @@ Item {
         }
     }
     Timer {
-        interval: 1000 * (root.expanded ? root.settings.foreground : Math.min(root.settings.background, root.settings.fullInterval))
+        interval: 1000 * root.pollInterval
         repeat: true
         running: true
         onTriggered: root.poll(false)

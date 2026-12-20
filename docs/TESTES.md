@@ -270,3 +270,15 @@ foram medidos 3,26 s e 2,76 s, incluindo leitura e espera do verificador.
 Um stream silencioso confirmou a rota de reprodução EasyEffects → AKG após
 a reconexão. As consultas ao N9Ctrl terminaram depois da volta do dongle
 nos dois ciclos, portanto não foi observado o estado desconectado no popup.
+
+### Desconexão visível no painel
+
+O usuário confirmou que o indicador de bateria desapareceu durante a retirada.
+Na versão 0.2.21, o cache do widget declarou dongle ausente cerca de 21 s após
+a retirada e só voltou a conectado cerca de 42 s após a recolocação.
+A versão 0.2.22 passa a procurar a volta do dongle em até 10 s entre
+consultas quando o USB está ausente e libera a leitura assim que o HID
+volta a estar acessível. Depois da correção, o backend físico recuperou
+a bateria em uma consulta normal com um cache isolado que simulava
+120 s de espera. O tempo do painel após a instalação ainda precisa de
+uma nova retirada com a interface atualizada carregada.

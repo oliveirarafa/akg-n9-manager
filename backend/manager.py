@@ -286,8 +286,11 @@ class Backend:
         now = time.time()
         delay = integer(self.request.get("interval", 10), (5, 600))
         full_delay = integer(self.request.get("fullInterval", 60), (15, 900))
-        if not self.request.get("force") and cached.get("attempt", 0) + max(delay, cached.get("backoff", 0)) > now:
-            return cached
+        retry_pending = cached.get("attempt", 0) + max(delay, cached.get("backoff", 0)) > now
+        if not self.request.get("force") and retry_pending:
+            dongle_returned = not self.demo and cached.get("state") == "dongle" and audio_diagnostics.hid_access()["accessible"]
+            if not dongle_returned:
+                return cached
         if (cached.get("state") == "connected" and not self.request.get("full")
                 and not self.request.get("force") and now - cached.get("full", 0) < full_delay):
             raw = self.run(["battery"]).strip()
