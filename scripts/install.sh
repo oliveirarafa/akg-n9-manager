@@ -19,6 +19,7 @@ prefix="${XDG_DATA_HOME:-$HOME/.local/share}/akg-n9-manager"
 install -d -- "$prefix" "$HOME/.local/bin"
 install -m755 backend/manager.py "$prefix/manager.py"
 install -m644 backend/system_audio.py "$prefix/system_audio.py"
+install -m644 backend/shortcuts.py "$prefix/shortcuts.py"
 install -m644 backend/app_audio.py "$prefix/app_audio.py"
 install -m644 backend/audio_diagnostics.py "$prefix/audio_diagnostics.py"
 install -m644 backend/environment_backup.py "$prefix/environment_backup.py"
@@ -41,4 +42,5 @@ else
 fi
 printf '%s\n' 'Adicione AKG N9 Manager pelo seletor de widgets do painel.' \
     'Em caso de erro de acesso USB, consulte docs/SOLUCAO-DE-PROBLEMAS.md.'
+"$prefix/manager.py" --install-shortcuts
 python3 "./backend/autoeq.py" "./audio/autoeq"

@@ -208,6 +208,31 @@ class ManagerTests(unittest.TestCase):
             self.assertEqual(self.call("poll", force=True)["backoff"], 20)
         self.assertEqual(self.call("poll", force=True)["state"], "connected")
 
+    def test_shortcuts_use_confirmed_audio_controls(self):
+        config = self.root / "device/context-monitor.json"
+        manager.save(config, {"enabled": True, "apply": True, "executable": self.options["executable"]})
+        self.assertEqual(self.call("shortcut", action="battery")["shortcutMessage"], "Bateria do AKG N9 Hybrid: 100%")
+        self.assertFalse((self.root / "device.json").exists())
+        subprocess.run([self.options["executable"], "mode", "anc"], check=True)
+        for expected in ("ambient", "off", "anc"):
+            self.assertTrue(self.call("shortcut", action="cycle-noise")["ok"])
+            self.assertEqual(self.call("poll", force=True)["values"]["mode"], expected)
+        self.assertTrue(manager.read(manager.RUNTIME / "context-pause.json", {})["manual"])
+        with self.assertRaises(ValueError):
+            self.call("shortcut", action="--help")
+
+        with patch.object(manager.system_audio, "operate", return_value={"ok": True, "audio": {"input": {"muted": True}}}) as run:
+            self.assertTrue(self.call("shortcut", action="mic-mute")["ok"])
+            run.assert_called_once_with(dict(op="system_mute", direction="input", value=True))
+        with patch.object(manager.system_audio, "effects_status", return_value={"bypass": False}), \
+             patch.object(manager.system_audio, "operate", return_value={"ok": True}) as run:
+            self.assertTrue(self.call("shortcut", action="effects-bypass")["ok"])
+            run.assert_called_once_with(dict(op="system_bypass", value=True))
+        with patch.object(manager.Backend, "start_context_monitor") as start:
+            self.assertTrue(self.call("shortcut", action="automation-toggle")["ok"])
+            self.assertFalse(manager.read(config, {})["apply"])
+            start.assert_called_once()
+
     def test_timeout(self):
         backend = manager.Backend(self.options)
         with patch.dict(os.environ, {"AKG_FAKE_CASE": "timeout"}):

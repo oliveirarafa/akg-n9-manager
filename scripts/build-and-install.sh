@@ -17,6 +17,7 @@ fi
 "$repo_root/scripts/package.sh"
 install -Dm755 "$repo_root/backend/manager.py" "$data_home/akg-n9-manager/manager.py"
 install -Dm644 "$repo_root/backend/system_audio.py" "$data_home/akg-n9-manager/system_audio.py"
+install -Dm644 "$repo_root/backend/shortcuts.py" "$data_home/akg-n9-manager/shortcuts.py"
 install -Dm644 "$repo_root/backend/app_audio.py" "$data_home/akg-n9-manager/app_audio.py"
 install -Dm644 "$repo_root/backend/audio_diagnostics.py" "$data_home/akg-n9-manager/audio_diagnostics.py"
 install -Dm644 "$repo_root/backend/environment_backup.py" "$data_home/akg-n9-manager/environment_backup.py"
@@ -37,4 +38,5 @@ if kpackagetool6 --type Plasma/Applet --show "$widget_id" >/dev/null 2>&1; then
 else
   kpackagetool6 --type Plasma/Applet --install "$repo_root/akg-n9-manager.plasmoid"
 fi
+"$data_home/akg-n9-manager/manager.py" --install-shortcuts
 python3 "$repo_root/backend/autoeq.py" "$repo_root/audio/autoeq"

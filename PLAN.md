@@ -277,3 +277,10 @@ corresponde. A aprovação por regra continua obrigatória para executar ações
 - [x] Permitir que cada regra use tempos próprios ou herde os padrões da observação.
 - [x] Validar permanência mínima, tolerância a pausas e precedência de regras com prioridades diferentes.
 - [x] Testar gravação e remoção das configurações na interface em Wayland e fora da tela.
+
+### Atalhos globais no KDE
+
+- [x] Instalar ações nativas de bateria, modos de ruído, microfone, bypass e aplicação automática.
+- [x] Abrir a configuração de atalhos pelo menu do widget e deixar as teclas sob controle do usuário.
+- [x] Validar a entrada de desktop e executar uma ação usando um N9Ctrl simulado em um caminho com espaços.
+- [ ] Verificar acionamento por uma combinação gravada no KGlobalAccel e incluir seleção de perfis com confirmação.

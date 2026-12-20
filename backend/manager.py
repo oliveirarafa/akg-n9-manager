@@ -1,6 +1,7 @@
 #!/usr/bin/python3
 """Session helper. The widget passes a single hex-encoded UTF-8 JSON request."""
 import fcntl
+from html import escape
 import json
 import os
 from pathlib import Path
@@ -19,6 +20,7 @@ import browser_context
 import context_detector
 import context_monitor
 import environment_backup
+import shortcuts
 import system_audio
 
 DATA = Path(__file__).resolve().parent
@@ -471,6 +473,63 @@ class Backend:
             before["values"].get(key) == expected.get(key) for key in diff
         ))
 
+    def start_context_monitor(self):
+        subprocess.Popen([sys.executable, str(Path(__file__).with_name("context_monitor.py")),
+                          str(self.saved), str(RUNTIME)], stdin=subprocess.DEVNULL,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+
+    def shortcut(self):
+        action = self.request.get("action")
+        if not isinstance(action, str) or action not in shortcuts.ACTIONS:
+            raise ValueError("Atalho desconhecido")
+        config = self.saved / "context-monitor.json"
+        settings = context_monitor.validate_settings(read(config, context_monitor.DEFAULT_SETTINGS))
+        if action == "automation-toggle":
+            if not settings["enabled"]:
+                raise Failure("restricted", "Habilite a observação contínua no widget primeiro.")
+            settings["apply"] = not settings["apply"]
+            save(config, settings)
+            monitor = read(RUNTIME / "context-status.json", {})
+            if time.time() - monitor.get("updated", 0) >= 10:
+                self.start_context_monitor()
+            message = ("Aplicação de regras autorizadas habilitada." if settings["apply"]
+                       else "Aplicação automática suspensa. O observador pode restaurar os ajustes anteriores.")
+            return dict(ok=True, shortcutMessage=message)
+        if action == "mic-mute":
+            result = system_operation(dict(op="system_mute", direction="input", value=True))
+            if result.get("audio", {}).get("input", {}).get("muted") is not True:
+                raise Failure("command", "O sistema não confirmou o microfone padrão em mudo.")
+            return dict(ok=True, shortcutMessage="Microfone padrão silenciado.")
+        if action == "effects-bypass":
+            bypass = system_audio.effects_status().get("bypass")
+            if type(bypass) is not bool:
+                raise Failure("effects_offline", "O servidor local do EasyEffects está indisponível.")
+            if settings["apply"]:
+                self.pin_manual()
+            result = system_operation(dict(op="system_bypass", value=not bypass))
+            if not result["ok"]:
+                raise Failure("command", "O EasyEffects não confirmou o bypass.")
+            return dict(ok=True, shortcutMessage="Bypass desativado." if bypass else "Bypass ativado.")
+        if action == "battery":
+            battery = self.run(["battery"]).strip()
+            if not re.fullmatch(r"(?:100|[0-9]{1,2})%", battery):
+                raise Failure("incompatible", "A leitura de bateria está indisponível.")
+            return dict(ok=True, shortcutMessage=f"Bateria do AKG N9 Hybrid: {battery}")
+
+        before = self.refresh()
+        current = before["values"].get("mode")
+        cycle = {"anc": "ambient", "ambient": "off", "off": "anc"}
+        if current not in cycle:
+            raise Failure("unsupported", "O modo de ruído atual não pôde ser confirmado.")
+        desired = cycle[current] if action == "cycle-noise" else action
+        if settings["apply"]:
+            self.pin_manual()
+        result = self.apply(before, {"mode": desired}, bulk=False)
+        if not result["ok"]:
+            raise Failure("command", "O fone não confirmou a mudança de modo.")
+        label = {"anc": "ANC", "ambient": "Ambiente", "off": "Desativado"}
+        return dict(ok=True, shortcutMessage=f"Modo de ruído: {label[desired]}")
+
     def automatic_external_change(self, component):
         detail = f"O estado {component} mudou fora da automação. Revise os ajustes e selecione Retomar agora."
         self.pin_manual(detail)
@@ -635,6 +694,8 @@ class Backend:
                                                clear=op == "context_history_clear")
             return dict(ok=True, contextHistory=entries, historyEnabled=updated["history"],
                         historyRetention=updated["retention"])
+        if op == "shortcut" and not self.demo:
+            return self.shortcut()
         if op == "context_automatic" and not self.demo:
             return self.automatic_transition(cached)
         if op == "context_monitor_resume_closed" and not self.demo:
@@ -684,9 +745,7 @@ class Backend:
             fresh = time.time() - state.get("updated", 0) < 10
             has_recovery = (RUNTIME / "context-automatic.json").exists()
             if (settings["enabled"] or has_recovery) and (not fresh or op == "context_monitor_config"):
-                subprocess.Popen([sys.executable, str(Path(__file__).with_name("context_monitor.py")),
-                                  str(self.saved), str(RUNTIME)], stdin=subprocess.DEVNULL,
-                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+                self.start_context_monitor()
             return dict(ok=True, monitor=dict(state if fresh else {}, settings=settings,
                                               backendMismatch=(req.get("executable") or "") != settings["executable"],
                                               running=fresh and settings["enabled"]))
@@ -868,7 +927,7 @@ def dispatch(request):
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             return dict(ok=False, state="busy", cached=read(backend.cache, {}))
-        if not backend.demo and request["op"] == "context_automatic":
+        if not backend.demo and request["op"] in ("context_automatic", "shortcut"):
             config = context_monitor.validate_settings(
                 read(backend.saved / "context-monitor.json", context_monitor.DEFAULT_SETTINGS))
             backend = Backend(dict(request, executable=config["executable"]))
@@ -896,6 +955,23 @@ def dispatch(request):
 def main():
     try:
         arguments = sys.argv[1:]
+        if arguments == ["--install-shortcuts"]:
+            shortcuts.configure(Path(__file__).resolve())
+            return 0
+        if len(arguments) == 2 and arguments[0] == "--shortcut":
+            action = arguments[1]
+            if action not in shortcuts.ACTIONS:
+                raise ValueError("Atalho desconhecido")
+            try:
+                result = dispatch(dict(op="shortcut", action=action))
+            except (OSError, subprocess.SubprocessError):
+                result = dict(ok=False, state="command")
+            message = result.get("shortcutMessage") if result["ok"] else result.get("detail")
+            context_monitor.desktop_notice("AKG N9 Manager", escape(
+                message or ("Outra operação está em andamento." if result.get("state") == "busy"
+                            else "Não foi possível executar a ação. Consulte o diagnóstico do widget.")))
+            print(json.dumps(result, ensure_ascii=False))
+            return 0 if result["ok"] else 1
         if len(arguments) == 2 and arguments[0] == "--restore-environment":
             path = Path(arguments[1]).absolute().as_uri()
             preview = dispatch(dict(op="environment_preview", file=path))
@@ -913,7 +989,7 @@ def main():
     except (OSError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired) as error:
         result = dict(ok=False, state="invalid", detail=str(error))
     print(json.dumps(result, ensure_ascii=True))
-    return 1 if arguments and arguments[0] == "--restore-environment" else 0
+    return 1 if arguments and arguments[0] in {"--restore-environment", "--shortcut", "--install-shortcuts"} else 0
 
 
 if __name__ == "__main__":

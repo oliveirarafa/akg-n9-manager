@@ -110,8 +110,9 @@ def operate(request):
     if action == "system_status":
         return status()
     if action == "system_open":
-        tool = {"effects": "easyeffects", "graph": "qpwgraph", "mixer": "pavucontrol-qt"}[request["target"]]
-        subprocess.Popen([tool], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+        tools = {"effects": ["easyeffects"], "graph": ["qpwgraph"], "mixer": ["pavucontrol-qt"],
+                 "shortcuts": ["kcmshell6", "kcm_keys"]}
+        subprocess.Popen(tools[request["target"]], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                          stderr=subprocess.DEVNULL, start_new_session=True)
         return {"ok": True}
     if action == "system_bypass":

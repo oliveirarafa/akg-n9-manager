@@ -54,3 +54,28 @@ O pacote `.plasmoid` sozinho instala só a parte visual no KDE.
 
 O instalador disponibiliza os arquivos localmente. A autorização do navegador e
 a aplicação automática de regras continuam opcionais.
+
+## Atalhos globais no KDE
+
+1. Clique com o botão direito no widget do painel e selecione **Atalhos de teclado**.
+2. Na página **Atalhos** das Configurações do Sistema, escolha **Adicionar aplicativo**
+   e localize **AKG N9 Manager — Atalhos de áudio**.
+3. Escolha uma combinação e aplique para cada ação que desejar usar.
+
+As ações incluem consultar bateria, alternar ou selecionar um modo de ruído,
+silenciar a entrada padrão do Linux, alternar o bypass do EasyEffects e
+habilitar ou suspender a aplicação de regras autorizadas. Para usar a última
+ação, habilite a observação contínua no plasmoide. Uma pausa manual continua
+sob seu controle até selecionar **Retomar agora**.
+
+O instalador registra as ações sem atribuir combinações de teclas. Se preferir
+criar um atalho na opção **Adicionar comando ou script**, use o caminho absoluto
+de `akg-n9-manager/manager.py` no diretório de dados do usuário, seguido de
+`--shortcut` e da ação. Por exemplo, na instalação padrão:
+
+```bash
+"$HOME/.local/share/akg-n9-manager/manager.py" --shortcut cycle-noise
+```
+
+As ações do fone usam o executável compartilhado em **Automações → Salvar
+observação**. A ação do microfone silencia apenas a entrada padrão do Linux.

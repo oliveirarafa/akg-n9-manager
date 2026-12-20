@@ -73,6 +73,11 @@ PlasmoidItem {
             onTriggered: sessionController.send("set", {changes: {mode: "off"}})
         },
         PlasmaCore.Action {
+            text: i18n("Keyboard shortcuts")
+            icon.name: "preferences-desktop-keyboard"
+            onTriggered: sessionController.send("system_open", {target: "shortcuts"})
+        },
+        PlasmaCore.Action {
             text: i18n("Profiles")
             onTriggered: { appletRoot.requestedPage = 4; appletRoot.expanded = true }
         },

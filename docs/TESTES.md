@@ -154,3 +154,13 @@ a tolerância ao encerrar, prioridades, regras com nomes iguais e o retorno
 durante uma pausa breve. Os testes Qt Quick verificam salvar tempos próprios e
 voltar aos padrões no editor. As suítes passaram em Wayland e offscreen.
 Os cenários são simulados e não alteram configurações do AKG físico.
+
+### Ações de desktop
+
+`dbus-run-session -- /usr/bin/python3 tests/integration/desktop_shortcuts.py`
+valida a entrada instalada, consulta a bateria e dispara a ação de modo de
+ruído via GIO. O teste usa um diretório com espaços, confirma o modo ambiente
+no N9Ctrl simulado e evita mudanças nas teclas do KDE e no fone físico.
+Os testes de integração também conferem o mudo unidirecional e o bypass
+com adaptadores simulados. A captura de uma combinação física no KGlobalAccel
+permanece pendente.

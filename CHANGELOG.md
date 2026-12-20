@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.2.10
+
+- Ações para atalhos globais de bateria, modos de ruído, microfone, bypass e automação nas configurações do KDE.
+
 ## 0.2.9
 
 - Tempos configuráveis por regra para ativação, tolerância ao encerrar e permanência mínima.

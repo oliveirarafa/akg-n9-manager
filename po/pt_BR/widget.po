@@ -444,3 +444,6 @@ msgstr "Importar preferências do widget"
 
 msgid "Identify N9Ctrl"
 msgstr "Identificar N9Ctrl"
+
+msgid "Keyboard shortcuts"
+msgstr "Atalhos de teclado"
