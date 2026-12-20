@@ -164,3 +164,11 @@ no N9Ctrl simulado e evita mudanças nas teclas do KDE e no fone físico.
 Os testes de integração também conferem o mudo unidirecional e o bypass
 com adaptadores simulados. A captura de uma combinação física no KGlobalAccel
 permanece pendente.
+
+### Confirmação de perfis por atalho
+
+Os testes verificam que o cancelamento não aplica a prévia, alterações
+simultâneas do perfil ou do fone invalidam uma confirmação antiga e a
+aplicação confirmada usa o perfil salvo. Os testes também cobrem alterações
+de Hi-Res e de proteção auditiva bloqueadas para atalhos. O diálogo é
+simulado nesses ensaios e o fone físico não é alterado.

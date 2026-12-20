@@ -31,7 +31,7 @@ install -d "$prefix/browser"
 install -m644 browser/{manifest.json,services.json,worker.js} "$prefix/browser/"
 install -m755 scripts/browser-integration.sh "$prefix/browser-integration.sh"
 install -m644 backend/context_automation.py "$prefix/context_automation.py"
-install -m644 package/contents/data/{catalog,demo,preferences}.json "$prefix/"
+install -m644 package/contents/data/{catalog,demo,preferences,profiles}.json "$prefix/"
 install -Dm644 backend/knotifications/akg-n9-manager.notifyrc "${XDG_DATA_HOME:-$HOME/.local/share}/knotifications6/akg-n9-manager.notifyrc"
 ln -sfn -- "$prefix/manager.py" "$HOME/.local/bin/akg-n9-manager"
 if [[ -z "$package_mode" ]]; then scripts/package.sh; fi

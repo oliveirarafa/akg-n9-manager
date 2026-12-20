@@ -102,3 +102,12 @@ permanência mínima da regra atual. Ela pode passar à frente sem aguardar a
 tolerância ao encerrar da regra atual. Uma regra sem tempos próprios herda os
 valores da observação contínua. **Simular agora** mostra a correspondência
 imediata, enquanto o observador usa os temporizadores para aplicar regras.
+
+### Prévia de perfis por atalhos
+
+Os perfis predefinidos são fornecidos em `package/contents/data/profiles.json`.
+O catálogo entrega essa lista ao widget e o backend usa a mesma lista nos atalhos,
+com precedência para perfis editados e salvos. A prévia usa o fluxo normal
+de comparação do backend. O bloqueio do dispositivo é liberado antes que a
+janela do KDialog seja aberta. Após aprovação, o backend volta a verificar
+as diferenças, a versão do perfil e a identidade do executável antes de gravar.

@@ -283,4 +283,5 @@ corresponde. A aprovação por regra continua obrigatória para executar ações
 - [x] Instalar ações nativas de bateria, modos de ruído, microfone, bypass e aplicação automática.
 - [x] Abrir a configuração de atalhos pelo menu do widget e deixar as teclas sob controle do usuário.
 - [x] Validar a entrada de desktop e executar uma ação usando um N9Ctrl simulado em um caminho com espaços.
-- [ ] Verificar acionamento por uma combinação gravada no KGlobalAccel e incluir seleção de perfis com confirmação.
+- [x] Apresentar prévia e confirmação para os atalhos de Jogos competitivos, Cinema, Reunião e Estudos.
+- [ ] Verificar acionamento por uma combinação gravada no KGlobalAccel.

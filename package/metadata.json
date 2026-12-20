@@ -6,7 +6,7 @@
     "Description[pt_BR]": "Gerencie o AKG N9 Hybrid pelo dongle USB",
     "Icon": "audio-headphones",
     "Category": "Multimedia",
-    "Version": "0.2.10",
+    "Version": "0.2.11",
     "License": "MIT",
     "Authors": [{"Name": "AKG N9 Manager contributors"}]
   },

@@ -1,0 +1,599 @@
+[
+  {
+    "id": "daily",
+    "pt": "Uso diário",
+    "name": "Daily use",
+    "icon": "audio-headphones",
+    "favorite": true,
+    "changes": {
+      "mode": "anc",
+      "anc_adapt": 1,
+      "auto_comp": 1,
+      "audio3d": {
+        "on": 0
+      },
+      "eq_bass": 0,
+      "safesound": 1,
+      "audio_mode": 8,
+      "voice_prompt": 0,
+      "auto_off": {
+        "on": 1,
+        "min": 30
+      },
+      "anc_level": 5
+    }
+  },
+  {
+    "id": "study",
+    "pt": "Estudos e concentração",
+    "name": "Study and focus",
+    "icon": "accessories-text-editor",
+    "favorite": true,
+    "changes": {
+      "mode": "anc",
+      "anc_adapt": 0,
+      "auto_comp": 1,
+      "audio3d": {
+        "on": 0
+      },
+      "eq_bass": 0,
+      "safesound": 1,
+      "audio_mode": 8,
+      "voice_prompt": 0,
+      "auto_off": {
+        "on": 1,
+        "min": 30
+      },
+      "anc_level": 7
+    }
+  },
+  {
+    "id": "gaming",
+    "pt": "Jogos",
+    "name": "Gaming",
+    "icon": "applications-games",
+    "favorite": true,
+    "changes": {
+      "mode": "anc",
+      "anc_adapt": 1,
+      "auto_comp": 1,
+      "audio3d": {
+        "on": 1,
+        "type": 3
+      },
+      "eq_bass": 0,
+      "safesound": 1,
+      "audio_mode": 8,
+      "voice_prompt": 0,
+      "auto_off": {
+        "on": 1,
+        "min": 60
+      },
+      "anc_level": 7
+    }
+  },
+  {
+    "id": "movies",
+    "pt": "Filmes e séries",
+    "name": "Movies and TV",
+    "icon": "video-display",
+    "favorite": true,
+    "changes": {
+      "mode": "anc",
+      "anc_adapt": 1,
+      "auto_comp": 1,
+      "audio3d": {
+        "on": 1,
+        "type": 2
+      },
+      "eq_bass": 0,
+      "safesound": 1,
+      "audio_mode": 8,
+      "voice_prompt": 0,
+      "auto_off": {
+        "on": 1,
+        "min": 60
+      },
+      "anc_level": 7
+    }
+  },
+  {
+    "id": "meetings",
+    "pt": "Trabalho e reuniões",
+    "name": "Work and meetings",
+    "icon": "audio-input-microphone",
+    "favorite": true,
+    "changes": {
+      "mode": "anc",
+      "anc_adapt": 1,
+      "auto_comp": 1,
+      "audio3d": {
+        "on": 0
+      },
+      "eq_bass": 0,
+      "safesound": 1,
+      "audio_mode": 9,
+      "voice_prompt": 0,
+      "auto_off": {
+        "on": 1,
+        "min": 60
+      },
+      "anc_level": 5,
+      "limiter": 1,
+      "sound_effect": 5,
+      "mic_effect": 1
+    }
+  },
+  {
+    "id": "battery",
+    "pt": "Economia de bateria",
+    "name": "Battery saver",
+    "icon": "battery",
+    "favorite": true,
+    "changes": {
+      "mode": "off",
+      "anc_adapt": 0,
+      "auto_comp": 0,
+      "audio3d": {
+        "on": 0
+      },
+      "eq_bass": 0,
+      "safesound": 1,
+      "audio_mode": 8,
+      "voice_prompt": 0,
+      "auto_off": {
+        "on": 1,
+        "min": 15
+      }
+    }
+  },
+  {
+    "id": "hifi",
+    "pt": "Música de alta fidelidade",
+    "name": "High fidelity music",
+    "icon": "audio-x-generic",
+    "favorite": true,
+    "changes": {
+      "mode": "anc",
+      "anc_adapt": 1,
+      "auto_comp": 1,
+      "audio3d": {
+        "on": 0
+      },
+      "eq_bass": 0,
+      "safesound": 1,
+      "audio_mode": 8,
+      "voice_prompt": 0,
+      "auto_off": {
+        "on": 1,
+        "min": 30
+      },
+      "anc_level": 5
+    }
+  },
+  {
+    "id": "balanced",
+    "pt": "Balanced · AutoEq",
+    "name": "Balanced · AutoEq",
+    "icon": "audio-headphones",
+    "favorite": false,
+    "changes": {
+      "mode": "anc",
+      "anc_adapt": 1,
+      "auto_comp": 1,
+      "audio3d": {
+        "on": 0
+      },
+      "eq_bass": 0,
+      "safesound": 1,
+      "audio_mode": 8,
+      "voice_prompt": 0,
+      "auto_off": {
+        "on": 1,
+        "min": 30
+      },
+      "anc_level": 5
+    },
+    "effects": {
+      "output": "AKG N9 Hybrid - AutoEq ANC",
+      "bypass": false,
+      "eq_condition": "anc"
+    }
+  },
+  {
+    "id": "music-measured",
+    "pt": "Música · AutoEq",
+    "name": "Music · AutoEq",
+    "icon": "audio-x-generic",
+    "favorite": false,
+    "changes": {
+      "mode": "anc",
+      "anc_adapt": 1,
+      "auto_comp": 1,
+      "audio3d": {
+        "on": 0
+      },
+      "eq_bass": 0,
+      "safesound": 1,
+      "audio_mode": 8,
+      "voice_prompt": 0,
+      "auto_off": {
+        "on": 1,
+        "min": 30
+      },
+      "anc_level": 5
+    },
+    "effects": {
+      "output": "AKG N9 Hybrid - AutoEq ANC",
+      "bypass": false,
+      "eq_condition": "anc"
+    }
+  },
+  {
+    "id": "gaming-competitive",
+    "pt": "Jogos competitivos",
+    "name": "Jogos competitivos",
+    "icon": "applications-games",
+    "favorite": false,
+    "changes": {
+      "mode": "anc",
+      "anc_adapt": 1,
+      "auto_comp": 1,
+      "audio3d": {
+        "on": 0
+      },
+      "eq_bass": 0,
+      "safesound": 1,
+      "audio_mode": 8,
+      "voice_prompt": 0,
+      "auto_off": {
+        "on": 1,
+        "min": 60
+      },
+      "anc_level": 7
+    },
+    "effects": {
+      "output": "AKG N9 Hybrid - AutoEq ANC - Gaming Competitive",
+      "bypass": false,
+      "eq_condition": "anc"
+    }
+  },
+  {
+    "id": "gaming-immersive",
+    "pt": "Jogos imersivos",
+    "name": "Jogos imersivos",
+    "icon": "applications-games",
+    "favorite": false,
+    "changes": {
+      "mode": "anc",
+      "anc_adapt": 1,
+      "auto_comp": 1,
+      "audio3d": {
+        "on": 1,
+        "type": 3
+      },
+      "eq_bass": 0,
+      "safesound": 1,
+      "audio_mode": 8,
+      "voice_prompt": 0,
+      "auto_off": {
+        "on": 1,
+        "min": 60
+      },
+      "anc_level": 7
+    },
+    "effects": {
+      "output": "AKG N9 Hybrid - AutoEq ANC - Gaming Immersive",
+      "bypass": false,
+      "eq_condition": "anc"
+    }
+  },
+  {
+    "id": "cinema",
+    "pt": "Cinema",
+    "name": "Cinema",
+    "icon": "video-display",
+    "favorite": false,
+    "changes": {
+      "mode": "anc",
+      "anc_adapt": 1,
+      "auto_comp": 1,
+      "audio3d": {
+        "on": 1,
+        "type": 2
+      },
+      "eq_bass": 0,
+      "safesound": 1,
+      "audio_mode": 8,
+      "voice_prompt": 0,
+      "auto_off": {
+        "on": 1,
+        "min": 60
+      },
+      "anc_level": 7
+    },
+    "effects": {
+      "output": "AKG N9 Hybrid - AutoEq ANC - Cinema",
+      "bypass": false,
+      "eq_condition": "anc"
+    }
+  },
+  {
+    "id": "cinema-night",
+    "pt": "Cinema noturno",
+    "name": "Cinema noturno",
+    "icon": "video-display",
+    "favorite": false,
+    "changes": {
+      "mode": "anc",
+      "anc_adapt": 1,
+      "auto_comp": 1,
+      "audio3d": {
+        "on": 1,
+        "type": 2
+      },
+      "eq_bass": 0,
+      "safesound": 1,
+      "audio_mode": 8,
+      "voice_prompt": 0,
+      "auto_off": {
+        "on": 1,
+        "min": 60
+      },
+      "anc_level": 7
+    },
+    "effects": {
+      "output": "AKG N9 Hybrid - AutoEq ANC - Cinema Noturno",
+      "bypass": false,
+      "eq_condition": "anc"
+    }
+  },
+  {
+    "id": "music-bass",
+    "pt": "Música · Graves",
+    "name": "Música · Graves",
+    "icon": "audio-x-generic",
+    "favorite": false,
+    "changes": {
+      "mode": "anc",
+      "anc_adapt": 1,
+      "auto_comp": 1,
+      "audio3d": {
+        "on": 0
+      },
+      "eq_bass": 0,
+      "safesound": 1,
+      "audio_mode": 8,
+      "voice_prompt": 0,
+      "auto_off": {
+        "on": 1,
+        "min": 30
+      },
+      "anc_level": 5
+    },
+    "effects": {
+      "output": "AKG N9 Hybrid - AutoEq ANC - Music Bass",
+      "bypass": false,
+      "eq_condition": "anc"
+    }
+  },
+  {
+    "id": "music-vocal",
+    "pt": "Música · Voz",
+    "name": "Música · Voz",
+    "icon": "audio-x-generic",
+    "favorite": false,
+    "changes": {
+      "mode": "anc",
+      "anc_adapt": 1,
+      "auto_comp": 1,
+      "audio3d": {
+        "on": 0
+      },
+      "eq_bass": 0,
+      "safesound": 1,
+      "audio_mode": 8,
+      "voice_prompt": 0,
+      "auto_off": {
+        "on": 1,
+        "min": 30
+      },
+      "anc_level": 5
+    },
+    "effects": {
+      "output": "AKG N9 Hybrid - AutoEq ANC - Music Vocal",
+      "bypass": false,
+      "eq_condition": "anc"
+    }
+  },
+  {
+    "id": "music-rock",
+    "pt": "Música · Rock",
+    "name": "Música · Rock",
+    "icon": "audio-x-generic",
+    "favorite": false,
+    "changes": {
+      "mode": "anc",
+      "anc_adapt": 1,
+      "auto_comp": 1,
+      "audio3d": {
+        "on": 0
+      },
+      "eq_bass": 0,
+      "safesound": 1,
+      "audio_mode": 8,
+      "voice_prompt": 0,
+      "auto_off": {
+        "on": 1,
+        "min": 30
+      },
+      "anc_level": 5
+    },
+    "effects": {
+      "output": "AKG N9 Hybrid - AutoEq ANC - Music Rock",
+      "bypass": false,
+      "eq_condition": "anc"
+    }
+  },
+  {
+    "id": "music-electronic",
+    "pt": "Música · Eletrônica",
+    "name": "Música · Eletrônica",
+    "icon": "audio-x-generic",
+    "favorite": false,
+    "changes": {
+      "mode": "anc",
+      "anc_adapt": 1,
+      "auto_comp": 1,
+      "audio3d": {
+        "on": 0
+      },
+      "eq_bass": 0,
+      "safesound": 1,
+      "audio_mode": 8,
+      "voice_prompt": 0,
+      "auto_off": {
+        "on": 1,
+        "min": 30
+      },
+      "anc_level": 5
+    },
+    "effects": {
+      "output": "AKG N9 Hybrid - AutoEq ANC - Music Electronic",
+      "bypass": false,
+      "eq_condition": "anc"
+    }
+  },
+  {
+    "id": "meeting-rnnoise",
+    "pt": "Reunião · RNNoise",
+    "name": "Reunião · RNNoise",
+    "icon": "audio-input-microphone",
+    "favorite": false,
+    "changes": {
+      "mode": "anc",
+      "anc_adapt": 1,
+      "auto_comp": 1,
+      "audio3d": {
+        "on": 0
+      },
+      "eq_bass": 0,
+      "safesound": 1,
+      "audio_mode": 9,
+      "voice_prompt": 0,
+      "auto_off": {
+        "on": 1,
+        "min": 60
+      },
+      "anc_level": 5,
+      "limiter": 1,
+      "sound_effect": 5,
+      "mic_effect": 1
+    },
+    "effects": {
+      "output": "AKG N9 Hybrid - AutoEq ANC - Meeting",
+      "bypass": false,
+      "eq_condition": "anc",
+      "input": "AKG N9 Hybrid - Meeting RNNoise"
+    }
+  },
+  {
+    "id": "meeting-direct",
+    "pt": "Reunião · Microfone direto",
+    "name": "Reunião · Microfone direto",
+    "icon": "audio-input-microphone",
+    "favorite": false,
+    "changes": {
+      "mode": "anc",
+      "anc_adapt": 1,
+      "auto_comp": 1,
+      "audio3d": {
+        "on": 0
+      },
+      "eq_bass": 0,
+      "safesound": 1,
+      "audio_mode": 9,
+      "voice_prompt": 0,
+      "auto_off": {
+        "on": 1,
+        "min": 60
+      },
+      "anc_level": 5,
+      "limiter": 1,
+      "sound_effect": 5,
+      "mic_effect": 1
+    },
+    "effects": {
+      "output": "AKG N9 Hybrid - AutoEq ANC - Meeting",
+      "bypass": false,
+      "eq_condition": "anc",
+      "input": "AKG N9 Hybrid - Meeting Direto"
+    }
+  },
+  {
+    "id": "focus-measured",
+    "pt": "Estudos · AutoEq",
+    "name": "Estudos · AutoEq",
+    "icon": "accessories-text-editor",
+    "favorite": false,
+    "changes": {
+      "mode": "anc",
+      "anc_adapt": 0,
+      "auto_comp": 1,
+      "audio3d": {
+        "on": 0
+      },
+      "eq_bass": 0,
+      "safesound": 1,
+      "audio_mode": 8,
+      "voice_prompt": 0,
+      "auto_off": {
+        "on": 1,
+        "min": 30
+      },
+      "anc_level": 7
+    },
+    "effects": {
+      "output": "AKG N9 Hybrid - AutoEq ANC",
+      "bypass": false,
+      "eq_condition": "anc"
+    }
+  },
+  {
+    "id": "battery-minimal",
+    "pt": "Economia · Processamento mínimo",
+    "name": "Economia · Processamento mínimo",
+    "icon": "battery",
+    "favorite": false,
+    "changes": {
+      "mode": "off",
+      "anc_adapt": 0,
+      "auto_comp": 0,
+      "audio3d": {
+        "on": 0
+      },
+      "eq_bass": 0,
+      "safesound": 1,
+      "audio_mode": 8,
+      "voice_prompt": 0,
+      "auto_off": {
+        "on": 1,
+        "min": 15
+      }
+    },
+    "effects": {
+      "bypass": true
+    }
+  },
+  {
+    "id": "original",
+    "pt": "Original · sem processamento",
+    "name": "Original · no processing",
+    "icon": "audio-headphones",
+    "favorite": false,
+    "changes": {},
+    "effects": {
+      "bypass": true
+    }
+  }
+]

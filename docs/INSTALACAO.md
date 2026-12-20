@@ -79,3 +79,14 @@ de `akg-n9-manager/manager.py` no diretório de dados do usuário, seguido de
 
 As ações do fone usam o executável compartilhado em **Automações → Salvar
 observação**. A ação do microfone silencia apenas a entrada padrão do Linux.
+
+Os atalhos de **Jogos competitivos**, **Cinema**, **Reunião** e **Estudos**
+abrem uma prévia no KDialog. O perfil só é aplicado após **Aplicar**. A
+prévia usa a edição salva do perfil, quando houver, e inclui os efeitos do
+EasyEffects. Se o estado do fone, o perfil ou o executável mudar enquanto
+a janela estiver aberta, execute o atalho novamente para revisar a nova prévia.
+
+O instalador Fedora dos dotfiles inclui o pacote `kdialog`. Em instalações
+manuais, a seleção de perfis por atalhos precisa desse componente. Perfis
+com ajustes de reinicialização, experimentais ou que desativam a proteção
+auditiva precisam ser revisados no widget.

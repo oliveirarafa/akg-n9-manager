@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 0.2.11
+
+- Atalhos para Jogos competitivos, Cinema, Reunião e Estudos com prévia e confirmação nativas.
+- Widget e atalhos usam a mesma lista de perfis predefinidos e respeitam as edições salvas pelo usuário.
+
 ## 0.2.10
 
 - Ações para atalhos globais de bateria, modos de ruído, microfone, bypass e automação nas configurações do KDE.

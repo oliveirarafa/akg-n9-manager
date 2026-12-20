@@ -233,6 +233,60 @@ class ManagerTests(unittest.TestCase):
             self.assertFalse(manager.read(config, {})["apply"])
             start.assert_called_once()
 
+    def test_built_in_profiles_are_shared_and_safe(self):
+        profiles = self.call("catalog")["builtInProfiles"]
+        self.assertEqual(len(profiles), 22)
+        self.assertEqual(len({profile["id"] for profile in profiles}), len(profiles))
+        self.assertTrue(set(manager.shortcuts.PROFILE_ACTIONS.values()) <= {profile["id"] for profile in profiles})
+        for profile in profiles:
+            if profile["id"] == "original":
+                self.assertTrue(profile["effects"]["bypass"])
+            else:
+                self.assertEqual(profile["changes"]["safesound"], 1)
+            self.assertNotIn("hires", profile["changes"])
+            self.assertNotIn("source", profile["changes"])
+
+    def test_profile_shortcut_cancel_and_stale_preview_do_not_write(self):
+        config = self.root / "device/context-monitor.json"
+        manager.save(config, {"executable": self.options["executable"]})
+        profile = dict(id="cinema", name="<Meu cinema>", favorite=True, icon="video-display", changes={"mode": "off"})
+        self.call("profiles_save", profiles=[profile])
+        preview = self.call("shortcut_profile_preview", action="profile-cinema")
+        self.assertEqual(preview["diff"], {"mode": "off"})
+        self.assertIn("&lt;Meu cinema&gt;", manager.shortcuts.preview_text(preview, manager.CATALOG))
+        self.assertFalse((self.root / "device.json").exists())
+        with patch.object(manager, "dispatch", return_value=preview) as dispatch, \
+             patch.object(manager.shutil, "which", return_value="/usr/bin/kdialog"), \
+             patch.object(manager.subprocess, "run", return_value=subprocess.CompletedProcess([], 1)) as dialog:
+            self.assertTrue(manager.run_shortcut("profile-cinema")["cancelled"])
+            dispatch.assert_called_once_with(dict(op="shortcut_profile_preview", action="profile-cinema"))
+            self.assertIn("--yesno", dialog.call_args.args[0])
+        self.assertFalse((self.root / "device.json").exists())
+        self.call("profiles_save", profiles=[dict(profile, changes={"mode": "ambient"})])
+        stale = self.call("shortcut_profile_apply", action="profile-cinema", preview=preview, confirmed=True)
+        self.assertEqual(stale["state"], "changed")
+        self.assertFalse((self.root / "device.json").exists())
+        preview = self.call("shortcut_profile_preview", action="profile-cinema")
+        subprocess.run([self.options["executable"], "mode", "off"], check=True)
+        stale = self.call("shortcut_profile_apply", action="profile-cinema", preview=preview, confirmed=True)
+        self.assertEqual(stale["state"], "changed")
+        self.assertEqual(self.call("poll", force=True)["values"]["mode"], "off")
+        with patch.object(manager.shutil, "which", wraps=manager.shutil.which) as lookup, \
+             patch.object(manager, "dispatch", wraps=manager.dispatch):
+            lookup.side_effect = lambda cmd, **kwargs: "/usr/bin/true" if cmd == "kdialog" else self.options["executable"]
+            self.assertTrue(manager.run_shortcut("profile-cinema")["ok"])
+        self.assertEqual(self.call("poll", force=True)["values"]["mode"], "ambient")
+
+    def test_profile_shortcut_blocks_hires_and_protection_changes(self):
+        manager.save(self.root / "device/context-monitor.json", {"executable": self.options["executable"]})
+        profile = dict(id="cinema", name="Cinema", favorite=False, icon="video-display")
+        for unsafe in ({"hires": 0}, {"safesound": 0}):
+            self.call("profiles_save", profiles=[dict(profile, changes=unsafe)])
+            self.assertEqual(self.call("shortcut_profile_preview", action="profile-cinema")["state"], "restricted")
+        self.call("profiles_save", profiles=[dict(profile, changes={"audio3d": {"on": 1, "type": 2}})])
+        self.assertEqual(self.call("shortcut_profile_preview", action="profile-cinema")["state"], "restricted")
+        self.assertFalse((self.root / "device.json").exists())
+
     def test_timeout(self):
         backend = manager.Backend(self.options)
         with patch.dict(os.environ, {"AKG_FAKE_CASE": "timeout"}):

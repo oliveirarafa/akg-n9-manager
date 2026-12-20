@@ -1,7 +1,6 @@
 import QtQuick
 import QtTest
 import "../../package/contents/ui" as Widget
-import "../../package/contents/ui/Presets.js" as Presets
 
 Item {
     id: harness
@@ -79,18 +78,6 @@ Item {
             compare(changed.signalArguments[0][0], "ambient")
             testController.connected = false
             verify(!button.enabled)
-        }
-        function test_presets() {
-            const profiles = Presets.presets()
-            compare(profiles.length, 22)
-            for (const profile of profiles) {
-                if (profile.id !== "original")
-                    compare(profile.changes.safesound, 1)
-                else
-                    verify(profile.effects.bypass)
-                verify(profile.changes.hires === undefined)
-                verify(profile.changes.source === undefined)
-            }
         }
     }
 }

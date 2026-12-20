@@ -13,6 +13,7 @@ Item {
     property var snapshot: ({state: "starting", values: {}, quality: {}})
     property var catalog: ({})
     property var preferenceKeys: []
+    property var builtInProfiles: []
     property var diagnostic: ({})
     property var operation: ""
     property var currentRequest: ({})
@@ -154,6 +155,8 @@ Item {
             if (result.catalog) {
                 root.catalog = result.catalog
                 root.preferenceKeys = result.preferenceKeys
+                if (result.builtInProfiles)
+                    root.builtInProfiles = result.builtInProfiles
             }
             if (result.diagnostic)
                 root.diagnostic = result.diagnostic

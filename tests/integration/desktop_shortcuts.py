@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def check_action(root):
     target = root / "data/akg-n9-manager"
     shutil.copytree(ROOT / "backend", target)
-    for name in ("catalog", "demo", "preferences"):
+    for name in ("catalog", "demo", "preferences", "profiles"):
         shutil.copy2(ROOT / f"package/contents/data/{name}.json", target / f"{name}.json")
     for folder in ("data", "state", "run"):
         (root / folder).mkdir(exist_ok=True)

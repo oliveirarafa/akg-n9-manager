@@ -28,6 +28,7 @@ if not (DATA / "catalog.json").exists():
     DATA = DATA.parent / "package/contents/data"
 CATALOG = json.loads((DATA / "catalog.json").read_text())
 PREFERENCES = json.loads((DATA / "preferences.json").read_text())
+BUILTIN_PROFILES = json.loads((DATA / "profiles.json").read_text())
 BASE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "akg-n9-manager"
 RUNTIME = Path(os.environ["XDG_RUNTIME_DIR"]) / "akg-n9-manager" if os.environ.get("XDG_RUNTIME_DIR") else BASE / "runtime"
 
@@ -530,6 +531,44 @@ class Backend:
         label = {"anc": "ANC", "ambient": "Ambiente", "off": "Desativado"}
         return dict(ok=True, shortcutMessage=f"Modo de ruído: {label[desired]}")
 
+    def shortcut_profile(self, cached):
+        request = self.request
+        profile_id = shortcuts.PROFILE_ACTIONS.get(request.get("action"))
+        if not profile_id:
+            raise ValueError("Atalho de perfil desconhecido")
+        stored = self.profiles({"op": "profiles"})["profiles"]
+        chosen = next((profile for profile in [*stored, *BUILTIN_PROFILES] if profile["id"] == profile_id), None)
+        if chosen is None:
+            raise Failure("unsupported", "O perfil deste atalho não está disponível.")
+        profile, = self.validate_profiles(dict(version=1, profiles=[dict(chosen)]))["profiles"]
+        changes = profile["changes"]
+        if any(CATALOG[key].get("reboot") or CATALOG[key].get("experimental") for key in changes) or changes.get("safesound") == 0:
+            raise Failure("restricted", "Esse perfil contém ajustes que precisam ser aplicados pelo widget.")
+        effects = profile.get("effects", {})
+        options = dict(executable=self.request["executable"], changes=changes, effects=effects)
+        if request["op"] == "shortcut_profile_preview":
+            result = Backend(dict(options, op="preview")).work(cached)
+            if result["before"].get("hires") != 0:
+                for key, value in result["diff"].items():
+                    enabled = value["on"] if isinstance(value, dict) else value
+                    if CATALOG[key].get("requires_standard") and enabled:
+                        raise Failure("restricted", "O perfil exige ajustes incompatíveis com o estado atual do Hi-Res.")
+            return dict(result, profile=profile, backend=self.identity)
+        preview = request.get("preview", {})
+        if request.get("confirmed") is not True or preview.get("profile") != profile or preview.get("backend") != self.identity:
+            raise Failure("changed", "O perfil ou o executável mudou. Abra a prévia novamente.")
+        result = Backend(dict(options, op="apply", confirmed=True, expected=preview["diff"],
+                              old=preview["before"], expectedEffects=preview["effectDiff"],
+                              oldEffects=preview["effectBefore"], shortcut_apply=True)).work(cached)
+        if result["ok"]:
+            return dict(result, shortcutMessage="Perfil aplicado: " + profile.get("pt", profile["name"]))
+        report = result["report"]
+        pending = []
+        for key, label in (("applied", "Confirmados"), ("failed", "Falharam"), ("pending", "Pendentes")):
+            if report[key]:
+                pending.append(label + " · " + ", ".join(CATALOG.get(item, {}).get("label", item) for item in report[key]))
+        return dict(result, detail="\n".join(pending) or "O perfil não pôde ser confirmado.")
+
     def automatic_external_change(self, component):
         detail = f"O estado {component} mudou fora da automação. Revise os ajustes e selecione Retomar agora."
         self.pin_manual(detail)
@@ -680,7 +719,7 @@ class Backend:
         if op in ("environment_export", "environment_preview", "environment_restore"):
             return self.environment()
         if op == "catalog":
-            return dict(ok=True, catalog=CATALOG, preferenceKeys=list(PREFERENCES))
+            return dict(ok=True, catalog=CATALOG, preferenceKeys=list(PREFERENCES), builtInProfiles=BUILTIN_PROFILES)
         if op in ("context_history", "context_history_clear", "context_history_settings"):
             if self.demo:
                 return dict(ok=True, contextHistory=[], historyEnabled=False, historyRetention=14)
@@ -694,6 +733,8 @@ class Backend:
                                                clear=op == "context_history_clear")
             return dict(ok=True, contextHistory=entries, historyEnabled=updated["history"],
                         historyRetention=updated["retention"])
+        if op in ("shortcut_profile_preview", "shortcut_profile_apply") and not self.demo:
+            return self.shortcut_profile(cached)
         if op == "shortcut" and not self.demo:
             return self.shortcut()
         if op == "context_automatic" and not self.demo:
@@ -851,6 +892,8 @@ class Backend:
                          or effect_diff != req.get("expectedEffects", {})
                          or effect_before != req.get("oldEffects", {})):
                 raise Failure("changed", "Refresh the preview")
+            if req.get("shortcut_apply") and read(self.saved / "context-monitor.json", {}).get("apply") is True:
+                self.pin_manual()
             result = self.apply(before, wanted, bulk)
             if not effect_diff:
                 return result
@@ -927,7 +970,9 @@ def dispatch(request):
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             return dict(ok=False, state="busy", cached=read(backend.cache, {}))
-        if not backend.demo and request["op"] in ("context_automatic", "shortcut"):
+        if not backend.demo and request["op"] in (
+            "context_automatic", "shortcut", "shortcut_profile_preview", "shortcut_profile_apply"
+        ):
             config = context_monitor.validate_settings(
                 read(backend.saved / "context-monitor.json", context_monitor.DEFAULT_SETTINGS))
             backend = Backend(dict(request, executable=config["executable"]))
@@ -952,6 +997,30 @@ def dispatch(request):
             return result
 
 
+def run_shortcut(action):
+    if action not in shortcuts.PROFILE_ACTIONS:
+        return dispatch(dict(op="shortcut", action=action))
+    dialog = shutil.which("kdialog")
+    if not dialog:
+        return dict(ok=False, state="missing_backend", detail="Instale KDialog para revisar perfis por atalhos.")
+    preview = dispatch(dict(op="shortcut_profile_preview", action=action))
+    if not preview["ok"]:
+        return preview
+    if not preview["diff"] and not preview["effectDiff"]:
+        return dict(ok=True, shortcutMessage="O estado atual já corresponde ao perfil.")
+    decision = subprocess.run([dialog, "--title", "AKG N9 Manager", "--yes-label", "Aplicar",
+                               "--no-label", "Cancelar", "--yesno", shortcuts.preview_text(preview, CATALOG)],
+                              timeout=120, check=False)
+    if decision.returncode == 1:
+        return dict(ok=True, cancelled=True)
+    if decision.returncode != 0:
+        return dict(ok=False, state="command", detail="Não foi possível abrir a confirmação do perfil.")
+    result = dispatch(dict(op="shortcut_profile_apply", action=action, preview=preview, confirmed=True))
+    if result.get("state") == "changed":
+        result["detail"] = "O estado, perfil ou executável mudou. Abra a prévia novamente."
+    return result
+
+
 def main():
     try:
         arguments = sys.argv[1:]
@@ -963,13 +1032,16 @@ def main():
             if action not in shortcuts.ACTIONS:
                 raise ValueError("Atalho desconhecido")
             try:
-                result = dispatch(dict(op="shortcut", action=action))
+                result = run_shortcut(action)
+            except ValueError as error:
+                result = dict(ok=False, state="command", detail=str(error))
             except (OSError, subprocess.SubprocessError):
                 result = dict(ok=False, state="command")
             message = result.get("shortcutMessage") if result["ok"] else result.get("detail")
-            context_monitor.desktop_notice("AKG N9 Manager", escape(
-                message or ("Outra operação está em andamento." if result.get("state") == "busy"
-                            else "Não foi possível executar a ação. Consulte o diagnóstico do widget.")))
+            if not result.get("cancelled"):
+                context_monitor.desktop_notice("AKG N9 Manager", escape(
+                    message or ("Outra operação está em andamento." if result.get("state") == "busy"
+                                else "Não foi possível executar a ação. Consulte o diagnóstico do widget.")))
             print(json.dumps(result, ensure_ascii=False))
             return 0 if result["ok"] else 1
         if len(arguments) == 2 and arguments[0] == "--restore-environment":

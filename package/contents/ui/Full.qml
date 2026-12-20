@@ -5,7 +5,6 @@ import QtQuick.Dialogs as Dialogs
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PC
 import org.kde.plasma.plasmoid
-import "Presets.js" as Presets
 
 ColumnLayout {
     id: panel
@@ -27,7 +26,7 @@ ColumnLayout {
     property var backupFiles: []
     property bool includeEnvironmentPreferences: false
     property bool loadedProfiles: false
-    readonly property var defaults: Presets.presets()
+    readonly property var defaults: controller.builtInProfiles
     readonly property var profiles: defaults.map(original => savedProfiles.find(p => p.id === original.id) || original)
         .filter(p => !savedProfiles.some(other => other.id === p.id))
         .concat(savedProfiles)

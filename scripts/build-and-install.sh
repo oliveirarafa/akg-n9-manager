@@ -32,6 +32,7 @@ install -Dm644 "$repo_root/backend/context_automation.py" "$data_home/akg-n9-man
 install -Dm644 "$repo_root/package/contents/data/catalog.json" "$data_home/akg-n9-manager/catalog.json"
 install -Dm644 "$repo_root/package/contents/data/demo.json" "$data_home/akg-n9-manager/demo.json"
 install -Dm644 "$repo_root/package/contents/data/preferences.json" "$data_home/akg-n9-manager/preferences.json"
+install -Dm644 "$repo_root/package/contents/data/profiles.json" "$data_home/akg-n9-manager/profiles.json"
 install -Dm644 "$repo_root/backend/knotifications/akg-n9-manager.notifyrc" "$data_home/knotifications6/akg-n9-manager.notifyrc"
 if kpackagetool6 --type Plasma/Applet --show "$widget_id" >/dev/null 2>&1; then
   kpackagetool6 --type Plasma/Applet --upgrade "$repo_root/akg-n9-manager.plasmoid"
