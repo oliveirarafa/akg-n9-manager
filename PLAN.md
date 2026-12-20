@@ -312,3 +312,6 @@ corresponde. A aprovação por regra continua obrigatória para executar ações
 - [x] Atenuar o ganho de bandas Bell estéreo sem mudar os demais parâmetros.
 - [x] Editar frequência central e Q de bandas Bell estéreo.
 - [ ] Ampliar a edição para outros filtros e efeitos.
+
+- [x] Editar limiar e taxa em presets com um compressor.
+- [ ] Ampliar a edição para outros parâmetros do compressor e do RNNoise.

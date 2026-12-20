@@ -998,6 +998,11 @@ def preset_library(request):
             if operation == "system_preset_inspect":
                 name = request.get("name")
                 data = environment_backup.installed_preset(pipeline, name, folders)
+                if request.get("effect") == "compressor":
+                    _, values = environment_backup.compressor(data, pipeline)
+                    return dict(ok=True, compressorInspection=dict(
+                        direction=pipeline, name=name, values=values,
+                        fingerprint=environment_backup.preset_digest(data)))
                 plugin, gain = environment_backup.equalizer_gain(data, pipeline)
                 bands = environment_backup.editable_bands(plugin)
                 if gain < -35 and not bands:
@@ -1009,7 +1014,7 @@ def preset_library(request):
             name = environment_backup.exchange_preset(action, pipeline, path, folders, destination,
                                                       request.get("name"), request.get("copyName"),
                                                       request.get("attenuation"), request.get("expected"), request.get("band"),
-                                                      request.get("frequency"), request.get("quality"))
+                                                      request.get("frequency"), request.get("quality"), request.get("compression"))
             message = f"{label}: {name}"
         elif operation == "system_preset_favorite":
             pipeline, name, selected = (request.get(key) for key in ("direction", "name", "favorite"))

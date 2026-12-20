@@ -71,6 +71,15 @@ def run(root):
                                    ("input", "AKG N9 Hybrid - Meeting Direto")):
                 system_audio.effects(f"load_preset:{pipeline}:{name}", reply=False)
                 wait_for(lambda: system_audio.effects(f"get_last_loaded_preset:{pipeline}") == name)
+            cinema = "AKG N9 Hybrid - AutoEq ANC - Cinema Noturno"
+            previous = manager.system_operation(dict(op="system_preset_inspect", direction="output", name=cinema,
+                                                     effect="compressor"))["compressorInspection"]
+            variant = cinema + " - Compressor suave"
+            assert manager.system_operation(dict(op="system_preset_duplicate", direction="output", name=cinema,
+                                                 copyName=variant, expected=previous["fingerprint"],
+                                                 compression={"threshold": -15, "ratio": 1.6}))["ok"]
+            system_audio.effects(f"load_preset:output:{variant}", reply=False)
+            wait_for(lambda: system_audio.effects("get_last_loaded_preset:output") == variant)
             initial = system_audio.comparison_status()["bypass"]
             preset_before = system_audio.effects_status(include_presets=False)
             assert system_audio.compare(not initial, initial) == dict(ok=True, effects={"bypass": not initial})

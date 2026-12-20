@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.2.19
+
+- Edição de limiar e taxa de compressão em cópias de presets portáteis do EasyEffects.
+
 ## 0.2.18
 
 - Edição de frequência central e Q de bandas Bell estéreo em cópias de presets.

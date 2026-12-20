@@ -417,6 +417,24 @@ class ManagerTests(unittest.TestCase):
                 self.assertEqual(saved[channel]["band0"], dict(bell, gain=-0.5, frequency=550, q=1.5))
             self.assertEqual(manager.read(path), original)
 
+    def test_compressor_copy_keeps_other_parameters_and_rejects_stale_preview(self):
+        data = self.root / "data"
+        path = data / "easyeffects/output/Cinema.json"
+        plugin = {"threshold": -20, "ratio": 2, "attack": 15, "makeup": 0}
+        original = {"output": {"plugins_order": ["compressor#0"], "compressor#0": plugin}}
+        manager.save(path, original)
+        with patch.dict(os.environ, {"XDG_DATA_HOME": str(data)}), \
+             patch.object(manager, "preset_install_root", return_value=data / "easyeffects"):
+            source = dict(direction="output", name="Cinema")
+            inspection = self.call("system_preset_inspect", **source, effect="compressor")["compressorInspection"]
+            self.assertEqual(inspection["values"], {"threshold": -20, "ratio": 2})
+            args = dict(source, copyName="Cinema suave", compression={"threshold": -15, "ratio": 1.6})
+            self.assertFalse(self.call("system_preset_duplicate", **args, expected="stale")["ok"])
+            self.assertTrue(self.call("system_preset_duplicate", **args, expected=inspection["fingerprint"])["ok"])
+            output = manager.read(path.with_name("Cinema suave.json"))["output"]
+            self.assertEqual(output["compressor#0"], dict(plugin, threshold=-15, ratio=1.6))
+            self.assertEqual(manager.read(path), original)
+
     def test_timeout(self):
         backend = manager.Backend(self.options)
         with patch.dict(os.environ, {"AKG_FAKE_CASE": "timeout"}):

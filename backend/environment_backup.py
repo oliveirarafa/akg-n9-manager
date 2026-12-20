@@ -138,11 +138,34 @@ def editable_bands(plugin):
     return bands
 
 
+COMPRESSOR_LIMITS = {"threshold": (-60, 0), "ratio": (1, 100)}
+
+
+def compressor_values(values):
+    if not isinstance(values, dict) or values.keys() != COMPRESSOR_LIMITS.keys():
+        raise ValueError("Informe limiar e taxa de compressão.")
+    for key, (minimum, maximum) in COMPRESSOR_LIMITS.items():
+        value = values[key]
+        if type(value) not in (int, float) or not minimum <= value <= maximum:
+            raise ValueError(f"Valor fora da faixa para {key}.")
+    return values
+
+
+def compressor(data, pipeline):
+    section = data[pipeline]
+    plugins = [key for key in section["plugins_order"] if key.startswith("compressor#")]
+    if len(plugins) != 1:
+        raise ValueError("Selecione um preset com um único compressor.")
+    params = section[plugins[0]]
+    current = compressor_values({key: params.get(key) for key in COMPRESSOR_LIMITS})
+    return params, current
+
+
 def preset_digest(data):
     return hashlib.sha256(encode(data)).hexdigest()
 
 
-def exchange_preset(operation, pipeline, path, folders, destination, name=None, copy_name=None, attenuation=None, expected=None, band=None, frequency=None, quality=None):
+def exchange_preset(operation, pipeline, path, folders, destination, name=None, copy_name=None, attenuation=None, expected=None, band=None, frequency=None, quality=None, compression=None):
     if operation != "duplicate" and path.suffix.lower() != ".json":
         raise ValueError("Selecione um arquivo .json")
     if operation == "import":
@@ -166,6 +189,13 @@ def exchange_preset(operation, pipeline, path, folders, destination, name=None, 
                 raise ValueError("Já existe um preset com este nome.")
             output = destination / pipeline / f"{copy_name}.json"
             preset["name"] = copy_name
+            if compression is not None:
+                if any(value is not None for value in (attenuation, band, frequency, quality)):
+                    raise ValueError("Edite um efeito por vez.")
+                if expected != preset_digest(data):
+                    raise ValueError("O preset mudou. Abra a edição novamente.")
+                params, _ = compressor(data, pipeline)
+                params.update(compressor_values(compression))
             if attenuation is not None or frequency is not None or quality is not None:
                 attenuation = 0 if attenuation is None else attenuation
                 if type(attenuation) is not int or not 0 <= attenuation <= 12:

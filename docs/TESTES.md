@@ -220,3 +220,8 @@ O teste de integração carrega a cópia editada no EasyEffects isolado.
 A suíte verifica a gravação da frequência e do Q nos dois canais e rejeita
 frequências fora da faixa. O servidor isolado do EasyEffects confirmou o
 carregamento da cópia que inclui os dois ajustes.
+
+O teste do compressor verifica que limiar e taxa são gravados em uma cópia,
+que ataque e compensação de ganho são preservados e que uma prévia antiga
+é rejeitada. O EasyEffects isolado confirmou o carregamento de uma variante
+do Cinema Noturno com os ajustes.

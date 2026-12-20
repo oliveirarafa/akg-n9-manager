@@ -20,6 +20,7 @@ ColumnLayout {
     property string feedback: ""
     property var fileRequest: ({})
     property var inspection: ({})
+    property var compressorInspection: ({})
 
     function copyLabel(source) {
         return source.startsWith("AKG N9 Hybrid - AutoEq ANC") && source.endsWith(" Studio")
@@ -43,6 +44,13 @@ ColumnLayout {
                 bandChoice.currentIndex = 0
                 gainEdit.resetFields()
                 gainEdit.open()
+            }
+            if (result.compressorInspection) {
+                root.compressorInspection = result.compressorInspection
+                compressorName.text = root.copyLabel(root.compressorInspection.name)
+                threshold.text = root.compressorInspection.values.threshold.toLocaleString(Qt.locale(), "f", 2)
+                ratio.text = root.compressorInspection.values.ratio.toLocaleString(Qt.locale(), "f", 2)
+                compressorEdit.open()
             }
             if (result.presetLibrary)
                 root.presets = result.presetLibrary
@@ -130,6 +138,12 @@ ColumnLayout {
                 text: i18n("Edit EQ gain")
                 enabled: name.currentIndex >= 0 && !root.controller.busy && !root.controller.settings.demo
                 onClicked: root.controller.send("system_preset_inspect", {direction: root.pipeline, name: name.currentValue})
+            }
+            PC.Button {
+                text: i18n("Edit compressor")
+                enabled: name.currentIndex >= 0 && !root.controller.busy && !root.controller.settings.demo
+                onClicked: root.controller.send("system_preset_inspect",
+                    {direction: root.pipeline, name: name.currentValue, effect: "compressor"})
             }
             PC.ToolButton {
                 icon.name: "view-refresh"
@@ -235,6 +249,52 @@ ColumnLayout {
                     request.quality = quality
             }
             root.controller.send("system_preset_duplicate", request)
+        }
+    }
+    QQC.Dialog {
+        id: compressorEdit
+        parent: QQC.Overlay.overlay || root
+        anchors.centerIn: parent
+        modal: true
+        title: i18n("Compressor settings")
+        standardButtons: QQC.Dialog.Save | QQC.Dialog.Cancel
+        contentItem: ColumnLayout {
+            implicitWidth: Kirigami.Units.gridUnit * 16
+            PC.TextField {
+                id: compressorName
+                Layout.fillWidth: true
+                maximumLength: 140
+                Accessible.name: i18n("Name for the copy")
+            }
+            PC.Label { text: i18n("Threshold (dB)") }
+            PC.TextField {
+                id: threshold
+                Layout.fillWidth: true
+                validator: DoubleValidator { bottom: -60; top: 0; decimals: 2; notation: DoubleValidator.StandardNotation }
+                Accessible.name: i18n("Threshold (dB)")
+                QQC.ToolTip.visible: hovered || activeFocus
+                QQC.ToolTip.text: i18n("A lower threshold compresses more of the signal.")
+            }
+            PC.Label { text: i18n("Compression ratio") }
+            PC.TextField {
+                id: ratio
+                Layout.fillWidth: true
+                validator: DoubleValidator { bottom: 1; top: 100; decimals: 2; notation: DoubleValidator.StandardNotation }
+                Accessible.name: i18n("Compression ratio")
+                QQC.ToolTip.visible: hovered || activeFocus
+                QQC.ToolTip.text: i18n("With a 2:1 ratio, an increase of 2 dB above the threshold becomes 1 dB.")
+            }
+        }
+        onAccepted: {
+            if (!threshold.acceptableInput || !ratio.acceptableInput) {
+                root.feedback = i18n("Enter a valid threshold and ratio.")
+                return
+            }
+            const source = root.compressorInspection
+            root.controller.send("system_preset_duplicate", {direction: source.direction, name: source.name,
+                copyName: compressorName.text.trim(), expected: source.fingerprint,
+                compression: {threshold: Number.fromLocaleString(Qt.locale(), threshold.text),
+                              ratio: Number.fromLocaleString(Qt.locale(), ratio.text)}})
         }
     }
     QQC.Dialog {

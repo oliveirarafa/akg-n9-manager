@@ -603,3 +603,24 @@ msgstr "O Q controla a largura da banda. Um Q maior restringe o ajuste a uma fai
 
 msgid "Enter a valid frequency and Q."
 msgstr "Informe frequência e Q válidos."
+
+msgid "Edit compressor"
+msgstr "Editar compressor"
+
+msgid "Compressor settings"
+msgstr "Ajustes do compressor"
+
+msgid "Threshold (dB)"
+msgstr "Limiar (dB)"
+
+msgid "A lower threshold compresses more of the signal."
+msgstr "Um limiar menor comprime uma parte maior do sinal."
+
+msgid "Compression ratio"
+msgstr "Taxa de compressão"
+
+msgid "With a 2:1 ratio, an increase of 2 dB above the threshold becomes 1 dB."
+msgstr "Com taxa de 2:1, um aumento de 2 dB acima do limiar se torna 1 dB."
+
+msgid "Enter a valid threshold and ratio."
+msgstr "Informe limiar e taxa válidos."

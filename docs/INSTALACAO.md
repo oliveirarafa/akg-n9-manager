@@ -120,3 +120,9 @@ Ao selecionar uma banda Bell, você também pode alterar sua frequência central
 em Hz e o fator Q. O Q controla a largura da banda. Quanto maior o valor,
 mais estreita a região afetada. O editor usa as faixas do EasyEffects 8.2.8,
 de 10 a 24.000 Hz para frequência e de 0 a 100 para Q.
+
+Use **Editar compressor** em um preset com um único compressor, como Cinema
+Noturno. O **limiar** define quando o compressor começa a atuar. A **taxa**
+define quanto os aumentos acima do limiar serão reduzidos. O editor aceita
+−60 a 0 dB e 1:1 a 100:1, conforme o esquema do EasyEffects 8.2.8. O widget
+mantém os outros parâmetros e grava em uma cópia.
