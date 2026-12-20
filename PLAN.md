@@ -214,3 +214,14 @@ O teste MPRIS usou um serviço de reprodução simulado e o Playerctl real.
 A amostragem de desempenho é acionada sob demanda. O relatório exporta
 apenas rótulos de componentes e números. O valor de ERR reúne erros e
 XRuns. Nenhum fluxo de áudio é gravado pelo diagnóstico.
+
+### Histórico local
+
+- [x] Registrar aplicações, restaurações, falhas e controle manual quando o usuário habilitar o histórico.
+- [x] Exibir filtros, paginação, retenção e opção de apagar.
+- [x] Desabilitar o registro ao restaurar um backup em outra instalação.
+- [ ] Verificar o histórico de uma sessão real com transições combinadas e o AKG físico.
+
+O histórico não integra o backup portátil e permanece desligado por padrão.
+Só regras efetivamente avaliadas para aplicação podem registrar o identificador
+do aplicativo. O arquivo não reúne mídia, áudio capturado ou títulos.

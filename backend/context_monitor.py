@@ -12,19 +12,45 @@ import time
 from context_automation import paused as is_paused
 from context_detector import DEFAULT_RULES, choose, signals_now, validate_rules
 
-DEFAULT_SETTINGS = {"enabled": False, "apply": False, "activation": 5, "release": 20, "hold": 30}
+DEFAULT_SETTINGS = {"enabled": False, "apply": False, "activation": 5, "release": 20, "hold": 30, "history": False, "retention": 14}
 
 
 def validate_settings(settings):
     if not isinstance(settings, dict) or set(settings) - DEFAULT_SETTINGS.keys():
         raise ValueError("Configuração de monitoramento inválida")
     settings = dict(DEFAULT_SETTINGS, **settings)
-    if type(settings["enabled"]) is not bool or type(settings["apply"]) is not bool:
+    if any(type(settings[key]) is not bool for key in ("enabled", "apply", "history")):
         raise ValueError("Estado do monitoramento inválido")
     for key, limit in (("activation", 60), ("release", 120), ("hold", 300)):
         if type(settings[key]) is not int or not 0 <= settings[key] <= limit:
             raise ValueError(f"Tempo inválido: {key}")
+    if type(settings["retention"]) is not int or not 1 <= settings["retention"] <= 90:
+        raise ValueError("A retenção deve ficar entre 1 e 90 dias")
     return dict(settings)
+
+
+def history(base, runtime, read, save, *, event=None, clear=False):
+    path = base / "context-history.json"
+    settings = validate_settings(read(base / "context-monitor.json", DEFAULT_SETTINGS))
+    runtime.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with (runtime / "context-history.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if clear:
+            path.unlink(missing_ok=True)
+            return []
+        now = time.time()
+        entries = read(path, [])
+        cutoff = now - settings["retention"] * 86400
+        kept = [item for item in entries if item["at"] >= cutoff][-500:]
+        if event is not None and settings["history"]:
+            last = kept[-1] if kept else None
+            duplicate = last and all(last.get(key) == value for key, value in event.items())
+            if not duplicate or now - last["at"] >= 60:
+                kept.append(dict(event, at=now))
+                kept = kept[-500:]
+        if entries != kept:
+            save(path, kept)
+        return list(reversed(kept))
 
 
 class Stability:
@@ -181,7 +207,19 @@ def monitor(base, runtime, read, save, dispatch):
                     retry_at = now + 5
                 else:
                     last_transition = fingerprint
+                previous = applied
                 applied = result.get("automatic")
+                if settings["history"]:
+                    if result["ok"] and (applied or previous or result.get("changed")):
+                        history(base, runtime, read, save, event=dict(
+                            kind="applied" if applied else "restored", profile=applied or previous,
+                            rule=match["rule"] if match else "", app=match["app"] if match else "",
+                            fields=result.get("changed", [])))
+                    elif not result["ok"] and result.get("state") != "busy":
+                        history(base, runtime, read, save, event=dict(
+                            kind="failed", profile=match["profile"] if match else previous,
+                            rule=match["rule"] if match else "", app=match["app"] if match else "",
+                            code=result.get("state", "command")))
                 automation_error = "" if result["ok"] else result.get("detail", result.get("state", ""))
             elif not match and not journal:
                 last_transition = fingerprint

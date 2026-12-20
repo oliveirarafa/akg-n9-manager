@@ -104,7 +104,7 @@ def validated(value, validation, validate_preferences):
         raise ValueError("Conteúdo do backup inválido")
     clean_state = {key: validation[key](data) for key, data in state.items()}
     if "observation" in clean_state:
-        clean_state["observation"] = dict(clean_state["observation"], enabled=False, apply=False)
+        clean_state["observation"] = dict(clean_state["observation"], enabled=False, apply=False, history=False)
     clean_presets = []
     seen = set()
     for item in presets:

@@ -565,10 +565,15 @@ class Backend:
             save(journal_path, dict(final, effects=effect_final) if effect_final.get("expected") else final)
         else:
             journal_path.unlink(missing_ok=True)
-        return dict(ok=True, automatic=match["profile"] if desired or desired_effects else None)
+        return dict(ok=True, automatic=match["profile"] if desired or desired_effects else None, changed=applied)
 
     def pin_manual(self, detail=""):
+        old = read(RUNTIME / "context-pause.json", {})
         save(RUNTIME / "context-pause.json", {"manual": True, "detail": detail})
+        settings = read(self.saved / "context-monitor.json", {})
+        if old.get("manual") is not True and settings.get("history") is True:
+            context_monitor.history(self.saved, RUNTIME, read, save,
+                                    event=dict(kind="manual", reason="external" if detail else "manual"))
         (RUNTIME / "context-automatic.json").unlink(missing_ok=True)
 
     def environment(self):
@@ -605,6 +610,19 @@ class Backend:
             return self.environment()
         if op == "catalog":
             return dict(ok=True, catalog=CATALOG, preferenceKeys=list(PREFERENCES))
+        if op in ("context_history", "context_history_clear", "context_history_settings"):
+            if self.demo:
+                return dict(ok=True, contextHistory=[], historyEnabled=False, historyRetention=14)
+            config = self.saved / "context-monitor.json"
+            updated = context_monitor.validate_settings(read(config, context_monitor.DEFAULT_SETTINGS))
+            if op == "context_history_settings":
+                updated = context_monitor.validate_settings(dict(updated, history=req["enabled"],
+                                                                  retention=req["retention"]))
+                save(config, updated)
+            entries = context_monitor.history(self.saved, RUNTIME, read, save,
+                                               clear=op == "context_history_clear")
+            return dict(ok=True, contextHistory=entries, historyEnabled=updated["history"],
+                        historyRetention=updated["retention"])
         if op == "context_automatic" and not self.demo:
             return self.automatic_transition()
         if op in ("context_monitor_status", "context_monitor_config", "context_monitor_pause"):
@@ -613,7 +631,11 @@ class Backend:
             config = self.saved / "context-monitor.json"
             pause = RUNTIME / "context-pause.json"
             if op == "context_monitor_config":
-                save(config, context_monitor.validate_settings(req.get("settings")))
+                changes = req.get("settings")
+                if not isinstance(changes, dict) or set(changes) - {"enabled", "apply", "activation", "release", "hold"}:
+                    raise ValueError("Configuração de monitoramento inválida")
+                current = context_monitor.validate_settings(read(config, context_monitor.DEFAULT_SETTINGS))
+                save(config, context_monitor.validate_settings(dict(current, **changes)))
             if op == "context_monitor_pause":
                 duration = req.get("duration")
                 if duration == "manual":

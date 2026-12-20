@@ -1,10 +1,12 @@
 import json
 from pathlib import Path
 import sys
+import tempfile
+from unittest.mock import patch
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
-from context_monitor import DEFAULT_SETTINGS, PipeWireEvents, Stability, validate_settings
+from context_monitor import DEFAULT_SETTINGS, PipeWireEvents, Stability, history, validate_settings
 
 
 class MonitorTests(unittest.TestCase):
@@ -45,3 +47,24 @@ class MonitorTests(unittest.TestCase):
     def test_validate_limits(self):
         with self.assertRaises(ValueError):
             validate_settings(dict(DEFAULT_SETTINGS, activation=-1))
+
+    def test_history_is_opt_in_and_honors_retention(self):
+        from manager import read, save
+
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            config = base / "context-monitor.json"
+            event = {"kind": "failed", "code": "offline"}
+            self.assertEqual(history(base, base, read, save, event=event), [])
+            self.assertFalse((base / "context-history.json").exists())
+            save(config, dict(DEFAULT_SETTINGS, history=True, retention=1))
+            with patch("context_monitor.time.time", return_value=100000):
+                first = history(base, base, read, save, event=event)
+                self.assertEqual(first, [dict(event, at=100000)])
+            with patch("context_monitor.time.time", return_value=100005):
+                self.assertEqual(history(base, base, read, save, event=event), first)
+            with patch("context_monitor.time.time", return_value=186401):
+                self.assertEqual(history(base, base, read, save), [])
+                history(base, base, read, save, event={"kind": "manual"})
+            self.assertEqual(history(base, base, read, save, clear=True), [])
+            self.assertFalse((base / "context-history.json").exists())

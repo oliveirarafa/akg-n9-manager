@@ -25,7 +25,7 @@ class EnvironmentBackupTests(unittest.TestCase):
         preset = build((ROOT / "audio/autoeq/anc.txt").read_text(), -2.6)
         backup.write_new(self.source / "EasyEffects/output/Daily.json", preset)
         backup.write_new(self.source / "state/context-monitor.json",
-                         dict(context_monitor.DEFAULT_SETTINGS, enabled=True, apply=True))
+                         dict(context_monitor.DEFAULT_SETTINGS, enabled=True, apply=True, history=True))
         backup.write_new(self.source / "state/profiles.json", {"version": 1, "profiles": []})
         archive, omitted = backup.export(self.source / "state", self.source / "EasyEffects", self.validators, {})
         self.assertEqual(omitted, [])
@@ -38,6 +38,7 @@ class EnvironmentBackupTests(unittest.TestCase):
         restored = json.loads((self.target / "state/context-monitor.json").read_text())
         self.assertFalse(restored["enabled"])
         self.assertFalse(restored["apply"])
+        self.assertFalse(restored["history"])
         self.assertEqual(json.loads((self.target / "state/profiles.json").read_text()), {"existing": True})
         _, repeat, _ = backup.restoration(self.target / "state", self.target / "EasyEffects",
                                           archive, self.validators, dict)

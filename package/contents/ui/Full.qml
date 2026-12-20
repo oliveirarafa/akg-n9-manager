@@ -354,7 +354,7 @@ ColumnLayout {
                 id: sectionMenu
                 y: parent.height
                 Repeater {
-                    model: [i18n("Profiles"), i18n("Backup"), i18n("Diagnostics"), i18n("Help"), "Áudio do sistema", "Automações", "Aplicativos"]
+                    model: [i18n("Profiles"), i18n("Backup"), i18n("Diagnostics"), i18n("Help"), "Áudio do sistema", "Automações", "Aplicativos", "Histórico"]
                     QQC.MenuItem {
                         required property int index
                         required property string modelData
@@ -383,6 +383,12 @@ ColumnLayout {
             id: body
             width: scroll.width
             spacing: Kirigami.Units.smallSpacing
+            AutomationHistory {
+                visible: panel.page === 11
+                Layout.fillWidth: true
+                controller: panel.controller
+                profiles: panel.profiles
+            }
             AppAudio {
                 visible: panel.page === 10
                 observing: panel.widget.expanded && panel.page === 10
