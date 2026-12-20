@@ -585,3 +585,21 @@ msgstr "Banda %1 · %2 Hz"
 
 msgid "Gain to edit"
 msgstr "Ganho para editar"
+
+msgid "Equalizer settings"
+msgstr "Ajustes do equalizador"
+
+msgid "Adjust the input gain or tune one band. The change is saved as a copy."
+msgstr "Ajuste o ganho de entrada ou uma banda. A alteração é salva em uma cópia."
+
+msgid "Center frequency in Hz"
+msgstr "Frequência central em Hz"
+
+msgid "Band Q"
+msgstr "Q da banda"
+
+msgid "Q controls the width of the band. A higher Q makes the adjustment narrower."
+msgstr "O Q controla a largura da banda. Um Q maior restringe o ajuste a uma faixa mais estreita."
+
+msgid "Enter a valid frequency and Q."
+msgstr "Informe frequência e Q válidos."

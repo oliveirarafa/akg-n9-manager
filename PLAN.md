@@ -310,4 +310,5 @@ corresponde. A aprovação por regra continua obrigatória para executar ações
 
 - [x] Editar a atenuação do ganho de entrada do equalizador em uma cópia revisável.
 - [x] Atenuar o ganho de bandas Bell estéreo sem mudar os demais parâmetros.
-- [ ] Editar frequência, Q e outros parâmetros de efeitos.
+- [x] Editar frequência central e Q de bandas Bell estéreo.
+- [ ] Ampliar a edição para outros filtros e efeitos.

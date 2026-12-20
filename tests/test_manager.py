@@ -406,14 +406,15 @@ class ManagerTests(unittest.TestCase):
              patch.object(manager, "preset_install_root", return_value=data / "easyeffects"):
             source = dict(direction="output", name="Cinema")
             inspection = self.call("system_preset_inspect", **source)["presetInspection"]
-            self.assertEqual(inspection["bands"], [{"index": 0, "frequency": 500, "gain": 2.5}])
+            self.assertEqual(inspection["bands"], [{"index": 0, "frequency": 500, "q": 1.3, "gain": 2.5}])
             args = dict(source, expected=inspection["fingerprint"], attenuation=3, copyName="Variante")
             self.assertFalse(self.call("system_preset_duplicate", **args, band=1)["ok"])
-            self.assertTrue(self.call("system_preset_duplicate", **args, band=0)["ok"])
+            self.assertFalse(self.call("system_preset_duplicate", **args, band=0, frequency=24001)["ok"])
+            self.assertTrue(self.call("system_preset_duplicate", **args, band=0, frequency=550, quality=1.5)["ok"])
             saved = manager.read(path.with_name("Variante.json"))["output"]["equalizer#0"]
             self.assertEqual(saved["input-gain"], -5)
             for channel in ("left", "right"):
-                self.assertEqual(saved[channel]["band0"], dict(bell, gain=-0.5))
+                self.assertEqual(saved[channel]["band0"], dict(bell, gain=-0.5, frequency=550, q=1.5))
             self.assertEqual(manager.read(path), original)
 
     def test_timeout(self):

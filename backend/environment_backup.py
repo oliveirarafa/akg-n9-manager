@@ -130,10 +130,11 @@ def editable_bands(plugin):
         band = left.get(key)
         if not isinstance(band, dict) or band != right.get(key) or band.get("type") != "Bell":
             continue
-        gain, frequency = band.get("gain"), band.get("frequency")
-        if (type(gain) in (int, float) and -35 <= gain <= 36
-                and type(frequency) in (int, float) and math.isfinite(frequency) and frequency > 0):
-            bands.append(dict(index=index, frequency=frequency, gain=gain))
+        gain, frequency, quality = (band.get(field) for field in ("gain", "frequency", "q"))
+        if (type(gain) in (int, float) and -36 <= gain <= 36
+                and type(frequency) in (int, float) and 10 <= frequency <= 24000
+                and type(quality) in (int, float) and 0 <= quality <= 100):
+            bands.append(dict(index=index, frequency=frequency, q=quality, gain=gain))
     return bands
 
 
@@ -141,7 +142,7 @@ def preset_digest(data):
     return hashlib.sha256(encode(data)).hexdigest()
 
 
-def exchange_preset(operation, pipeline, path, folders, destination, name=None, copy_name=None, attenuation=None, expected=None, band=None):
+def exchange_preset(operation, pipeline, path, folders, destination, name=None, copy_name=None, attenuation=None, expected=None, band=None, frequency=None, quality=None):
     if operation != "duplicate" and path.suffix.lower() != ".json":
         raise ValueError("Selecione um arquivo .json")
     if operation == "import":
@@ -165,9 +166,20 @@ def exchange_preset(operation, pipeline, path, folders, destination, name=None, 
                 raise ValueError("Já existe um preset com este nome.")
             output = destination / pipeline / f"{copy_name}.json"
             preset["name"] = copy_name
-            if attenuation is not None:
-                if type(attenuation) is not int or not 1 <= attenuation <= 12:
-                    raise ValueError("Escolha de 1 a 12 dB de atenuação adicional.")
+            if attenuation is not None or frequency is not None or quality is not None:
+                attenuation = 0 if attenuation is None else attenuation
+                if type(attenuation) is not int or not 0 <= attenuation <= 12:
+                    raise ValueError("Escolha de 0 a 12 dB de atenuação adicional.")
+                if (frequency is not None or quality is not None) and band is None:
+                    raise ValueError("Selecione uma banda para ajustar frequência ou Q.")
+                updates = {}
+                for key, value, minimum, maximum in (("frequency", frequency, 10, 24000), ("q", quality, 0, 100)):
+                    if value is not None:
+                        if type(value) not in (int, float) or not minimum <= value <= maximum:
+                            raise ValueError(f"Valor fora da faixa para {key}.")
+                        updates[key] = value
+                if not attenuation and not updates:
+                    raise ValueError("Selecione um ajuste para salvar na cópia.")
                 if expected != preset_digest(data):
                     raise ValueError("O preset mudou. Abra a edição novamente.")
                 plugin, gain = equalizer_gain(data, pipeline)
@@ -185,7 +197,7 @@ def exchange_preset(operation, pipeline, path, folders, destination, name=None, 
                     plugin["input-gain"] = adjusted
                 else:
                     for channel in ("left", "right"):
-                        plugin[channel][f"band{band}"]["gain"] = adjusted
+                        plugin[channel][f"band{band}"].update(updates, gain=adjusted)
     else:
         raise ValueError("Operação de preset inválida")
     try:

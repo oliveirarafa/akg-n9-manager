@@ -115,3 +115,8 @@ O mesmo editor pode atenuar uma banda Bell com parâmetros iguais nos dois
 canais. Selecione a frequência na lista. O ajuste mantém a frequência e o
 Q da banda, o ganho de entrada e os demais filtros. A prévia usa o arquivo
 atual e pede nova revisão se ele mudar antes de salvar.
+
+Ao selecionar uma banda Bell, você também pode alterar sua frequência central
+em Hz e o fator Q. O Q controla a largura da banda. Quanto maior o valor,
+mais estreita a região afetada. O editor usa as faixas do EasyEffects 8.2.8,
+de 10 a 24.000 Hz para frequência e de 0 a 100 para Q.

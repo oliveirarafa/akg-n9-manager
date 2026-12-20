@@ -65,7 +65,7 @@ def run(root):
             preview = manager.system_operation(dict(op="system_preset_inspect", direction="output", name=source.stem))
             inspection = preview["presetInspection"]
             assert manager.system_operation(dict(op="system_preset_duplicate", direction="output", name=source.stem,
-                                                 copyName=copy, attenuation=2, band=inspection["bands"][0]["index"],
+                                                 copyName=copy, attenuation=2, band=inspection["bands"][0]["index"], frequency=500, quality=1.5,
                                                  expected=inspection["fingerprint"]))["ok"]
             for pipeline, name in (("output", copy),
                                    ("input", "AKG N9 Hybrid - Meeting Direto")):

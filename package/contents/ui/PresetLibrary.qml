@@ -41,7 +41,7 @@ ColumnLayout {
                 root.inspection = result.presetInspection
                 gainCopyName.text = root.copyLabel(root.inspection.name)
                 bandChoice.currentIndex = 0
-                attenuation.value = 1
+                gainEdit.resetFields()
                 gainEdit.open()
             }
             if (result.presetLibrary)
@@ -151,14 +151,20 @@ ColumnLayout {
         parent: QQC.Overlay.overlay || root
         anchors.centerIn: parent
         modal: true
-        title: i18n("Equalizer gain")
+        title: i18n("Equalizer settings")
+        function resetFields() {
+            const band = bandChoice.model[bandChoice.currentIndex]
+            frequencyField.text = band?.frequency === undefined ? "" : Number(band.frequency).toLocaleString(Qt.locale(), "f", 2)
+            qualityField.text = band?.q === undefined ? "" : Number(band.q).toLocaleString(Qt.locale(), "f", 2)
+            attenuation.value = band?.index === null ? 1 : 0
+        }
         standardButtons: QQC.Dialog.Save | QQC.Dialog.Cancel
         contentItem: ColumnLayout {
             implicitWidth: Kirigami.Units.gridUnit * 16
             PC.Label {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
-                text: i18n("Reduce the input gain or one frequency band. The change is saved as a copy.")
+                text: i18n("Adjust the input gain or tune one band. The change is saved as a copy.")
             }
             PC.TextField {
                 id: gainCopyName
@@ -173,16 +179,37 @@ ColumnLayout {
                 implicitHeight: Kirigami.Units.gridUnit * 1.5
                 model: (root.inspection.gain >= -35 ? [{label: i18n("Input gain"), gain: root.inspection.gain, index: null}] : [])
                     .concat((root.inspection.bands || []).map(item =>
-                        ({label: i18n("Band %1 · %2 Hz", item.index + 1, item.frequency), gain: item.gain, index: item.index})))
+                        ({label: i18n("Band %1 · %2 Hz", item.index + 1, item.frequency), gain: item.gain, index: item.index, frequency: item.frequency, q: item.q})))
                 textRole: "label"
                 Accessible.name: i18n("Gain to edit")
-                onActivated: attenuation.value = 1
+                onActivated: gainEdit.resetFields()
+            }
+            RowLayout {
+                visible: bandChoice.model[bandChoice.currentIndex]?.index != null
+                PC.Label { text: i18n("Hz") }
+                PC.TextField {
+                    id: frequencyField
+                    Layout.fillWidth: true
+                    Accessible.name: i18n("Center frequency in Hz")
+                    validator: DoubleValidator { bottom: 10; top: 24000; decimals: 2; notation: DoubleValidator.StandardNotation }
+                    QQC.ToolTip.visible: hovered || activeFocus
+                    QQC.ToolTip.text: i18n("Center frequency in Hz")
+                }
+                PC.Label { text: "Q" }
+                PC.TextField {
+                    id: qualityField
+                    Layout.fillWidth: true
+                    Accessible.name: i18n("Band Q")
+                    validator: DoubleValidator { bottom: 0; top: 100; decimals: 2; notation: DoubleValidator.StandardNotation }
+                    QQC.ToolTip.visible: hovered || activeFocus
+                    QQC.ToolTip.text: i18n("Q controls the width of the band. A higher Q makes the adjustment narrower.")
+                }
             }
             QQC.SpinBox {
                 id: attenuation
                 readonly property real currentGain: bandChoice.model[bandChoice.currentIndex]?.gain ?? 0
-                from: 1
-                to: Math.max(1, Math.min(12, Math.floor(attenuation.currentGain + 36)))
+                from: bandChoice.model[bandChoice.currentIndex]?.index == null ? 1 : 0
+                to: Math.max(from, Math.min(12, Math.floor(attenuation.currentGain + 36)))
                 editable: true
                 Accessible.name: i18n("Additional attenuation in dB")
             }
@@ -191,10 +218,24 @@ ColumnLayout {
                            (attenuation.currentGain - attenuation.value).toFixed(2))
             }
         }
-        onAccepted: root.controller.send("system_preset_duplicate",
-            {direction: root.inspection.direction, name: root.inspection.name, copyName: gainCopyName.text.trim(),
-             attenuation: attenuation.value, band: bandChoice.model[bandChoice.currentIndex]?.index,
-             expected: root.inspection.fingerprint})
+        onAccepted: {
+            const band = bandChoice.model[bandChoice.currentIndex]
+            const request = {direction: root.inspection.direction, name: root.inspection.name, copyName: gainCopyName.text.trim(),
+                             attenuation: attenuation.value, band: band?.index, expected: root.inspection.fingerprint}
+            if (band?.index != null) {
+                if (!frequencyField.acceptableInput || !qualityField.acceptableInput) {
+                    root.feedback = i18n("Enter a valid frequency and Q.")
+                    return
+                }
+                const frequency = Number.fromLocaleString(Qt.locale(), frequencyField.text)
+                const quality = Number.fromLocaleString(Qt.locale(), qualityField.text)
+                if (frequency !== Number(band.frequency.toFixed(2)))
+                    request.frequency = frequency
+                if (quality !== Number(band.q.toFixed(2)))
+                    request.quality = quality
+            }
+            root.controller.send("system_preset_duplicate", request)
+        }
     }
     QQC.Dialog {
         id: duplicate

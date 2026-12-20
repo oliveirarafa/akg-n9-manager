@@ -1008,7 +1008,8 @@ def preset_library(request):
             path = None if action == "duplicate" else local_file(request["file"])
             name = environment_backup.exchange_preset(action, pipeline, path, folders, destination,
                                                       request.get("name"), request.get("copyName"),
-                                                      request.get("attenuation"), request.get("expected"), request.get("band"))
+                                                      request.get("attenuation"), request.get("expected"), request.get("band"),
+                                                      request.get("frequency"), request.get("quality"))
             message = f"{label}: {name}"
         elif operation == "system_preset_favorite":
             pipeline, name, selected = (request.get(key) for key in ("direction", "name", "favorite"))

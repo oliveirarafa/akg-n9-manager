@@ -216,3 +216,7 @@ então o teste não infere o ganho efetivo do processamento.
 A edição de bandas verifica a atenuação nos dois canais, a preservação da
 frequência, Q e ganho de entrada e a rejeição de uma banda indisponível.
 O teste de integração carrega a cópia editada no EasyEffects isolado.
+
+A suíte verifica a gravação da frequência e do Q nos dois canais e rejeita
+frequências fora da faixa. O servidor isolado do EasyEffects confirmou o
+carregamento da cópia que inclui os dois ajustes.
