@@ -17,7 +17,7 @@ from kwin_context import Observer
 
 DEFAULT_SETTINGS = {"enabled": False, "apply": False, "kwin": False, "activation": 5, "release": 20,
                     "hold": 30, "history": False, "retention": 14, "notify_applied": False,
-                    "notify_restored": False, "notify_failed": False}
+                    "notify_restored": False, "notify_failed": False, "executable": ""}
 
 
 def validate_settings(settings):
@@ -32,7 +32,10 @@ def validate_settings(settings):
             raise ValueError(f"Tempo inválido: {key}")
     if type(settings["retention"]) is not int or not 1 <= settings["retention"] <= 90:
         raise ValueError("A retenção deve ficar entre 1 e 90 dias")
-    return dict(settings)
+    path = settings["executable"]
+    if not isinstance(path, str) or len(path) > 4096 or "\x00" in path or (path and not os.path.isabs(path)):
+        raise ValueError("Use um caminho absoluto para o executável do N9Ctrl")
+    return settings
 
 
 def history(base, runtime, read, save, *, event=None, clear=False):
@@ -208,6 +211,7 @@ def monitor(base, runtime, read, save, dispatch):
     automation_error = ""
     automation_report = {}
     retry_at = 0
+    previous_backend = None
     verify_at = 0
     window_observer = None
     window_check_at = 0
@@ -228,6 +232,9 @@ def monitor(base, runtime, read, save, dispatch):
             if not settings["enabled"] and not (runtime / "context-automatic.json").exists():
                 return
             now = time.monotonic()
+            if settings["executable"] != previous_backend:
+                previous_backend = settings["executable"]
+                retry_at = now
             for args in commands:
                 name = args[0]
                 if name not in children and now >= reconnect_at.get(name, 0):
@@ -293,15 +300,20 @@ def monitor(base, runtime, read, save, dispatch):
             if paused:
                 stability = Stability()
             else:
-                battery = fresh_battery(read(runtime / "cache.json", {})) if any(
-                    "batteryBelow" in rule for rule in rules) else None
+                battery = None
+                if any("batteryBelow" in rule for rule in rules):
+                    cached = read(runtime / "cache.json", {})
+                    if cached.get("identity") == (settings["executable"] or "auto"):
+                        battery = fresh_battery(cached)
                 stability.update(choose(rules, current_signals, battery=battery), now, settings)
             match = stability.active if settings["enabled"] and settings["apply"] and not paused else None
-            fingerprint = (match, previous_rules, pause_state, settings["apply"])
+            fingerprint = (match, previous_rules, pause_state, settings["apply"], settings["executable"])
             journal = (runtime / "context-automatic.json").exists()
             if (match or journal) and fingerprint != last_transition and now >= retry_at:
                 result = transition(match)
-                if result.get("state") in ("busy", "offline", "dongle", "timeout", "effects_offline"):
+                if result.get("state") == "missing_backend":
+                    retry_at = now + 30
+                elif result.get("state") in ("busy", "offline", "dongle", "timeout", "effects_offline"):
                     retry_at = now + 5
                 else:
                     last_transition = fingerprint

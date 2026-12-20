@@ -137,3 +137,12 @@ consulta adicional e que a restauração não sobrescreve o valor externo.
 Também foi testado o mesmo bloqueio ao restaurar um preset do EasyEffects
 alterado externamente, usando um adaptador simulado. Os testes não gravam no
 fone físico.
+
+### Executável do N9Ctrl na automação
+
+O teste salva um executável simulado e aplica e restaura um perfil por meio
+de solicitações sem caminho. Uma segunda instância com caminho diferente
+recebe aviso e a troca é rejeitada enquanto houver ajustes a restaurar.
+Com o caminho indisponível salvo, a aplicação retorna erro em vez de usar
+outro executável. O teste de backup confere a exclusão do caminho na
+exportação e a remoção de caminhos recebidos por importação.

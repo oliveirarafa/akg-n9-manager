@@ -209,6 +209,12 @@ ColumnLayout {
         PC.Label { text: "Permanência mínima (s)" }
         QQC.SpinBox { id: hold; from: 0; to: 300; value: root.timing.hold; editable: true }
     }
+    PC.Label {
+        Layout.fillWidth: true
+        wrapMode: Text.WordWrap
+        visible: !!root.monitor.backendMismatch
+        text: i18n("O modo automático usa outro executável do N9Ctrl. Salve a observação para usar o executável deste widget.")
+    }
     PC.Button {
         id: noticeOptions
         checkable: true

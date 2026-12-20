@@ -264,3 +264,10 @@ corresponde. A aprovação por regra continua obrigatória para executar ações
 - [x] Suspender antes de escrever ao detectar mudança externa numa transição ou restauração.
 - [x] Validar controle manual, reconexão simulada e preservação do valor com N9Ctrl simulado.
 - [ ] Validar a tomada de controle usando o botão físico do fone com um perfil ativo.
+
+### Seleção do backend na automação
+
+- [x] Compartilhar uma seleção explícita do executável com o observador de sessão.
+- [x] Usar a mesma seleção na aplicação, verificação e restauração de regras.
+- [x] Bloquear trocas enquanto houver uma restauração pendente e preservar portabilidade do backup.
+- [x] Testar a seleção com um executável N9Ctrl simulado e um caminho indisponível.

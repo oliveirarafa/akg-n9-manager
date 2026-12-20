@@ -89,9 +89,38 @@ class ManagerTests(unittest.TestCase):
         self.assertEqual(stale["state"], "changed")
         self.assertEqual(self.call("context_rules")["rules"], rules)
 
+    def test_automation_uses_shared_executable_and_blocks_switch_during_recovery(self):
+        config_path = self.root / "device/context-monitor.json"
+        with patch.object(manager.subprocess, "Popen"):
+            configured = self.call("context_monitor_config", settings={"enabled": True, "apply": True})
+        self.assertFalse(configured["monitor"]["backendMismatch"])
+        self.assertEqual(manager.read(config_path, {})["executable"], self.options["executable"])
+        rule = dict(manager.context_detector.DEFAULT_RULES[0], automatic={"mode": "ambient"})
+        manager.save(self.root / "device/context-rules.json", [rule])
+        match = dict(ruleIndex=0, profile=rule["profile"], rule=rule["name"])
+        second = dict(executable=str(self.root / "missing-n9ctrl"))
+        # The monitor request has no executable and must still use the shared selection.
+        result = manager.dispatch(dict(op="context_automatic", match=match, expectedRule=rule))
+        self.assertEqual(result["changed"], ["mode"])
+        self.assertEqual(self.call("poll", force=True)["values"]["mode"], "ambient")
+        with patch.object(manager.subprocess, "Popen"):
+            status = manager.dispatch(dict(op="context_monitor_status", **second))
+            self.assertTrue(status["monitor"]["backendMismatch"])
+            blocked = manager.dispatch(dict(op="context_monitor_config", settings={}, **second))
+            self.assertEqual(blocked["state"], "changed")
+        self.assertEqual(manager.read(config_path, {})["executable"], self.options["executable"])
+        self.assertTrue(manager.dispatch(dict(op="context_automatic", match=None))["ok"])
+
+        with patch.object(manager.subprocess, "Popen"):
+            updated = manager.dispatch(dict(op="context_monitor_config", settings={}, **second))
+        self.assertTrue(updated["ok"])
+        # A supplied executable on an individual request cannot replace the saved one.
+        result = self.call("context_automatic", match=match, expectedRule=rule)
+        self.assertEqual(result["state"], "missing_backend")
+
     def test_automatic_rules_and_manual_takeover(self):
         config = self.root / "device/context-monitor.json"
-        manager.save(config, dict(manager.context_monitor.DEFAULT_SETTINGS, enabled=True, apply=True))
+        manager.save(config, dict(manager.context_monitor.DEFAULT_SETTINGS, enabled=True, apply=True, executable=self.options["executable"]))
         rules = self.call("context_rules")["rules"]
         rules[0]["automatic"] = {"mode": "ambient"}
         manager.save(self.root / "device/context-rules.json", rules)
@@ -111,7 +140,7 @@ class ManagerTests(unittest.TestCase):
         self.assertEqual(self.call("poll", force=True)["values"]["mode"], "off")
 
     def test_external_headset_changes_pause_automation_before_it_can_write_again(self):
-        manager.save(self.root / "device/context-monitor.json", {"enabled": True, "apply": True})
+        manager.save(self.root / "device/context-monitor.json", {"enabled": True, "apply": True, "executable": self.options["executable"]})
         rule = dict(manager.context_detector.DEFAULT_RULES[0], automatic={"mode": "ambient"})
         manager.save(self.root / "device/context-rules.json", [rule])
         match = dict(ruleIndex=0, profile=rule["profile"], rule=rule["name"])
@@ -137,7 +166,7 @@ class ManagerTests(unittest.TestCase):
 
     def test_automatic_effects_recovery_and_external_takeover(self):
         manager.save(self.root / "device/context-monitor.json",
-                     dict(manager.context_monitor.DEFAULT_SETTINGS, enabled=True, apply=True))
+                     dict(manager.context_monitor.DEFAULT_SETTINGS, enabled=True, apply=True, executable=self.options["executable"]))
         rule = dict(manager.context_detector.DEFAULT_RULES[0], automaticEffects={"output": "Meeting"})
         manager.save(self.root / "device/context-rules.json", [rule])
         match = {"ruleIndex": 0, "profile": rule["profile"], "rule": rule["name"]}

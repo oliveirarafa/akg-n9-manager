@@ -82,6 +82,8 @@ def export(saved, effects, validation, preferences):
         path = saved / filename
         if path.is_file():
             result["state"][key] = validation[key](load(path))
+            if key == "observation":
+                result["state"][key].pop("executable", None)
     for pipeline in PIPELINES:
         for path in sorted((effects / pipeline).glob("*.json")):
             try:
@@ -105,7 +107,7 @@ def validated(value, validation, validate_preferences):
     clean_state = {key: validation[key](data) for key, data in state.items()}
     if "observation" in clean_state:
         clean_state["observation"] = dict(clean_state["observation"], enabled=False, apply=False, history=False, notify_applied=False,
-                                          notify_restored=False, notify_failed=False)
+                                          notify_restored=False, notify_failed=False, executable="")
     clean_presets = []
     seen = set()
     for item in presets:

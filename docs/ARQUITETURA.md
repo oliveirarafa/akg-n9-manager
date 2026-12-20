@@ -78,3 +78,13 @@ EasyEffects, ela suspende a aplicação e deixa os valores atuais intactos.
 Leituras indisponíveis, desconhecidas ou desatualizadas por uma desconexão não
 são tratadas como ajustes manuais. Use **Retomar agora** em Automações para
 voltar a aplicar regras depois de revisar os valores.
+
+### Executável do N9Ctrl no modo automático
+
+O caminho em **Configurações → Backend** é aplicado à observação de sessão
+quando você clica em **Automações → Salvar observação**. A escolha fica
+compartilhada entre instâncias do widget e é usada para aplicar, verificar e
+restaurar perfis automáticos. O widget sinaliza quando o seu caminho difere
+da seleção compartilhada. Se houver uma restauração pendente, suspenda a
+automação, aguarde o término da restauração e salve a nova escolha. Caminhos
+personalizados ficam na máquina e são excluídos de backups portáteis.

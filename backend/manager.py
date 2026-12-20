@@ -175,7 +175,7 @@ def executable(request):
     custom = request.get("executable")
     if custom:
         if not isinstance(custom, str) or not os.path.isabs(custom) or not os.access(custom, os.X_OK) or not os.path.isfile(custom):
-            raise Failure("missing_backend")
+            raise Failure("missing_backend", "O executável selecionado do N9Ctrl está indisponível.")
         return custom
     found = shutil.which("n9ctrl", path=os.pathsep.join((os.environ.get("PATH", ""), "/usr/local/bin", str(Path.home() / ".local/bin"))))
     if not found:
@@ -655,7 +655,10 @@ class Backend:
                                                                      "notify_applied", "notify_restored", "notify_failed"}:
                     raise ValueError("Configuração de monitoramento inválida")
                 current = context_monitor.validate_settings(read(config, context_monitor.DEFAULT_SETTINGS))
-                save(config, context_monitor.validate_settings(dict(current, **changes)))
+                preferred = req.get("executable") or ""
+                if preferred != current["executable"] and (RUNTIME / "context-automatic.json").exists():
+                    raise Failure("changed", "Suspenda a automação e aguarde a restauração antes de trocar o N9Ctrl.")
+                save(config, context_monitor.validate_settings(dict(current, **changes, executable=preferred)))
             if op == "context_monitor_pause":
                 duration = req.get("duration")
                 if duration == "manual":
@@ -685,6 +688,7 @@ class Backend:
                                   str(self.saved), str(RUNTIME)], stdin=subprocess.DEVNULL,
                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
             return dict(ok=True, monitor=dict(state if fresh else {}, settings=settings,
+                                              backendMismatch=(req.get("executable") or "") != settings["executable"],
                                               running=fresh and settings["enabled"]))
         if op in ("context_rules", "context_save", "context_simulate"):
             path = self.saved / "context-rules.json"
@@ -864,6 +868,10 @@ def dispatch(request):
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             return dict(ok=False, state="busy", cached=read(backend.cache, {}))
+        if not backend.demo and request["op"] == "context_automatic":
+            config = context_monitor.validate_settings(
+                read(backend.saved / "context-monitor.json", context_monitor.DEFAULT_SETTINGS))
+            backend = Backend(dict(request, executable=config["executable"]))
         cached = read(backend.cache, {})
         if cached.get("identity") != backend.identity:
             cached = {}

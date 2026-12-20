@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.2.8
+
+- Usa o executável do N9Ctrl salvo para o modo automático e protege a restauração contra trocas de backend.
+
 ## 0.2.7
 
 - Suspende a automação ao confirmar ajustes manuais no fone ou no EasyEffects antes de aplicar ou restaurar um perfil.

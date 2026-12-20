@@ -26,10 +26,12 @@ class EnvironmentBackupTests(unittest.TestCase):
         backup.write_new(self.source / "EasyEffects/output/Daily.json", preset)
         backup.write_new(self.source / "state/context-monitor.json",
                          dict(context_monitor.DEFAULT_SETTINGS, enabled=True, apply=True, history=True, notify_applied=True,
-                              notify_restored=True, notify_failed=True))
+                              notify_restored=True, notify_failed=True, executable="/example/bin/n9ctrl"))
         backup.write_new(self.source / "state/profiles.json", {"version": 1, "profiles": []})
         archive, omitted = backup.export(self.source / "state", self.source / "EasyEffects", self.validators, {})
         self.assertEqual(omitted, [])
+        self.assertNotIn("executable", archive["state"]["observation"])
+        archive["state"]["observation"]["executable"] = "/another/system/n9ctrl"
         backup.write_new(self.target / "state/profiles.json", {"existing": True})
         entries, preview, _ = backup.restoration(self.target / "state", self.target / "EasyEffects",
                                                  archive, self.validators, dict)
@@ -40,6 +42,7 @@ class EnvironmentBackupTests(unittest.TestCase):
         self.assertFalse(restored["enabled"])
         self.assertFalse(restored["apply"])
         self.assertFalse(restored["history"])
+        self.assertEqual(restored["executable"], "")
         self.assertFalse(any(restored[key] for key in ("notify_applied", "notify_restored", "notify_failed")))
         self.assertEqual(json.loads((self.target / "state/profiles.json").read_text()), {"existing": True})
         _, repeat, _ = backup.restoration(self.target / "state", self.target / "EasyEffects",
