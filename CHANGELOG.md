@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.2.2
+
+- Regras opcionais de foco e tela cheia no KWin, com validação em sessão Wayland.
+
 ## 0.2.1
 
 - Diagnóstico de período e contador ERR do PipeWire.

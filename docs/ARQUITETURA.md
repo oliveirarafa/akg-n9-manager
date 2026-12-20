@@ -15,3 +15,17 @@ A prévia de backup usa `n9ctrl import --dry-run --allow-reboot` com o JSON loca
 Perfis próprios usam JSON versionado em `XDG_STATE_HOME`. Preferências do widget são armazenadas pelo Plasma e podem ser exportadas em JSON versionado. Preferências de confiança local, como o caminho do executável e as liberações experimentais, ficam fora desse arquivo. Backups automáticos são gravados atomicamente e sujeitos à retenção configurada. A demonstração tem estado, bloqueio, perfis e backups próprios.
 
 Uma evolução prevista é substituir o transporte de compatibilidade por uma interface de sessão D-Bus, mantendo o catálogo e a separação entre apresentação e estado.
+
+## Sinais de janela no Wayland
+
+Em Automações, habilite a observação contínua e marque **Detectar foco e tela cheia no KWin**.
+O observador de sessão carrega um script pelo D-Bus do KWin quando a opção está ativa.
+O script informa apenas o identificador declarado pela janela ativa e o estado de
+tela cheia. O observador aceita mensagens do proprietário D-Bus do KWin e descarrega
+o script quando a opção é desabilitada. Não há serviço de áudio adicional.
+
+Use **Simular agora** para consultar o identificador que o KWin publicou. Uma
+regra com tela cheia e reprodução de áudio pode combinar os dois sinais com E,
+usando os identificadores específicos de cada fonte. O nome de uma janela não
+aparece na simulação. Para o Brave, o identificador do aplicativo não distingue
+serviços de streaming. Em Fedora, o adaptador usa o pacote `python3-gobject-base`.

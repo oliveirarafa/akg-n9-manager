@@ -4,9 +4,24 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 import context_detector as detector
+from kwin_context import window_signals
 
 
 class ContextTests(unittest.TestCase):
+    def test_fullscreen_requires_focused_app_and_can_be_combined_with_playback(self):
+        rule = dict(name="Jogo ativo", signal="fullscreen", apps="org.example.game",
+                    second=dict(signal="playback", apps="game"), operator="all",
+                    profile="gaming-immersive", priority=80)
+        rules = detector.validate_rules([rule])
+        fullscreen = window_signals("org.example.Game.desktop", True)
+        self.assertEqual(fullscreen, {("focus", "org.example.game"), ("fullscreen", "org.example.game")})
+        self.assertIsNone(detector.choose(rules, fullscreen))
+        playback = {("playback", "game")}
+        self.assertEqual(detector.choose(rules, fullscreen | playback)["profile"], "gaming-immersive")
+        self.assertIsNone(detector.choose(rules, window_signals("org.example.Game", False) | playback))
+        self.assertEqual(window_signals("", True), set())
+        self.assertEqual(window_signals("private/title", True), set())
+
     def test_requires_running_stream_and_known_capture_app(self):
         def node(app, state):
             return {"type": "PipeWire:Interface:Node", "info": {"state": state, "props": {

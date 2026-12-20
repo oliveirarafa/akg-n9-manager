@@ -76,3 +76,11 @@ isolado com um serviço MPRIS de teste. O observador sugeriu o perfil
 Música ao receber `Playing` e retirou a sugestão após `Paused`.
 O ensaio usou a integração real do Playerctl e o modo de simulação;
 a origem dos eventos era sintética.
+
+### Foco e tela cheia no Wayland
+
+Fedora 45, Plasma e KWin 6.8.4. A execução do adaptador com o KWin da
+sessão detectou uma janela do Brave em foco e outra do Konsole em tela cheia.
+Ao encerrar o Konsole, o sinal deixou de corresponder. O teste unitário cobre
+a combinação de tela cheia com reprodução e a rejeição de identificadores inválidos.
+O teste de sessão não aplicou perfis e não fez escritas no dispositivo.

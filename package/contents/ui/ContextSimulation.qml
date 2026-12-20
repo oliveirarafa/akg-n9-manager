@@ -18,9 +18,10 @@ ColumnLayout {
     }
     property bool loaded: false
     property int editing: -1
-    property var kinds: ["playback", "capture", "mpris"]
+    property var kinds: ["playback", "capture", "mpris", "focus", "fullscreen"]
     readonly property bool limitsOnly: kind.currentIndex === root.kinds.length
-    property var kindNames: ["Áudio em reprodução", "Captura de microfone", "Player em reprodução (MPRIS)"]
+    property var kindNames: ["Áudio em reprodução", "Captura de microfone", "Player em reprodução (MPRIS)",
+                                 i18n("Janela em foco (KWin)"), i18n("Janela em tela cheia (KWin)")]
 
     function label(profile) {
         const match = profiles.find(item => item.id === profile)
@@ -137,6 +138,18 @@ ColumnLayout {
         enabled: !root.controller.settings.demo
     }
     PC.CheckBox {
+        id: watchKwin
+        text: i18n("Detectar foco e tela cheia no KWin")
+        checked: !!root.timing.kwin
+        enabled: watchEnabled.checked && !root.controller.settings.demo
+        QQC.ToolTip.visible: hovered || activeFocus
+        QQC.ToolTip.text: i18n("Usa o identificador da janela ativa e se ela está em tela cheia. Combine com áudio em reprodução para distinguir um jogo de seu launcher.")
+    }
+    PC.Label {
+        visible: root.monitor.missing?.includes("KWin") ?? false
+        text: i18n("Sinais do KWin indisponíveis")
+    }
+    PC.CheckBox {
         id: applyEnabled
         text: "Aplicar regras autorizadas"
         checked: root.timing.apply
@@ -164,7 +177,7 @@ ColumnLayout {
         text: "Salvar observação"
         enabled: !root.controller.inFlight && !root.controller.settings.demo
         onClicked: root.controller.send("context_monitor_config", {settings: {
-            enabled: watchEnabled.checked, apply: watchEnabled.checked && applyEnabled.checked, activation: activation.value, release: release.value, hold: hold.value
+            enabled: watchEnabled.checked, kwin: watchKwin.checked, apply: watchEnabled.checked && applyEnabled.checked, activation: activation.value, release: release.value, hold: hold.value
         }})
     }
     PC.ComboBox {

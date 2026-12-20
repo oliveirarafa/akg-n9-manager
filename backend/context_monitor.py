@@ -11,15 +11,16 @@ import time
 
 from context_automation import paused as is_paused
 from context_detector import DEFAULT_RULES, choose, fresh_battery, signals_now, validate_rules
+from kwin_context import Observer
 
-DEFAULT_SETTINGS = {"enabled": False, "apply": False, "activation": 5, "release": 20, "hold": 30, "history": False, "retention": 14}
+DEFAULT_SETTINGS = {"enabled": False, "apply": False, "kwin": False, "activation": 5, "release": 20, "hold": 30, "history": False, "retention": 14}
 
 
 def validate_settings(settings):
     if not isinstance(settings, dict) or set(settings) - DEFAULT_SETTINGS.keys():
         raise ValueError("Configuração de monitoramento inválida")
     settings = dict(DEFAULT_SETTINGS, **settings)
-    if any(type(settings[key]) is not bool for key in ("enabled", "apply", "history")):
+    if any(type(settings[key]) is not bool for key in ("enabled", "apply", "kwin", "history")):
         raise ValueError("Estado do monitoramento inválido")
     for key, limit in (("activation", 60), ("release", 120), ("hold", 300)):
         if type(settings[key]) is not int or not 0 <= settings[key] <= limit:
@@ -156,6 +157,8 @@ def monitor(base, runtime, read, save, dispatch):
     automation_error = ""
     retry_at = 0
     verify_at = 0
+    window_observer = None
+    window_check_at = 0
 
     def transition(match):
         try:
@@ -192,6 +195,28 @@ def monitor(base, runtime, read, save, dispatch):
                 signals, missing = signals_now()
                 snapshot_due = None
 
+            window_signals = set()
+            unavailable = list(missing)
+            if settings["enabled"] and settings["kwin"]:
+                check_window = now >= window_check_at
+                if check_window:
+                    window_check_at = now + 10
+                    if window_observer is None:
+                        try:
+                            window_observer = Observer()
+                        except (ImportError, RuntimeError):
+                            pass
+                ready = False
+                if window_observer is not None:
+                    window_signals, ready = window_observer.sample(check_script=check_window)
+                if not ready:
+                    unavailable.append("KWin")
+            elif window_observer is not None:
+                window_observer.close()
+                window_observer = None
+                window_check_at = 0
+            current_signals = signals | window_signals
+
             pause_state = read(pause, {})
             paused = is_paused(pause_state)
             if paused:
@@ -199,7 +224,7 @@ def monitor(base, runtime, read, save, dispatch):
             else:
                 battery = fresh_battery(read(runtime / "cache.json", {})) if any(
                     "batteryBelow" in rule for rule in rules) else None
-                stability.update(choose(rules, signals, battery=battery), now, settings)
+                stability.update(choose(rules, current_signals, battery=battery), now, settings)
             match = stability.active if settings["enabled"] and settings["apply"] and not paused else None
             fingerprint = (match, previous_rules, pause_state, settings["apply"])
             journal = (runtime / "context-automatic.json").exists()
@@ -235,8 +260,8 @@ def monitor(base, runtime, read, save, dispatch):
                     applied = None
             report = dict(running=settings["enabled"], paused=paused, candidate=stability.candidate,
                           manual=pause_state.get("manual", False), automatic=applied, automationError=automation_error,
-                          suggestion=stability.active, missing=missing,
-                          signals=[dict(kind=kind, app=app) for kind, app in sorted(signals)])
+                          suggestion=stability.active, missing=unavailable,
+                          signals=[dict(kind=kind, app=app) for kind, app in sorted(current_signals)])
             if report != last_report or now - last_write >= 4:
                 save(status_file, dict(report, updated=time.time()))
                 last_report, last_write = report, now
@@ -255,6 +280,8 @@ def monitor(base, runtime, read, save, dispatch):
                     reconnect_at[name] = time.monotonic() + 10
                     snapshot_due = time.monotonic() + 0.35
     finally:
+        if window_observer is not None:
+            window_observer.close()
         selector.close()
         for child in children.values():
             stop(child)

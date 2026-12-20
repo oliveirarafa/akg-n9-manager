@@ -632,7 +632,7 @@ class Backend:
             pause = RUNTIME / "context-pause.json"
             if op == "context_monitor_config":
                 changes = req.get("settings")
-                if not isinstance(changes, dict) or set(changes) - {"enabled", "apply", "activation", "release", "hold"}:
+                if not isinstance(changes, dict) or set(changes) - {"enabled", "apply", "kwin", "activation", "release", "hold"}:
                     raise ValueError("Configuração de monitoramento inválida")
                 current = context_monitor.validate_settings(read(config, context_monitor.DEFAULT_SETTINGS))
                 save(config, context_monitor.validate_settings(dict(current, **changes)))
@@ -669,6 +669,13 @@ class Backend:
             if op == "context_rules":
                 return dict(ok=True, rules=rules)
             signals, missing = ({("playback", "rpcs3"), ("mpris", "spotify")}, []) if self.demo else context_detector.signals_now()
+            if not self.demo:
+                observation = read(RUNTIME / "context-status.json", {})
+                if time.time() - observation.get("updated", 0) < 10:
+                    signals.update((item["kind"], item["app"]) for item in observation.get("signals", [])
+                                   if item["kind"] in context_detector.WINDOW_SIGNALS)
+                    if "KWin" in observation.get("missing", []):
+                        missing.append("KWin")
             return dict(ok=True, suggestion=context_detector.choose(
                             rules, signals, battery=context_detector.fresh_battery(cached)),
                         signals=[dict(kind=kind, app=app) for kind, app in sorted(signals)], missing=missing)

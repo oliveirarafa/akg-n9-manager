@@ -66,7 +66,8 @@ Não há validação física de filtros novos nesta etapa.
 - [x] Priorizar regras locais por captura, reprodução ou MPRIS e exibir os sinais utilizados.
 - [x] Editar, persistir e excluir regras pela seção Automações.
 - [ ] Implementar observação por eventos, prazos de estabilização, suspensão e aplicação automática.
-- [ ] Incorporar foco/tela cheia do KWin e sinais explícitos de serviço de streaming.
+- [x] Incorporar foco e tela cheia do KWin com adesão explícita.
+- [ ] Incorporar sinais explícitos de serviços de streaming.
 - [ ] Validar MPRIS ao vivo com Playerctl e testar atividades simultâneas com aplicativos reais.
 
 A simulação é sob demanda. O motor considera apenas identificadores de aplicativo,
@@ -231,7 +232,8 @@ do aplicativo. O arquivo não reúne mídia, áudio capturado ou títulos.
 - [x] Combinar dois sinais locais com E ou OU mantendo regras previamente gravadas.
 - [x] Restringir regras por horário local e bateria recente, inclusive regras só de limite.
 - [x] Exibir as evidências do resultado de simulação.
-- [ ] Integrar foco e tela cheia do KWin e sinais explícitos dos serviços no navegador.
+- [x] Integrar foco e tela cheia do KWin com teste em uma sessão Wayland real.
+- [ ] Identificar serviços específicos no navegador via sinal explícito.
 
 Horários que atravessam a meia-noite são aceitos. O horário final é
 exclusivo. Sem uma leitura recente do AKG, o limite de bateria não
