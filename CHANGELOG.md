@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.2.4
+
+- Pausa até fechar a última janela do aplicativo selecionado e condição de regra para aplicativos com janelas abertas.
+
 ## 0.2.3
 
 - Extensão opcional para usar serviços de streaming audíveis como sinal nas regras locais.

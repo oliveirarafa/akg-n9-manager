@@ -18,11 +18,11 @@ ColumnLayout {
     }
     property bool loaded: false
     property int editing: -1
-    property var kinds: ["playback", "capture", "mpris", "focus", "fullscreen", "streaming"]
+    property var kinds: ["playback", "capture", "mpris", "focus", "fullscreen", "streaming", "open"]
     readonly property bool limitsOnly: kind.currentIndex === root.kinds.length
     property var kindNames: ["Áudio em reprodução", "Captura de microfone", "Player em reprodução (MPRIS)",
                                  i18n("Janela em foco (KWin)"), i18n("Janela em tela cheia (KWin)"),
-                                 i18n("Serviço com áudio no navegador")]
+                                 i18n("Serviço com áudio no navegador"), i18n("Aplicativo com janela aberta (KWin)")]
 
     function label(profile) {
         const match = profiles.find(item => item.id === profile)
@@ -127,6 +127,7 @@ ColumnLayout {
         wrapMode: Text.WordWrap
         textFormat: Text.PlainText
         text: root.monitor.manual ? "Controle manual fixado · retome para voltar às regras"
+            : root.monitor.pausedApp ? i18n("Suspenso até fechar %1", root.monitor.pausedApp)
             : root.monitor.paused ? "Observação suspensa" : root.monitor.suggestion
             ? "Sugestão estável: " + root.label(root.monitor.suggestion.profile) + " · " + root.monitor.suggestion.rule
             : root.monitor.candidate ? "Aguardando estabilidade: " + root.label(root.monitor.candidate.profile)
@@ -140,11 +141,11 @@ ColumnLayout {
     }
     PC.CheckBox {
         id: watchKwin
-        text: i18n("Detectar foco e tela cheia no KWin")
+        text: i18n("Detectar janelas, foco e tela cheia no KWin")
         checked: !!root.timing.kwin
         enabled: watchEnabled.checked && !root.controller.settings.demo
         QQC.ToolTip.visible: hovered || activeFocus
-        QQC.ToolTip.text: i18n("Usa o identificador da janela ativa e se ela está em tela cheia. Combine com áudio em reprodução para distinguir um jogo de seu launcher.")
+        QQC.ToolTip.text: i18n("Usa os identificadores dos aplicativos com janelas abertas e detecta qual está em foco ou em tela cheia. Combine com áudio em reprodução para distinguir um jogo de seu launcher.")
     }
     PC.Label {
         visible: root.monitor.missing?.includes("KWin") ?? false
@@ -191,6 +192,21 @@ ColumnLayout {
         displayText: "Suspender ou retomar"
         onActivated: index => root.controller.send("context_monitor_pause",
             {duration: [0, 15, 30, 60, "session", "manual"][index]})
+    }
+    PC.ComboBox {
+        Layout.fillWidth: true
+        implicitWidth: Kirigami.Units.gridUnit * 14
+        model: (root.monitor.signals || []).filter(item => item.kind === "open").map(item => item.app)
+        enabled: !root.controller.inFlight && !!root.monitor.kwinReady && count > 0
+        currentIndex: -1
+        displayText: i18n("Suspender até fechar um aplicativo")
+        Accessible.name: displayText
+        QQC.ToolTip.visible: hovered || activeFocus
+        QQC.ToolTip.text: i18n("Retoma depois que a última janela do aplicativo selecionado for fechada. Trocas de foco e janelas minimizadas mantêm a suspensão.")
+        onActivated: index => {
+            root.controller.send("context_monitor_pause", {duration: "app", app: model[index]})
+            currentIndex = -1
+        }
     }
     PC.ComboBox {
         Layout.fillWidth: true

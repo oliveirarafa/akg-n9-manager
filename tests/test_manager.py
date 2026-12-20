@@ -64,6 +64,21 @@ class ManagerTests(unittest.TestCase):
             self.assertEqual(result["report"]["applied"], ["mode"])
             self.assertEqual(result["report"]["failed"], ["EasyEffects · bypass"])
 
+    def test_pause_until_last_window_requires_recent_kwin_confirmation(self):
+        config = manager.BASE / "device" / "context-monitor.json"
+        manager.save(config, {"enabled": True, "kwin": True})
+        state = manager.RUNTIME / "context-status.json"
+        snapshot = {"kwinReady": True, "signals": [{"kind": "open", "app": "org.kde.konsole"}]}
+        manager.save(state, dict(snapshot, updated=0))
+        rejected = self.call("context_monitor_pause", duration="app", app="org.kde.konsole")
+        self.assertEqual(rejected["state"], "changed")
+        manager.save(state, dict(snapshot, updated=manager.time.time()))
+        self.assertTrue(self.call("context_monitor_pause", duration="app", app="org.kde.konsole")["ok"])
+        pause = manager.read(manager.RUNTIME / "context-pause.json", {})
+        self.assertTrue(manager.context_automation.paused(pause))
+        self.assertEqual(self.call("context_monitor_resume_closed", expected=dict(pause, started=0))["pause"], pause)
+        self.assertEqual(self.call("context_monitor_resume_closed", expected=pause)["pause"], {})
+
     def test_context_rules_persist_and_stale_edit_is_rejected(self):
         previous = self.call("context_rules")["rules"]
         rules = [dict(previous[0], priority=120)]

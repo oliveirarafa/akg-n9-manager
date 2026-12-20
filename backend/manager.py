@@ -626,6 +626,13 @@ class Backend:
                         historyRetention=updated["retention"])
         if op == "context_automatic" and not self.demo:
             return self.automatic_transition()
+        if op == "context_monitor_resume_closed" and not self.demo:
+            pause = RUNTIME / "context-pause.json"
+            current = read(pause, {})
+            if current.get("app") and current == req.get("expected"):
+                current = {}
+                save(pause, current)
+            return dict(ok=True, pause=current)
         if op in ("context_monitor_status", "context_monitor_config", "context_monitor_pause"):
             if self.demo:
                 return dict(ok=True, monitor=dict(settings=context_monitor.DEFAULT_SETTINGS, running=False))
@@ -641,6 +648,16 @@ class Backend:
                 duration = req.get("duration")
                 if duration == "manual":
                     self.pin_manual()
+                elif duration == "app":
+                    state = read(RUNTIME / "context-status.json", {})
+                    settings = context_monitor.validate_settings(read(config, context_monitor.DEFAULT_SETTINGS))
+                    app = req.get("app")
+                    observed = any(item.get("kind") == "open" and item.get("app") == app
+                                   for item in state.get("signals", []))
+                    if (not settings["enabled"] or not settings["kwin"] or not state.get("kwinReady")
+                            or not 0 <= time.time() - state.get("updated", 0) < 10 or not observed):
+                        raise Failure("changed", "O KWin não confirma que esse aplicativo está aberto.")
+                    save(pause, {"app": app, "started": time.time()})
                 elif duration == "session":
                     save(pause, {"session": True})
                 elif type(duration) is int and duration in (0, 15, 30, 60):

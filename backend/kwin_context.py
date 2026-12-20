@@ -1,5 +1,6 @@
 """Optional focus observation using KWin's session scripting interface."""
 
+import json
 from pathlib import Path
 import re
 
@@ -7,15 +8,23 @@ INTERFACE = "io.github.akgn9manager.Context"
 KWIN = "org.kde.KWin"
 SCRIPT = "io.github.akgn9manager.context"
 XML = f"""<node><interface name="{INTERFACE}">
-<method name="Update"><arg type="s" direction="in"/><arg type="b" direction="in"/></method>
+<method name="Update"><arg type="s" direction="in"/><arg type="b" direction="in"/><arg type="s" direction="in"/></method>
 </interface></node>"""
 
 
-def window_signals(app, fullscreen):
-    if not re.fullmatch(r"[\w. +:-]{1,100}", app) or not app.strip():
-        return set()
-    app = app.strip().casefold().removesuffix(".desktop")
-    return {("focus", app), ("fullscreen", app)} if fullscreen else {("focus", app)}
+def app_id(app):
+    if not isinstance(app, str) or not re.fullmatch(r"[\w. +:-]{1,100}", app):
+        return ""
+    return app.strip().casefold().removesuffix(".desktop")
+
+
+def window_signals(app, fullscreen, opened=()):
+    signals = {("open", identifier) for entry in opened if (identifier := app_id(entry))}
+    if identifier := app_id(app):
+        signals.add(("focus", identifier))
+        if fullscreen:
+            signals.add(("fullscreen", identifier))
+    return signals
 
 
 class Observer:
@@ -30,6 +39,7 @@ class Observer:
         self.app = None
         self.owner = None
         self.fullscreen = False
+        self.opened = []
         self.script_id = None
         node = Gio.DBusNodeInfo.new_for_xml(XML)
         self.registration = self.bus.register_object("/Context", node.interfaces[0], self.update, None, None)
@@ -51,7 +61,16 @@ class Observer:
         if sender != self.owner:
             invocation.return_dbus_error(INTERFACE + ".AccessDenied", "Somente KWin pode publicar contexto")
             return
-        self.app, self.fullscreen = parameters.unpack()
+        app, fullscreen, encoded = parameters.unpack()
+        try:
+            opened = json.loads(encoded) if len(encoded) < 131072 else None
+            if not isinstance(opened, list) or any(not isinstance(item, str) for item in opened):
+                raise ValueError("Lista de janelas inválida")
+        except ValueError:
+            self.app = None
+            invocation.return_dbus_error(INTERFACE + ".InvalidSnapshot", "Estado de janelas inválido")
+            return
+        self.app, self.fullscreen, self.opened = app, fullscreen, opened
         invocation.return_value(None)
 
     def scripting(self, method, signature, values):
@@ -82,7 +101,7 @@ class Observer:
         for _ in range(64):
             if not context.iteration(False):
                 break
-        return window_signals(self.app or "", self.fullscreen), self.app is not None
+        return (window_signals(self.app, self.fullscreen, self.opened), True) if self.app is not None else (set(), False)
 
     def close(self):
         try:

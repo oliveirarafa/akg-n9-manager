@@ -72,4 +72,5 @@ def plan_effects(current, journal, requested, mode):
 
 
 def paused(state):
-    return state.get("session") is True or state.get("manual") is True or state.get("until", 0) > time.time()
+    return (state.get("session") is True or state.get("manual") is True
+            or bool(state.get("app")) or state.get("until", 0) > time.time())

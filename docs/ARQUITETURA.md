@@ -20,8 +20,8 @@ Uma evolução prevista é substituir o transporte de compatibilidade por uma in
 
 Em Automações, habilite a observação contínua e marque **Detectar foco e tela cheia no KWin**.
 O observador de sessão carrega um script pelo D-Bus do KWin quando a opção está ativa.
-O script informa apenas o identificador declarado pela janela ativa e o estado de
-tela cheia. O observador aceita mensagens do proprietário D-Bus do KWin e descarrega
+O script informa os identificadores declarados pelas janelas abertas e, para a
+janela ativa, se ela está em tela cheia. O observador aceita mensagens do proprietário D-Bus do KWin e descarrega
 o script quando a opção é desabilitada. Não há serviço de áudio adicional.
 
 Use **Simular agora** para consultar o identificador que o KWin publicou. Uma
@@ -42,3 +42,17 @@ Os sinais expiram se a extensão não renovar a comunicação.
 A detecção representa áudio audível em um site. Ela pode corresponder a anúncios
 ou prévias e não distingue o gênero de um vídeo. Use captura e MPRIS para os
 casos em que esses sinais forem mais adequados.
+
+### Suspensão vinculada a um aplicativo
+
+Com a observação do KWin ativa, use **Suspender até fechar um aplicativo** e
+selecione um identificador. O KWin comunica os identificadores das janelas
+normais abertas, sem enviar seus títulos. A pausa permanece ao trocar o foco,
+minimizar uma janela ou fechar apenas uma entre várias janelas do aplicativo.
+O observador volta a avaliar regras após confirmar por dois segundos que a última
+janela foi fechada. Se o KWin ficar indisponível, **Retomar agora** continua
+disponível para desativar a pausa manualmente.
+
+O mesmo sinal pode ser usado como condição **Aplicativo com janela aberta
+(KWin)**. Para regras de jogos, combine a janela aberta com áudio em reprodução
+ou tela cheia para evitar que apenas a janela do launcher acione o perfil.

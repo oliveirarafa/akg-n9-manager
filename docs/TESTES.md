@@ -104,3 +104,11 @@ O teste usa `/opt/brave.com/brave-origin/brave` por padrão. Informe o caminho d
 binário como argumento se a instalação usar outro diretório. Mantenha o fone em
 volume confortável, pois a página reproduz um tom breve. A validação com serviços
 comerciais e com o perfil gráfico normal ainda está pendente.
+
+### Suspensão até fechar um aplicativo
+
+Fedora 45, Plasma e KWin 6.8.4. Em uma sessão Wayland, um observador isolado
+detectou duas janelas do Konsole. Fechar a primeira manteve a pausa, e fechar
+a segunda permitiu retomar as regras após a confirmação. O teste não aplicou
+perfis. Os testes automatizados cobrem a validação de sinais recentes e a
+preservação de uma pausa posterior quando a solicitação de retomada está obsoleta.

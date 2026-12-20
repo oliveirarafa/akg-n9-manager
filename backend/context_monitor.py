@@ -160,6 +160,8 @@ def monitor(base, runtime, read, save, dispatch):
     verify_at = 0
     window_observer = None
     window_check_at = 0
+    absent_since = None
+    previous_pause = None
 
     def transition(match):
         try:
@@ -197,6 +199,7 @@ def monitor(base, runtime, read, save, dispatch):
                 snapshot_due = None
 
             window_signals = set()
+            ready = False
             unavailable = list(missing)
             if settings["enabled"] and settings["kwin"]:
                 check_window = now >= window_check_at
@@ -207,7 +210,6 @@ def monitor(base, runtime, read, save, dispatch):
                             window_observer = Observer()
                         except (ImportError, RuntimeError):
                             pass
-                ready = False
                 if window_observer is not None:
                     window_signals, ready = window_observer.sample(check_script=check_window)
                 if not ready:
@@ -223,6 +225,19 @@ def monitor(base, runtime, read, save, dispatch):
                 current_signals.update(browser_context.signals_now())
 
             pause_state = read(pause, {})
+            if pause_state != previous_pause:
+                absent_since = None
+                previous_pause = pause_state
+            paused_app = pause_state.get("app", "")
+            if paused_app and ready and ("open", paused_app) not in window_signals:
+                if absent_since is None:
+                    absent_since = now
+                elif now - absent_since >= 2:
+                    result = dispatch({"op": "context_monitor_resume_closed", "expected": pause_state})
+                    if result.get("ok"):
+                        pause_state = result["pause"]
+            else:
+                absent_since = None
             paused = is_paused(pause_state)
             if paused:
                 stability = Stability()
@@ -264,6 +279,7 @@ def monitor(base, runtime, read, save, dispatch):
                     automation_error = checked["detail"]
                     applied = None
             report = dict(running=settings["enabled"], paused=paused, candidate=stability.candidate,
+                          pausedApp=pause_state.get("app", ""), kwinReady=ready,
                           manual=pause_state.get("manual", False), automatic=applied, automationError=automation_error,
                           suggestion=stability.active, missing=unavailable,
                           signals=[dict(kind=kind, app=app) for kind, app in sorted(current_signals)])

@@ -236,6 +236,7 @@ do aplicativo. O arquivo não reúne mídia, áudio capturado ou títulos.
 - [x] Identificar seis serviços pelo domínio de abas audíveis, com regras opt-in.
 - [x] Validar o fluxo completo do Native Messaging no Brave Origin com áudio local e perfil isolado.
 - [ ] Validar serviços autenticados e ampliar cobertura de reuniões web.
+- [x] Adicionar condição de janela aberta e suspensão até fechar a última janela do aplicativo no Wayland.
 
 Horários que atravessam a meia-noite são aceitos. O horário final é
 exclusivo. Sem uma leitura recente do AKG, o limite de bateria não

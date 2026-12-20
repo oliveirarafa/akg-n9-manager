@@ -22,6 +22,16 @@ class ContextTests(unittest.TestCase):
         self.assertEqual(window_signals("", True), set())
         self.assertEqual(window_signals("private/title", True), set())
 
+    def test_open_windows_are_independent_of_focus(self):
+        rule = dict(name="Aplicativo aberto", apps="org.kde.konsole", signal="open",
+                    profile="focus", priority=40)
+        rules = detector.validate_rules([rule])
+        opened = ["org.kde.konsole.desktop", "org.kde.konsole", "invalid/path"]
+        signals = window_signals("org.kde.dolphin", False, opened)
+        self.assertEqual(signals, {("focus", "org.kde.dolphin"), ("open", "org.kde.konsole")})
+        self.assertEqual(detector.choose(rules, signals)["profile"], "focus")
+        self.assertIsNone(detector.choose(rules, window_signals("org.kde.dolphin", False)))
+
     def test_requires_running_stream_and_known_capture_app(self):
         def node(app, state):
             return {"type": "PipeWire:Interface:Node", "info": {"state": state, "props": {
