@@ -32,6 +32,19 @@ class ContextTests(unittest.TestCase):
         self.assertEqual(detector.choose(rules, signals)["profile"], "focus")
         self.assertIsNone(detector.choose(rules, window_signals("org.kde.dolphin", False)))
 
+    def test_rule_timing_is_optional_and_validated(self):
+        rule = dict(name="Filme", apps="netflix", signal="streaming", profile="cinema", priority=70)
+        timing = dict(activation=0, release=120, hold=300)
+        signals = {("streaming", "netflix")}
+        old = detector.validate_rules([rule])
+        self.assertNotIn("timing", old[0])
+        custom = detector.validate_rules([dict(rule, timing=timing)])
+        self.assertEqual(detector.choose(custom, signals)["timing"], timing)
+        for invalid in (dict(timing, activation=True), dict(timing, release=121),
+                        dict(timing, hold=-1), {"activation": 0}, [0, 0, 0]):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                detector.validate_rules([dict(rule, timing=invalid)])
+
     def test_requires_running_stream_and_known_capture_app(self):
         def node(app, state):
             return {"type": "PipeWire:Interface:Node", "info": {"state": state, "props": {

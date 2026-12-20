@@ -271,3 +271,9 @@ corresponde. A aprovação por regra continua obrigatória para executar ações
 - [x] Usar a mesma seleção na aplicação, verificação e restauração de regras.
 - [x] Bloquear trocas enquanto houver uma restauração pendente e preservar portabilidade do backup.
 - [x] Testar a seleção com um executável N9Ctrl simulado e um caminho indisponível.
+
+### Tempos por regra de automação
+
+- [x] Permitir que cada regra use tempos próprios ou herde os padrões da observação.
+- [x] Validar permanência mínima, tolerância a pausas e precedência de regras com prioridades diferentes.
+- [x] Testar gravação e remoção das configurações na interface em Wayland e fora da tela.

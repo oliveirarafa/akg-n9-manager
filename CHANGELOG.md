@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.2.9
+
+- Tempos configuráveis por regra para ativação, tolerância ao encerrar e permanência mínima.
+
 ## 0.2.8
 
 - Usa o executável do N9Ctrl salvo para o modo automático e protege a restauração contra trocas de backend.

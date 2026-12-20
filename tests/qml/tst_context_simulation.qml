@@ -77,6 +77,25 @@ Item {
             compare(editor.editing, 0)
             compare(editor.rules.length, 1)
         }
+        function test_rule_can_save_and_clear_its_own_timing() {
+            editor.load(0)
+            const checkbox = findChild(editor, "ruleTimingOverride")
+            const timing = findChild(editor, "ruleTiming")
+            const save = findChild(editor, "saveRule")
+            verify(!timing.visible)
+            checkbox.checked = true
+            timing.activation = 2
+            timing.release = 27
+            timing.hold = 10
+            save.clicked()
+            compare(fake.request.options.rules[0].timing, {activation: 2, release: 27, hold: 10})
+            fake.completed("context_save", {ok: true, rules: fake.request.options.rules})
+            verify(checkbox.checked)
+            compare(timing.release, 27)
+            checkbox.checked = false
+            save.clicked()
+            verify(!("timing" in fake.request.options.rules[0]))
+        }
         function test_reordering_profiles_preserves_rule_target() {
             editor.load(0)
             const target = findChild(editor, "ruleProfile")

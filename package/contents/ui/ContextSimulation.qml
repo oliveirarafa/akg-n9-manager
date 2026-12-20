@@ -56,6 +56,10 @@ ColumnLayout {
         limitHours.checked = !!rule?.hours
         startHour.text = rule?.hours?.[0] || "22:00"
         endHour.text = rule?.hours?.[1] || "07:00"
+        overrideTiming.checked = !!rule?.timing
+        ruleTiming.activation = rule?.timing?.activation ?? timing.activation
+        ruleTiming.release = rule?.timing?.release ?? timing.release
+        ruleTiming.hold = rule?.timing?.hold ?? timing.hold
     }
     function approvedChanges(profile) {
         const keys = ["mode", "anc_level", "amb_level", "anc_adapt", "auto_comp", "audio_mode",
@@ -200,14 +204,11 @@ ColumnLayout {
                    .join("\n")
         }
     }
-    GridLayout {
-        columns: 2
-        PC.Label { text: "Ativação (s)" }
-        QQC.SpinBox { id: activation; from: 0; to: 60; value: root.timing.activation; editable: true }
-        PC.Label { text: "Tolerância ao encerrar (s)" }
-        QQC.SpinBox { id: release; from: 0; to: 120; value: root.timing.release; editable: true }
-        PC.Label { text: "Permanência mínima (s)" }
-        QQC.SpinBox { id: hold; from: 0; to: 300; value: root.timing.hold; editable: true }
+    AutomationTiming {
+        id: sessionTiming
+        activation: root.timing.activation
+        release: root.timing.release
+        hold: root.timing.hold
     }
     PC.Label {
         Layout.fillWidth: true
@@ -253,7 +254,7 @@ ColumnLayout {
         enabled: !root.controller.inFlight && !root.controller.settings.demo
         onClicked: root.controller.send("context_monitor_config", {settings: {
             enabled: watchEnabled.checked, kwin: watchKwin.checked, apply: watchEnabled.checked && applyEnabled.checked,
-            activation: activation.value, release: release.value, hold: hold.value,
+            activation: sessionTiming.activation, release: sessionTiming.release, hold: sessionTiming.hold,
             notify_applied: notifyApplied.checked, notify_restored: notifyRestored.checked, notify_failed: notifyFailed.checked
         }})
     }
@@ -373,6 +374,18 @@ ColumnLayout {
         PC.TextField { id: startHour; text: "22:00"; maximumLength: 5; Accessible.name: "Horário inicial" }
         PC.TextField { id: endHour; text: "07:00"; maximumLength: 5; Accessible.name: "Horário final" }
     }
+    PC.CheckBox {
+        id: overrideTiming
+        objectName: "ruleTimingOverride"
+        text: i18n("Usar tempos próprios nesta regra")
+        QQC.ToolTip.visible: hovered || activeFocus
+        QQC.ToolTip.text: i18n("Use tempos diferentes para ativar ou manter este perfil. Ao desmarcar, a regra volta a usar os tempos da observação.")
+    }
+    AutomationTiming {
+        id: ruleTiming
+        objectName: "ruleTiming"
+        visible: overrideTiming.checked
+    }
     PC.ComboBox {
         id: target
         Layout.fillWidth: true
@@ -448,6 +461,8 @@ ColumnLayout {
                     rule.batteryBelow = batteryLimit.value
                 if (limitHours.checked)
                     rule.hours = [startHour.text, endHour.text]
+                if (overrideTiming.checked)
+                    rule.timing = {activation: ruleTiming.activation, release: ruleTiming.release, hold: ruleTiming.hold}
                 if (approve.checked)
                     rule.automatic = root.approvedChanges(root.draftProfile)
                 if (approveEffects.checked && approveEffects.enabled)

@@ -30,6 +30,45 @@ class MonitorTests(unittest.TestCase):
         stability.update(music, 85, DEFAULT_SETTINGS)
         self.assertEqual(stability.active, music)
 
+    def test_per_rule_activation_hold_and_release(self):
+        stability = Stability()
+        movie = dict(profile="cinema", rule="cinema", priority=70,
+                     timing=dict(activation=1, hold=6, release=4))
+        meeting = dict(profile="meeting", rule="meeting", priority=100,
+                       timing=dict(activation=2, hold=2, release=7))
+        stability.update(movie, 0, DEFAULT_SETTINGS)
+        self.assertIsNone(stability.active)
+        stability.update(movie, 1, DEFAULT_SETTINGS)
+        self.assertEqual(stability.active, movie)
+        stability.update(meeting, 2, DEFAULT_SETTINGS)
+        stability.update(meeting, 6, DEFAULT_SETTINGS)
+        self.assertEqual(stability.active, movie)
+        stability.update(meeting, 7, DEFAULT_SETTINGS)
+        self.assertEqual(stability.active, meeting)
+        stability.update(movie, 8, DEFAULT_SETTINGS)
+        stability.update(movie, 14, DEFAULT_SETTINGS)
+        self.assertEqual(stability.active, meeting)
+        stability.update(movie, 15, DEFAULT_SETTINGS)
+        self.assertEqual(stability.active, movie)
+        stability.update(None, 17, DEFAULT_SETTINGS)
+        stability.update(movie, 20, DEFAULT_SETTINGS)
+        stability.update(None, 21, DEFAULT_SETTINGS)
+        stability.update(None, 24, DEFAULT_SETTINGS)
+        self.assertEqual(stability.active, movie)
+        stability.update(None, 25, DEFAULT_SETTINGS)
+        self.assertIsNone(stability.active)
+
+    def test_equal_names_do_not_share_activation_timer(self):
+        stability = Stability()
+        first = dict(profile="cinema", rule="Filme", ruleIndex=0, priority=70)
+        second = dict(first, ruleIndex=1)
+        stability.update(first, 0, DEFAULT_SETTINGS)
+        stability.update(second, 4, DEFAULT_SETTINGS)
+        stability.update(second, 5, DEFAULT_SETTINGS)
+        self.assertIsNone(stability.active)
+        stability.update(second, 9, DEFAULT_SETTINGS)
+        self.assertEqual(stability.active, second)
+
     def test_pipewire_client_events_do_not_trigger_snapshots(self):
         monitor = PipeWireEvents()
 

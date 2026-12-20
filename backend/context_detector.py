@@ -7,6 +7,7 @@ import shutil
 import subprocess
 
 STREAMS = {"Stream/Output/Audio": "playback", "Stream/Input/Audio": "capture"}
+TIMING_LIMITS = {"activation": 60, "release": 120, "hold": 300}
 WINDOW_SIGNALS = {"open", "focus", "fullscreen"}
 SIGNALS = {"playback", "capture", "mpris", "streaming"} | WINDOW_SIGNALS
 DEFAULT_RULES = [
@@ -70,6 +71,15 @@ def signals_now():
     return signals, missing
 
 
+def validate_timing(timing):
+    if not isinstance(timing, dict) or timing.keys() != TIMING_LIMITS.keys():
+        raise ValueError("Defina ativação, tolerância e permanência")
+    for key, limit in TIMING_LIMITS.items():
+        if type(timing[key]) is not int or not 0 <= timing[key] <= limit:
+            raise ValueError(f"Tempo inválido: {key}")
+    return {key: timing[key] for key in TIMING_LIMITS}
+
+
 def validate_rules(rules):
     if not isinstance(rules, list) or len(rules) > 32:
         raise ValueError("São permitidas até 32 regras")
@@ -87,6 +97,8 @@ def validate_rules(rules):
             raise ValueError("Nome, aplicativos, perfil, sinal ou prioridade inválidos")
         entry = dict(name=name.strip(), apps=identity(apps), profile=profile,
                      priority=priority, signal=signal)
+        if "timing" in rule:
+            entry["timing"] = validate_timing(rule["timing"])
         if "second" in rule:
             second = rule["second"]
             operator = rule.get("operator")
@@ -160,5 +172,5 @@ def choose(rules, signals, *, battery=None, clock=None):
         if evidence:
             return dict(rule=rule["name"], profile=rule["profile"], app=evidence[0]["app"],
                         signal=evidence[0]["signal"], evidence=evidence,
-                        priority=rule["priority"], ruleIndex=index)
+                        priority=rule["priority"], ruleIndex=index, timing=rule.get("timing", {}))
     return None

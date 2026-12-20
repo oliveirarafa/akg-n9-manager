@@ -88,3 +88,17 @@ restaurar perfis automáticos. O widget sinaliza quando o seu caminho difere
 da seleção compartilhada. Se houver uma restauração pendente, suspenda a
 automação, aguarde o término da restauração e salve a nova escolha. Caminhos
 personalizados ficam na máquina e são excluídos de backups portáteis.
+
+### Tempos específicos por regra
+
+Em **Automações**, selecione uma regra e marque **Usar tempos próprios nesta
+regra**. **Ativação** é quanto tempo a nova condição deve permanecer válida.
+**Tolerância ao encerrar** mantém o perfil por um intervalo curto se a condição
+deixar de valer. **Permanência mínima** limita a frequência de trocas
+automáticas depois que a regra entra em vigor.
+
+Uma regra de prioridade maior ainda precisa cumprir sua ativação e a
+permanência mínima da regra atual. Ela pode passar à frente sem aguardar a
+tolerância ao encerrar da regra atual. Uma regra sem tempos próprios herda os
+valores da observação contínua. **Simular agora** mostra a correspondência
+imediata, enquanto o observador usa os temporizadores para aplicar regras.

@@ -146,3 +146,11 @@ recebe aviso e a troca é rejeitada enquanto houver ajustes a restaurar.
 Com o caminho indisponível salvo, a aplicação retorna erro em vez de usar
 outro executável. O teste de backup confere a exclusão do caminho na
 exportação e a remoção de caminhos recebidos por importação.
+
+### Temporização por regra
+
+Testes com relógio controlado cobrem o tempo de entrada, a permanência mínima,
+a tolerância ao encerrar, prioridades, regras com nomes iguais e o retorno
+durante uma pausa breve. Os testes Qt Quick verificam salvar tempos próprios e
+voltar aos padrões no editor. As suítes passaram em Wayland e offscreen.
+Os cenários são simulados e não alteram configurações do AKG físico.

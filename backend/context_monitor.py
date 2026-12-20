@@ -12,7 +12,8 @@ import time
 
 import browser_context
 from context_automation import paused as is_paused
-from context_detector import DEFAULT_RULES, choose, fresh_battery, signals_now, validate_rules
+from context_detector import (DEFAULT_RULES, TIMING_LIMITS, choose, fresh_battery, signals_now,
+                              validate_rules, validate_timing)
 from kwin_context import Observer
 
 DEFAULT_SETTINGS = {"enabled": False, "apply": False, "kwin": False, "activation": 5, "release": 20,
@@ -27,9 +28,7 @@ def validate_settings(settings):
     if any(type(settings[key]) is not bool for key in ("enabled", "apply", "kwin", "history",
                                                                "notify_applied", "notify_restored", "notify_failed")):
         raise ValueError("Estado do monitoramento inválido")
-    for key, limit in (("activation", 60), ("release", 120), ("hold", 300)):
-        if type(settings[key]) is not int or not 0 <= settings[key] <= limit:
-            raise ValueError(f"Tempo inválido: {key}")
+    validate_timing({key: settings[key] for key in TIMING_LIMITS})
     if type(settings["retention"]) is not int or not 1 <= settings["retention"] <= 90:
         raise ValueError("A retenção deve ficar entre 1 e 90 dias")
     path = settings["executable"]
@@ -118,7 +117,7 @@ class Stability:
     def update(self, suggestion, now, settings):
         # Changes in evidence for the same rule/profile do not restart its timer.
         def key(match):
-            return (match["profile"], match["rule"]) if match else None
+            return (match.get("ruleIndex"), match["profile"], match["rule"]) if match else None
 
         if key(suggestion) != key(self.candidate):
             self.candidate_since = now
@@ -129,17 +128,19 @@ class Stability:
             self.absent_since = None
             return
 
-        if self.active and self.absent_since is None:
-            self.absent_since = now
-        if self.active and now - self.active_since < settings["hold"]:
-            return
-        if self.active and not suggestion and now - self.absent_since < settings["release"]:
-            return
-        higher = suggestion and self.active and suggestion["priority"] > self.active["priority"]
-        if self.active and not higher and now - self.absent_since < settings["release"]:
-            return
-        if suggestion and now - self.candidate_since < settings["activation"]:
-            return
+        if self.active:
+            if self.absent_since is None:
+                self.absent_since = now
+            timing = self.active.get("timing", {})
+            if now - self.active_since < timing.get("hold", settings["hold"]):
+                return
+            higher = suggestion and suggestion["priority"] > self.active["priority"]
+            if not higher and now - self.absent_since < timing.get("release", settings["release"]):
+                return
+        if suggestion:
+            activation = suggestion.get("timing", {}).get("activation", settings["activation"])
+            if now - self.candidate_since < activation:
+                return
         self.active = suggestion
         self.active_since = now
         self.absent_since = None
