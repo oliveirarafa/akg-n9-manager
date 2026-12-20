@@ -126,3 +126,8 @@ Noturno. O **limiar** define quando o compressor começa a atuar. A **taxa**
 define quanto os aumentos acima do limiar serão reduzidos. O editor aceita
 −60 a 0 dB e 1:1 a 100:1, conforme o esquema do EasyEffects 8.2.8. O widget
 mantém os outros parâmetros e grava em uma cópia.
+
+Em um preset de entrada com RNNoise, **Editar RNNoise** permite habilitar a
+detecção de atividade de voz e ajustar seu limiar. Um limiar maior exige um
+sinal de fala mais evidente e pode cortar sílabas baixas. A edição preserva
+o ganho do microfone e salva uma cópia do preset.

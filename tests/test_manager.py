@@ -435,6 +435,26 @@ class ManagerTests(unittest.TestCase):
             self.assertEqual(output["compressor#0"], dict(plugin, threshold=-15, ratio=1.6))
             self.assertEqual(manager.read(path), original)
 
+    def test_rnnoise_vad_copy_validates_values_and_keeps_microphone_gain(self):
+        data = self.root / "data"
+        path = data / "easyeffects/input/Meeting.json"
+        plugin = {"input-gain": -2, "output-gain": 0, "model-name": ""}
+        original = {"input": {"plugins_order": ["rnnoise#0"], "rnnoise#0": plugin}}
+        manager.save(path, original)
+        with patch.dict(os.environ, {"XDG_DATA_HOME": str(data)}), \
+             patch.object(manager, "preset_install_root", return_value=data / "easyeffects"):
+            source = dict(direction="input", name="Meeting")
+            preview = self.call("system_preset_inspect", **source, effect="rnnoise")["rnnoiseInspection"]
+            self.assertEqual(preview["values"], {"enable-vad": False, "vad-thres": 50})
+            args = dict(source, copyName="Meeting VAD", expected=preview["fingerprint"])
+            self.assertFalse(self.call("system_preset_duplicate", **args,
+                                       voiceDetection={"enable-vad": 1, "vad-thres": 65})["ok"])
+            values = {"enable-vad": True, "vad-thres": 65}
+            self.assertTrue(self.call("system_preset_duplicate", **args, voiceDetection=values)["ok"])
+            output = manager.read(path.with_name("Meeting VAD.json"))["input"]
+            self.assertEqual(output["rnnoise#0"], dict(plugin, **values))
+            self.assertEqual(manager.read(path), original)
+
     def test_timeout(self):
         backend = manager.Backend(self.options)
         with patch.dict(os.environ, {"AKG_FAKE_CASE": "timeout"}):

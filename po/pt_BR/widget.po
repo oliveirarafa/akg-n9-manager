@@ -624,3 +624,21 @@ msgstr "Com taxa de 2:1, um aumento de 2 dB acima do limiar se torna 1 dB."
 
 msgid "Enter a valid threshold and ratio."
 msgstr "Informe limiar e taxa válidos."
+
+msgid "Edit RNNoise"
+msgstr "Editar RNNoise"
+
+msgid "RNNoise voice activity detection"
+msgstr "Detecção de atividade de voz do RNNoise"
+
+msgid "Enable voice activity detection"
+msgstr "Ativar detecção de atividade de voz"
+
+msgid "A higher threshold requires stronger evidence of speech. Quiet syllables may be cut."
+msgstr "Um limiar maior exige um sinal de fala mais evidente e pode cortar sílabas baixas."
+
+msgid "Voice detection threshold (%)"
+msgstr "Limiar de detecção de voz (%)"
+
+msgid "Enter a valid voice detection threshold."
+msgstr "Informe um limiar de detecção de voz válido."

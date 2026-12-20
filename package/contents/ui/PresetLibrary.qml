@@ -21,6 +21,7 @@ ColumnLayout {
     property var fileRequest: ({})
     property var inspection: ({})
     property var compressorInspection: ({})
+    property var rnnoiseInspection: ({})
 
     function copyLabel(source) {
         return source.startsWith("AKG N9 Hybrid - AutoEq ANC") && source.endsWith(" Studio")
@@ -51,6 +52,14 @@ ColumnLayout {
                 threshold.text = root.compressorInspection.values.threshold.toLocaleString(Qt.locale(), "f", 2)
                 ratio.text = root.compressorInspection.values.ratio.toLocaleString(Qt.locale(), "f", 2)
                 compressorEdit.open()
+            }
+            if (result.rnnoiseInspection) {
+                const source = result.rnnoiseInspection
+                root.rnnoiseInspection = source
+                rnnoiseName.text = root.copyLabel(source.name)
+                useVad.checked = source.values["enable-vad"]
+                vadThreshold.text = source.values["vad-thres"].toLocaleString(Qt.locale(), "f", 2)
+                rnnoiseEdit.open()
             }
             if (result.presetLibrary)
                 root.presets = result.presetLibrary
@@ -144,6 +153,13 @@ ColumnLayout {
                 enabled: name.currentIndex >= 0 && !root.controller.busy && !root.controller.settings.demo
                 onClicked: root.controller.send("system_preset_inspect",
                     {direction: root.pipeline, name: name.currentValue, effect: "compressor"})
+            }
+            PC.Button {
+                text: i18n("Edit RNNoise")
+                visible: root.pipeline === "input"
+                enabled: name.currentIndex >= 0 && !root.controller.busy && !root.controller.settings.demo
+                onClicked: root.controller.send("system_preset_inspect",
+                    {direction: root.pipeline, name: name.currentValue, effect: "rnnoise"})
             }
             PC.ToolButton {
                 icon.name: "view-refresh"
@@ -295,6 +311,51 @@ ColumnLayout {
                 copyName: compressorName.text.trim(), expected: source.fingerprint,
                 compression: {threshold: Number.fromLocaleString(Qt.locale(), threshold.text),
                               ratio: Number.fromLocaleString(Qt.locale(), ratio.text)}})
+        }
+    }
+    QQC.Dialog {
+        id: rnnoiseEdit
+        parent: QQC.Overlay.overlay || root
+        anchors.centerIn: parent
+        modal: true
+        title: i18n("RNNoise voice activity detection")
+        standardButtons: QQC.Dialog.Save | QQC.Dialog.Cancel
+        contentItem: ColumnLayout {
+            implicitWidth: Kirigami.Units.gridUnit * 16
+            PC.TextField {
+                id: rnnoiseName
+                Layout.fillWidth: true
+                maximumLength: 140
+                Accessible.name: i18n("Name for the copy")
+            }
+            PC.CheckBox {
+                id: useVad
+                text: i18n("Enable voice activity detection")
+            }
+            PC.Label {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                text: i18n("A higher threshold requires stronger evidence of speech. Quiet syllables may be cut.")
+            }
+            PC.Label { text: i18n("Voice detection threshold (%)") }
+            PC.TextField {
+                id: vadThreshold
+                Layout.fillWidth: true
+                enabled: useVad.checked
+                validator: DoubleValidator { bottom: 0; top: 100; decimals: 2; notation: DoubleValidator.StandardNotation }
+                Accessible.name: i18n("Voice detection threshold (%)")
+            }
+        }
+        onAccepted: {
+            if (!vadThreshold.acceptableInput) {
+                root.feedback = i18n("Enter a valid voice detection threshold.")
+                return
+            }
+            const source = root.rnnoiseInspection
+            root.controller.send("system_preset_duplicate", {direction: source.direction, name: source.name,
+                copyName: rnnoiseName.text.trim(), expected: source.fingerprint,
+                voiceDetection: {"enable-vad": useVad.checked,
+                                 "vad-thres": Number.fromLocaleString(Qt.locale(), vadThreshold.text)}})
         }
     }
     QQC.Dialog {

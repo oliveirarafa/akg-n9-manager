@@ -225,3 +225,7 @@ O teste do compressor verifica que limiar e taxa são gravados em uma cópia,
 que ataque e compensação de ganho são preservados e que uma prévia antiga
 é rejeitada. O EasyEffects isolado confirmou o carregamento de uma variante
 do Cinema Noturno com os ajustes.
+
+A variante de microfone com detecção de voz foi carregada no EasyEffects
+8.2.8 isolado. A suíte confere os valores escritos e o ganho preservado.
+A comparação da qualidade da voz com captação real segue pendente.

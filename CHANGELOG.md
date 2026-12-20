@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.2.20
+
+- Edição da detecção de atividade de voz do RNNoise em cópias de presets de microfone.
+
 ## 0.2.19
 
 - Edição de limiar e taxa de compressão em cópias de presets portáteis do EasyEffects.

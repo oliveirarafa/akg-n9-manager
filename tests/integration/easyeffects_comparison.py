@@ -80,6 +80,15 @@ def run(root):
                                                  compression={"threshold": -15, "ratio": 1.6}))["ok"]
             system_audio.effects(f"load_preset:output:{variant}", reply=False)
             wait_for(lambda: system_audio.effects("get_last_loaded_preset:output") == variant)
+            meeting = "AKG N9 Hybrid - Meeting RNNoise"
+            vad = manager.system_operation(dict(op="system_preset_inspect", direction="input", name=meeting,
+                                                effect="rnnoise"))["rnnoiseInspection"]
+            microphone = meeting + " - VAD"
+            assert manager.system_operation(dict(op="system_preset_duplicate", direction="input", name=meeting,
+                                                 copyName=microphone, expected=vad["fingerprint"],
+                                                 voiceDetection={"enable-vad": True, "vad-thres": 60}))["ok"]
+            system_audio.effects(f"load_preset:input:{microphone}", reply=False)
+            wait_for(lambda: system_audio.effects("get_last_loaded_preset:input") == microphone)
             initial = system_audio.comparison_status()["bypass"]
             preset_before = system_audio.effects_status(include_presets=False)
             assert system_audio.compare(not initial, initial) == dict(ok=True, effects={"bypass": not initial})

@@ -161,11 +161,32 @@ def compressor(data, pipeline):
     return params, current
 
 
+def rnnoise_settings(values):
+    if not isinstance(values, dict) or values.keys() != {"enable-vad", "vad-thres"}:
+        raise ValueError("Informe o estado e o limiar da detecção de voz.")
+    enabled, threshold = values["enable-vad"], values["vad-thres"]
+    if type(enabled) is not bool or type(threshold) not in (int, float) or not 0 <= threshold <= 100:
+        raise ValueError("Limiar de detecção de voz inválido.")
+    return values
+
+
+def rnnoise(data, pipeline):
+    if pipeline != "input":
+        raise ValueError("Selecione um preset de entrada.")
+    section = data[pipeline]
+    plugins = [key for key in section["plugins_order"] if key.startswith("rnnoise#")]
+    if len(plugins) != 1:
+        raise ValueError("Selecione um preset com um único RNNoise.")
+    params = section[plugins[0]]
+    values = {"enable-vad": params.get("enable-vad", False), "vad-thres": params.get("vad-thres", 50)}
+    return params, rnnoise_settings(values)
+
+
 def preset_digest(data):
     return hashlib.sha256(encode(data)).hexdigest()
 
 
-def exchange_preset(operation, pipeline, path, folders, destination, name=None, copy_name=None, attenuation=None, expected=None, band=None, frequency=None, quality=None, compression=None):
+def exchange_preset(operation, pipeline, path, folders, destination, name=None, copy_name=None, attenuation=None, expected=None, band=None, frequency=None, quality=None, compression=None, voice_detection=None):
     if operation != "duplicate" and path.suffix.lower() != ".json":
         raise ValueError("Selecione um arquivo .json")
     if operation == "import":
@@ -189,6 +210,13 @@ def exchange_preset(operation, pipeline, path, folders, destination, name=None, 
                 raise ValueError("Já existe um preset com este nome.")
             output = destination / pipeline / f"{copy_name}.json"
             preset["name"] = copy_name
+            if voice_detection is not None:
+                if any(value is not None for value in (compression, attenuation, band, frequency, quality)):
+                    raise ValueError("Edite um efeito por vez.")
+                if expected != preset_digest(data):
+                    raise ValueError("O preset mudou. Abra a edição novamente.")
+                params, _ = rnnoise(data, pipeline)
+                params.update(rnnoise_settings(voice_detection))
             if compression is not None:
                 if any(value is not None for value in (attenuation, band, frequency, quality)):
                     raise ValueError("Edite um efeito por vez.")
