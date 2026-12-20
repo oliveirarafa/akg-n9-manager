@@ -285,3 +285,10 @@ corresponde. A aprovação por regra continua obrigatória para executar ações
 - [x] Validar a entrada de desktop e executar uma ação usando um N9Ctrl simulado em um caminho com espaços.
 - [x] Apresentar prévia e confirmação para os atalhos de Jogos competitivos, Cinema, Reunião e Estudos.
 - [ ] Verificar acionamento por uma combinação gravada no KGlobalAccel.
+
+### Indicadores no painel do Plasma
+
+- [x] Mostrar opcionalmente o perfil confirmado, o estado da automação e o mudo do microfone padrão.
+- [x] Sincronizar perfil manual entre instâncias e ignorar estados de automação expirados.
+- [x] Adaptar a representação compacta para painéis horizontais e verticais.
+- [x] Validar comportamento do indicador em Qt Quick Test com Wayland e offscreen.

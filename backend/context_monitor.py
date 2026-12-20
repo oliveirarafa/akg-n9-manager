@@ -348,7 +348,7 @@ def monitor(base, runtime, read, save, dispatch):
                     automation_report = {}
                     notices.transition(checked, None, applied, settings)
                     applied = None
-            report = dict(running=settings["enabled"], paused=paused, candidate=stability.candidate,
+            report = dict(running=settings["enabled"], applying=settings["apply"], paused=paused, candidate=stability.candidate,
                           pausedApp=pause_state.get("app", ""), kwinReady=ready,
                           manual=pause_state.get("manual", False), automatic=applied, automationError=automation_error,
                           suggestion=stability.active, missing=unavailable, automationReport=automation_report,

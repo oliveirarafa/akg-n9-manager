@@ -22,6 +22,24 @@ Kirigami.FormLayout {
         model: [i18n("Icon"), i18n("Icon and battery"), i18n("Icon and noise mode"), i18n("Icon, battery and noise mode"), i18n("Battery only")]
     }
 
+    property alias cfg_panelProfile: panelProfile.checked
+    QQC.CheckBox {
+        id: panelProfile
+        Kirigami.FormData.label: i18n("Show active profile on the panel")
+    }
+
+    property alias cfg_panelAutomation: panelAutomation.checked
+    QQC.CheckBox {
+        id: panelAutomation
+        Kirigami.FormData.label: i18n("Show automation status on the panel")
+    }
+
+    property alias cfg_panelMic: panelMic.checked
+    QQC.CheckBox {
+        id: panelMic
+        Kirigami.FormData.label: i18n("Show when the default microphone is muted")
+    }
+
     property alias cfg_hideBattery: hideBattery.checked
     QQC.CheckBox {
         id: hideBattery

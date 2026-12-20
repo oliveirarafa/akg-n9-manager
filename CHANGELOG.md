@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 0.2.12
+
+- Indicadores opcionais de perfil, estado da automação e microfone padrão silenciado no painel.
+- Tooltip com regra, aplicativo e preset conhecido do EasyEffects.
+
 ## 0.2.11
 
 - Atalhos para Jogos competitivos, Cinema, Reunião e Estudos com prévia e confirmação nativas.

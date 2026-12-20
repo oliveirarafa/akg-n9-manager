@@ -20,7 +20,17 @@ PlasmoidItem {
         const rows = [sessionController.connection(sessionController.snapshot.state)]
         for (const key of ["battery", "source", "mode", v.mode === "ambient" ? "amb_level" : "anc_level", "anc_adapt"])
             rows.push(sessionController.label(key) + " · " + sessionController.display(key, current ? v[key] : undefined))
-        rows.push(i18n("Profile · %1", (appletRoot.fullRepresentationItem?.profileName || i18n("Custom"))))
+        rows.push(i18n("Profile · %1", sessionController.panelProfileName || appletRoot.fullRepresentationItem?.profileName || i18n("Custom")))
+        if (sessionController.automationLabel)
+            rows.push(sessionController.automationLabel)
+        if (sessionController.panelState.reason)
+            rows.push(i18n("Rule · %1", sessionController.panelState.reason))
+        if (sessionController.panelState.app)
+            rows.push(i18n("Application · %1", sessionController.panelState.app))
+        if (sessionController.panelState.preset)
+            rows.push(i18n("EasyEffects · %1", sessionController.panelState.preset))
+        if (sessionController.panelState.micMuted === true)
+            rows.push(i18n("Default microphone muted"))
         if (sessionController.snapshot.updated)
             rows.push(i18n("Last sync · %1", new Date(sessionController.snapshot.updated * 1000).toLocaleString()))
         return rows.join("\n")
@@ -46,6 +56,8 @@ PlasmoidItem {
     compactRepresentation: Compact {
         controller: sessionController
         widget: appletRoot
+        config: Plasmoid.configuration
+        vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
     }
     fullRepresentation: Full {
         controller: sessionController

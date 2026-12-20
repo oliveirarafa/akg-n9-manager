@@ -111,3 +111,16 @@ com precedência para perfis editados e salvos. A prévia usa o fluxo normal
 de comparação do backend. O bloqueio do dispositivo é liberado antes que a
 janela do KDialog seja aberta. Após aprovação, o backend volta a verificar
 as diferenças, a versão do perfil e a identidade do executável antes de gravar.
+
+### Contexto no painel
+
+O usuário pode habilitar os indicadores de perfil, automação e microfone em
+**Configurar widget → Geral**. O estado é atualizado no intervalo de atualização
+do widget. O tooltip detalha a regra, o aplicativo e o preset do EasyEffects
+quando disponíveis. O indicador de mudo acompanha a entrada padrão do Linux.
+A consulta específica do microfone só ocorre quando seu indicador é habilitado.
+
+A última aplicação manual confirmada fica disponível para as instâncias do
+widget nesta sessão. Uma leitura que confirme divergência invalida esse perfil.
+Quando houver perfil automático ativo e informação recente do observador, ele
+tem precedência. Em painéis verticais, o nome do perfil fica no tooltip.

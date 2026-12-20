@@ -7,6 +7,15 @@
     <entry name="indicator" type="Int">
       <default>3</default>
     </entry>
+    <entry name="panelProfile" type="Bool">
+      <default>false</default>
+    </entry>
+    <entry name="panelAutomation" type="Bool">
+      <default>false</default>
+    </entry>
+    <entry name="panelMic" type="Bool">
+      <default>false</default>
+    </entry>
     <entry name="hideBattery" type="Bool">
       <default>true</default>
     </entry>

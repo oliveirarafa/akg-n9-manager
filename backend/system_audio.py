@@ -43,30 +43,38 @@ def preset_names(direction):
                    if re.fullmatch(r"[^:\r\n]{1,160}", path.stem)})
 
 
+def volume(direction):
+    reply = command("wpctl", "get-volume", TARGETS[direction])
+    match = re.fullmatch(r"Volume: ([0-9.]+)( \[MUTED\])?", reply)
+    if not match:
+        return {}
+    return dict(volume=round(float(match[1]) * 100), muted=bool(match[2]))
+
+
 def status():
     result = {"ok": True, "audio": {}, "effects": {}, "tools": {
         name: bool(shutil.which(name)) for name in ("wpctl", "pw-dump", "playerctl", "n9ctrl", "easyeffects")
     }}
-    for direction, target in TARGETS.items():
+    for direction in TARGETS:
         try:
-            reply = command("wpctl", "get-volume", target)
-            match = re.fullmatch(r"Volume: ([0-9.]+)( \[MUTED\])?", reply)
-            if match:
-                result["audio"][direction] = dict(volume=round(float(match[1])*100),
-                                                   muted=bool(match[2]), devices=devices(direction))
+            snapshot = volume(direction)
+            if snapshot:
+                result["audio"][direction] = dict(snapshot, devices=devices(direction))
         except (OSError, subprocess.SubprocessError) as error:
             result["audio"][direction] = {"error": str(error)}
     result["effects"] = effects_status()
     return result
 
 
-def effects_status():
+def effects_status(include_presets=True):
     try:
         bypass = effects("get_global_bypass")
         if bypass in ("1", "2"):
-            return dict(bypass=bypass == "1", output=effects("get_last_loaded_preset:output"),
-                        input=effects("get_last_loaded_preset:input"),
-                        presets={direction: preset_names(direction) for direction in TARGETS})
+            result = dict(bypass=bypass == "1", output=effects("get_last_loaded_preset:output"),
+                          input=effects("get_last_loaded_preset:input"))
+            if include_presets:
+                result["presets"] = {direction: preset_names(direction) for direction in TARGETS}
+            return result
     except (OSError, KeyError):
         pass
     return {}

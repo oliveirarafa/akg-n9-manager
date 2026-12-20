@@ -16,6 +16,18 @@
       4
     ]
   },
+  "panelProfile": {
+    "type": "Bool",
+    "default": false
+  },
+  "panelAutomation": {
+    "type": "Bool",
+    "default": false
+  },
+  "panelMic": {
+    "type": "Bool",
+    "default": false
+  },
   "hideBattery": {
     "type": "Bool",
     "default": true

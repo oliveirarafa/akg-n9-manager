@@ -545,7 +545,7 @@ class Backend:
         if any(CATALOG[key].get("reboot") or CATALOG[key].get("experimental") for key in changes) or changes.get("safesound") == 0:
             raise Failure("restricted", "Esse perfil contém ajustes que precisam ser aplicados pelo widget.")
         effects = profile.get("effects", {})
-        options = dict(executable=self.request["executable"], changes=changes, effects=effects)
+        options = dict(executable=self.request["executable"], changes=changes, effects=effects, profile=profile)
         if request["op"] == "shortcut_profile_preview":
             result = Backend(dict(options, op="preview")).work(cached)
             if result["before"].get("hires") != 0:
@@ -568,6 +568,59 @@ class Backend:
             if report[key]:
                 pending.append(label + " · " + ", ".join(CATALOG.get(item, {}).get("label", item) for item in report[key]))
         return dict(result, detail="\n".join(pending) or "O perfil não pôde ser confirmado.")
+
+    def record_panel_profile(self, result, wanted, effects):
+        profile = self.request.get("profile")
+        if self.demo or not result["ok"] or not isinstance(profile, dict):
+            return
+        name, identifier = profile.get("name"), profile.get("id")
+        if not all(isinstance(value, str) and 0 < len(value) <= 100 for value in (identifier, name)):
+            return
+        localized = profile.get("pt")
+        save(RUNTIME / "panel-profile.json", dict(
+            id=identifier, name=name, pt=localized if isinstance(localized, str) and len(localized) <= 100 else name,
+            identity=self.identity, values={key: result["values"][key] for key in wanted},
+            effects={key: value for key, value in effects.items() if key != "eq_condition"}))
+
+    def panel_state(self, snapshot):
+        if self.demo:
+            return {}
+        panel = {}
+        monitor = read(RUNTIME / "context-status.json", {})
+        if monitor.get("running") and 0 <= time.time() - monitor.get("updated", 0) < 10:
+            panel["automation"] = "paused" if monitor.get("paused") else "active" if monitor.get("applying") else "observing"
+            if snapshot.get("state") == "connected" and (profile_id := monitor.get("automatic")):
+                stored = self.profiles({"op": "profiles"})["profiles"]
+                profile = next((profile for profile in [*stored, *BUILTIN_PROFILES] if profile["id"] == profile_id), {})
+                panel["profile"] = dict(id=profile_id, name=profile.get("name", profile_id), pt=profile.get("pt"))
+                match = monitor.get("suggestion") or {}
+                panel["reason"] = match.get("rule", "")
+                panel["app"] = match.get("app", "")
+                journal = read(RUNTIME / "context-automatic.json", {})
+                if preset := journal.get("effects", {}).get("expected", {}).get("output"):
+                    panel["preset"] = preset
+        marker = RUNTIME / "panel-profile.json"
+        manual = read(marker, {})
+        if "profile" not in panel and manual.get("identity") == self.identity and snapshot.get("state") == "connected":
+            observed = snapshot.get("values", {})
+            expected = manual["values"]
+            if any(key in observed and observed[key] != value for key, value in expected.items()):
+                marker.unlink(missing_ok=True)
+            elif expected.keys() <= observed.keys():
+                effects = manual["effects"]
+                current = system_audio.effects_status(include_presets=False) if effects and self.request.get("panelProfile") is True else {}
+                if effects and any(key in current and current[key] != value for key, value in effects.items()):
+                    marker.unlink(missing_ok=True)
+                elif not effects or effects.keys() <= current.keys():
+                    panel["profile"] = {key: manual[key] for key in ("id", "name", "pt")}
+                    if current.get("output"):
+                        panel["preset"] = current["output"]
+        if self.request.get("panelMic") is True:
+            try:
+                panel["micMuted"] = system_audio.volume("input").get("muted")
+            except (OSError, subprocess.SubprocessError):
+                pass
+        return panel
 
     def automatic_external_change(self, component):
         detail = f"O estado {component} mudou fora da automação. Revise os ajustes e selecione Retomar agora."
@@ -896,6 +949,8 @@ class Backend:
                 self.pin_manual()
             result = self.apply(before, wanted, bulk)
             if not effect_diff:
+                if op == "apply":
+                    self.record_panel_profile(result, wanted, effects)
                 return result
             report = result["report"]
             report.setdefault("previous", {})
@@ -917,6 +972,7 @@ class Backend:
                         break
                     report["applied"].append("EasyEffects · " + key)
             report["pending"].extend("EasyEffects · " + key for key in remaining)
+            self.record_panel_profile(result, wanted, effects)
             return result
         raise ValueError("unknown operation")
 
@@ -985,7 +1041,10 @@ def dispatch(request):
                 backend.pin_manual()
             if request["op"].startswith("system_"):
                 return system_operation(request)
-            return backend.work(cached)
+            result = backend.work(cached)
+            if request["op"] in ("poll", "apply", "set"):
+                result["panel"] = backend.panel_state(result)
+            return result
         except Failure as error:
             result = dict(ok=False, state=error.code, detail=str(error), diagnostic=error.result or backend.last)
             if request["op"] == "poll":
@@ -994,6 +1053,7 @@ def dispatch(request):
                               updated=cached.get("updated", 0), attempt=time.time(), identity=backend.identity,
                               backoff=min(120, max(10, cached.get("backoff", 5) * 2)))
                 save(backend.cache, result)
+                result["panel"] = backend.panel_state(result)
             return result
 
 

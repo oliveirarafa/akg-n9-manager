@@ -15,6 +15,19 @@ Item {
     property var preferenceKeys: []
     property var builtInProfiles: []
     property var diagnostic: ({})
+    property var panelState: ({})
+    readonly property string panelProfileName: {
+        const profile = panelState.profile
+        return profile ? text(profile.pt || profile.name, profile.name) : ""
+    }
+    readonly property string automationLabel: {
+        switch (panelState.automation) {
+        case "active": return i18n("Automation enabled")
+        case "paused": return i18n("Automation paused")
+        case "observing": return i18n("Observing activities")
+        default: return ""
+        }
+    }
     property var operation: ""
     property var currentRequest: ({})
     property var batteryAlerts: ({})
@@ -63,7 +76,7 @@ Item {
             op: op, demo: settings.demo, scenario: settings.scenario,
             executable: settings.executable, experimental: settings.experimental,
             combination: settings.combination, smart: settings.smart,
-            retention: settings.retention
+            retention: settings.retention, panelProfile: settings.panelProfile, panelMic: settings.panelMic
         }, options || {})
         if (inFlight) {
             if (op !== "poll" && op !== "context_monitor_status" && !queued && backgroundOperation)
@@ -160,6 +173,8 @@ Item {
             }
             if (result.diagnostic)
                 root.diagnostic = result.diagnostic
+            if (result.panel)
+                root.panelState = result.panel
             const next = result.state === "busy" ? result.cached : result
             if (next && (next.values !== undefined || root.operation === "poll" || next.state === "reconnecting") && next.state) {
                 checkNotifications(root.snapshot, next)
@@ -185,6 +200,7 @@ Item {
         target: root.settings
         function onDemoChanged() {
             root.values = {}
+            root.panelState = {}
             root.snapshot = {state: "starting", values: {}, quality: {}}
             root.poll(true)
         }

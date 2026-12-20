@@ -172,3 +172,11 @@ simultâneas do perfil ou do fone invalidam uma confirmação antiga e a
 aplicação confirmada usa o perfil salvo. Os testes também cobrem alterações
 de Hi-Res e de proteção auditiva bloqueadas para atalhos. O diálogo é
 simulado nesses ensaios e o fone físico não é alterado.
+
+### Indicadores do painel
+
+O teste Qt Quick verifica os indicadores opcionais e o layout horizontal e
+vertical. Os testes Python confirmam a expiração do estado do observador,
+a prioridade do perfil automático e a invalidação do perfil manual após
+uma alteração externa. A leitura do microfone foi simulada e conferida
+apenas quando a opção estava habilitada.

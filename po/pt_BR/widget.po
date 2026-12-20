@@ -447,3 +447,33 @@ msgstr "Identificar N9Ctrl"
 
 msgid "Keyboard shortcuts"
 msgstr "Atalhos de teclado"
+
+msgid "Show active profile on the panel"
+msgstr "Mostrar o perfil ativo no painel"
+
+msgid "Show automation status on the panel"
+msgstr "Mostrar o estado da automação no painel"
+
+msgid "Show when the default microphone is muted"
+msgstr "Mostrar quando o microfone padrão estiver silenciado"
+
+msgid "Automation enabled"
+msgstr "Automação habilitada"
+
+msgid "Automation paused"
+msgstr "Automação suspensa"
+
+msgid "Observing activities"
+msgstr "Observando atividades"
+
+msgid "Default microphone muted"
+msgstr "Microfone padrão silenciado"
+
+msgid "Rule · %1"
+msgstr "Regra · %1"
+
+msgid "Application · %1"
+msgstr "Aplicativo · %1"
+
+msgid "EasyEffects · %1"
+msgstr "EasyEffects · %1"

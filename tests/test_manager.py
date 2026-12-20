@@ -287,6 +287,36 @@ class ManagerTests(unittest.TestCase):
         self.assertEqual(self.call("shortcut_profile_preview", action="profile-cinema")["state"], "restricted")
         self.assertFalse((self.root / "device.json").exists())
 
+    def test_panel_reports_confirmed_manual_profile_and_expires_automation(self):
+        profile = dict(id="my-cinema", name="Cinema pessoal", changes={"mode": "ambient"})
+        preview = self.call("preview", changes=profile["changes"])
+        self.assertTrue(self.call("apply", changes=profile["changes"], profile=profile,
+                                  confirmed=True, expected=preview["diff"], old=preview["before"])["ok"])
+        with patch.object(manager.system_audio, "volume") as volume:
+            panel = self.call("poll")["panel"]
+            self.assertEqual(panel["profile"]["id"], "my-cinema")
+            volume.assert_not_called()
+            volume.return_value = {"muted": True}
+            self.assertTrue(self.call("poll", panelMic=True)["panel"]["micMuted"])
+            volume.assert_called_once_with("input")
+
+        path = manager.RUNTIME / "context-status.json"
+        status = dict(running=True, applying=True, automatic="cinema", suggestion={"rule": "Filmes"},
+                      updated=manager.time.time())
+        manager.save(path, status)
+        panel = self.call("poll")["panel"]
+        self.assertEqual(panel["profile"]["id"], "cinema")
+        self.assertEqual(panel["reason"], "Filmes")
+        self.assertEqual(panel["automation"], "active")
+        manager.save(path, dict(status, updated=0))
+        panel = self.call("poll")["panel"]
+        self.assertNotIn("automation", panel)
+        self.assertEqual(panel["profile"]["id"], "my-cinema")
+        self.call("set", changes={"mode": "off"})
+        self.assertNotIn("profile", self.call("poll")["panel"])
+        self.call("set", changes={"mode": "ambient"})
+        self.assertNotIn("profile", self.call("poll")["panel"])
+
     def test_timeout(self):
         backend = manager.Backend(self.options)
         with patch.dict(os.environ, {"AKG_FAKE_CASE": "timeout"}):
