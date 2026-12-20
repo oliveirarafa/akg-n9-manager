@@ -23,6 +23,7 @@ jobs:
           python3 -m json.tool package/contents/data/catalog.json >/dev/null
           python3 -m json.tool package/contents/data/preferences.json >/dev/null
           python3 -m unittest discover -s tests -v
+          node tests/test_browser_worker.cjs
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             version=$(python3 -c 'import json; print(json.load(open("package/metadata.json"))["KPlugin"]["Version"])')
             test "$GITHUB_REF_NAME" = "v$version"

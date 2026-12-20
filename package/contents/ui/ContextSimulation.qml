@@ -18,10 +18,11 @@ ColumnLayout {
     }
     property bool loaded: false
     property int editing: -1
-    property var kinds: ["playback", "capture", "mpris", "focus", "fullscreen"]
+    property var kinds: ["playback", "capture", "mpris", "focus", "fullscreen", "streaming"]
     readonly property bool limitsOnly: kind.currentIndex === root.kinds.length
     property var kindNames: ["Áudio em reprodução", "Captura de microfone", "Player em reprodução (MPRIS)",
-                                 i18n("Janela em foco (KWin)"), i18n("Janela em tela cheia (KWin)")]
+                                 i18n("Janela em foco (KWin)"), i18n("Janela em tela cheia (KWin)"),
+                                 i18n("Serviço com áudio no navegador")]
 
     function label(profile) {
         const match = profiles.find(item => item.id === profile)

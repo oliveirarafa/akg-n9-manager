@@ -9,6 +9,7 @@ import subprocess
 import sys
 import time
 
+import browser_context
 from context_automation import paused as is_paused
 from context_detector import DEFAULT_RULES, choose, fresh_battery, signals_now, validate_rules
 from kwin_context import Observer
@@ -215,7 +216,11 @@ def monitor(base, runtime, read, save, dispatch):
                 window_observer.close()
                 window_observer = None
                 window_check_at = 0
+            streaming = any(rule["signal"] == "streaming" or rule.get("second", {}).get("signal") == "streaming"
+                            for rule in rules)
             current_signals = signals | window_signals
+            if streaming:
+                current_signals.update(browser_context.signals_now())
 
             pause_state = read(pause, {})
             paused = is_paused(pause_state)

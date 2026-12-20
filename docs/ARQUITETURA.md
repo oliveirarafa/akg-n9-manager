@@ -29,3 +29,16 @@ regra com tela cheia e reprodução de áudio pode combinar os dois sinais com E
 usando os identificadores específicos de cada fonte. O nome de uma janela não
 aparece na simulação. Para o Brave, o identificador do aplicativo não distingue
 serviços de streaming. Em Fedora, o adaptador usa o pacote `python3-gobject-base`.
+
+### Serviços com áudio no navegador
+
+A extensão Chromium opcional observa quais abas estão audíveis. Ela consulta a
+origem HTTPS apenas para identificar os domínios declarados no manifesto. Pelo
+Native Messaging, envia uma lista de identificadores de serviço, sem URLs,
+títulos, dados de conta ou conteúdo. O host local rejeita campos adicionais e
+mantém o estado no diretório da sessão. Abas anônimas e silenciadas ficam de fora.
+Os sinais expiram se a extensão não renovar a comunicação.
+
+A detecção representa áudio audível em um site. Ela pode corresponder a anúncios
+ou prévias e não distingue o gênero de um vídeo. Use captura e MPRIS para os
+casos em que esses sinais forem mais adequados.

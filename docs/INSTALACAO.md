@@ -30,3 +30,27 @@ exibindo a versão anterior até recarregar.
 Para gerar os dois arquivos a partir do código, rode
 `./scripts/package.sh --bundle` com `zip`, `tar` e `gettext` instalados.
 O pacote `.plasmoid` sozinho instala só a parte visual no KDE.
+
+## Detecção opcional de streaming no navegador
+
+1. Abra a página de extensões do navegador, ative o modo de desenvolvedor e
+   carregue a pasta `${XDG_DATA_HOME:-$HOME/.local/share}/akg-n9-manager/browser`
+   como extensão sem compactação.
+2. Copie o ID mostrado na página e associe-o ao host local. Para Brave Origin:
+
+   ```bash
+   "${XDG_DATA_HOME:-$HOME/.local/share}/akg-n9-manager/browser-integration.sh" brave-origin ID_DA_EXTENSAO
+   ```
+
+   Para os diretórios de perfil padrão do Brave, Chrome e Chromium, use
+   `brave`, `chrome` ou `chromium`. Navegadores Flatpak e perfis com diretório
+   personalizado exigem validação própria.
+3. Recarregue a extensão. Reproduza áudio no site e clique em **Simular agora**.
+   Para criar uma regra, selecione **Serviço com áudio no navegador** e use
+   `netflix`, `prime-video`, `disney-plus`, `youtube`, `spotify-web` ou `twitch`.
+   Por exemplo, associe `netflix,prime-video,disney-plus` ao perfil Cinema.
+4. Para revogar a integração, desative ou remova a extensão e execute o mesmo
+   script com `--remove` no lugar do ID.
+
+O instalador disponibiliza os arquivos localmente. A autorização do navegador e
+a aplicação automática de regras continuam opcionais.

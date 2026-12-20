@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Adaptive Audio Manager — Streaming",
+  "version": "0.1.0",
+  "description": "Envia apenas o serviço com uma aba audível ao plasmoide local.",
+  "permissions": ["nativeMessaging", "alarms"],
+  "host_permissions": [
+    "https://www.netflix.com/*",
+    "https://www.youtube.com/*",
+    "https://www.primevideo.com/*",
+    "https://www.disneyplus.com/*",
+    "https://open.spotify.com/*",
+    "https://www.twitch.tv/*"
+  ],
+  "background": {"service_worker": "worker.js", "type": "module"}
+}

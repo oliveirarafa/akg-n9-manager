@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.2.3
+
+- Extensão opcional para usar serviços de streaming audíveis como sinal nas regras locais.
+
 ## 0.2.2
 
 - Regras opcionais de foco e tela cheia no KWin, com validação em sessão Wayland.

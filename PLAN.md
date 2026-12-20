@@ -67,7 +67,7 @@ Não há validação física de filtros novos nesta etapa.
 - [x] Editar, persistir e excluir regras pela seção Automações.
 - [ ] Implementar observação por eventos, prazos de estabilização, suspensão e aplicação automática.
 - [x] Incorporar foco e tela cheia do KWin com adesão explícita.
-- [ ] Incorporar sinais explícitos de serviços de streaming.
+- [x] Incorporar sinal opcional de abas audíveis para seis serviços, via Native Messaging.
 - [ ] Validar MPRIS ao vivo com Playerctl e testar atividades simultâneas com aplicativos reais.
 
 A simulação é sob demanda. O motor considera apenas identificadores de aplicativo,
@@ -233,7 +233,8 @@ do aplicativo. O arquivo não reúne mídia, áudio capturado ou títulos.
 - [x] Restringir regras por horário local e bateria recente, inclusive regras só de limite.
 - [x] Exibir as evidências do resultado de simulação.
 - [x] Integrar foco e tela cheia do KWin com teste em uma sessão Wayland real.
-- [ ] Identificar serviços específicos no navegador via sinal explícito.
+- [x] Identificar seis serviços pelo domínio de abas audíveis, com regras opt-in.
+- [ ] Validar serviços autenticados e ampliar cobertura de reuniões web.
 
 Horários que atravessam a meia-noite são aceitos. O horário final é
 exclusivo. Sem uma leitura recente do AKG, o limite de bateria não

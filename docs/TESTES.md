@@ -84,3 +84,12 @@ sessão detectou uma janela do Brave em foco e outra do Konsole em tela cheia.
 Ao encerrar o Konsole, o sinal deixou de corresponder. O teste unitário cobre
 a combinação de tela cheia com reprodução e a rejeição de identificadores inválidos.
 O teste de sessão não aplicou perfis e não fez escritas no dispositivo.
+
+### Contexto de streaming
+
+Os testes usam eventos de abas simulados para conferir a seleção pelo serviço,
+a exclusão de abas anônimas ou silenciadas e o encerramento do canal ao parar.
+O teste de integração executa o host Python real, envia quadros Native Messaging
+por stdin e confere a regra, a expiração e a limpeza. O ensaio isolado no Brave
+Origin em modo headless não produziu um sinal. A validação com uma extensão
+carregada em sessão gráfica e com serviços reais permanece pendente.

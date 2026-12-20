@@ -15,6 +15,7 @@ from urllib.parse import unquote, urlsplit
 import app_audio
 import audio_diagnostics
 import context_automation
+import browser_context
 import context_detector
 import context_monitor
 import environment_backup
@@ -670,6 +671,7 @@ class Backend:
                 return dict(ok=True, rules=rules)
             signals, missing = ({("playback", "rpcs3"), ("mpris", "spotify")}, []) if self.demo else context_detector.signals_now()
             if not self.demo:
+                signals.update(browser_context.signals_now())
                 observation = read(RUNTIME / "context-status.json", {})
                 if time.time() - observation.get("updated", 0) < 10:
                     signals.update((item["kind"], item["app"]) for item in observation.get("signals", [])

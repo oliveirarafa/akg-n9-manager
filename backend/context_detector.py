@@ -8,7 +8,7 @@ import subprocess
 
 STREAMS = {"Stream/Output/Audio": "playback", "Stream/Input/Audio": "capture"}
 WINDOW_SIGNALS = {"focus", "fullscreen"}
-SIGNALS = {"playback", "capture", "mpris"} | WINDOW_SIGNALS
+SIGNALS = {"playback", "capture", "mpris", "streaming"} | WINDOW_SIGNALS
 DEFAULT_RULES = [
     {"name": "Reunião com captura ativa", "apps": "zoom,teams,discord", "signal": "capture",
      "profile": "meeting-direct", "priority": 100},

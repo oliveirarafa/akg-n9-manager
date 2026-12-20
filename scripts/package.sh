@@ -14,6 +14,6 @@ mv -- "$tmp/widget.zip" "$target"
 printf '%s\n' "$target"
 
 if [[ "${1:-}" == --bundle ]]; then
-    tar --exclude=__pycache__ -czf akg-n9-manager-install.tar.gz -- akg-n9-manager.plasmoid         backend package/contents/data audio LICENSE docs/RESTAURACAO.md docs/COMPATIBILIDADE.md         docs/INSTALACAO.md docs/TESTES.md scripts/install.sh scripts/uninstall.sh scripts/doctor.sh
+    tar --exclude=__pycache__ -czf akg-n9-manager-install.tar.gz -- akg-n9-manager.plasmoid         backend browser package/contents/data audio LICENSE docs/RESTAURACAO.md docs/COMPATIBILIDADE.md         docs/INSTALACAO.md docs/TESTES.md scripts/install.sh scripts/browser-integration.sh scripts/uninstall.sh scripts/doctor.sh
     printf '%s\n' "$PWD/akg-n9-manager-install.tar.gz"
 fi
