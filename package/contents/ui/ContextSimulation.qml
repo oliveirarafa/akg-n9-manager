@@ -186,8 +186,19 @@ ColumnLayout {
         Layout.fillWidth: true
         wrapMode: Text.WordWrap
         textFormat: Text.PlainText
+        objectName: "automationResult"
         visible: !!root.monitor.automatic || !!root.monitor.automationError
-        text: root.monitor.automationError || ("Perfil aplicado: " + root.label(root.monitor.automatic))
+        text: {
+            const report = root.monitor.automationReport || {}
+            const fields = [
+                [i18n("Confirmados"), report.applied], [i18n("Falharam"), report.failed],
+                [i18n("Pendentes"), report.pending]
+            ]
+            return [root.monitor.automationError || i18n("Perfil aplicado: %1", root.label(root.monitor.automatic)),
+                    ...fields.filter(entry => entry[1]?.length).map(entry =>
+                        entry[0] + " · " + entry[1].map(key => root.controller.label(key)).join(", "))]
+                   .join("\n")
+        }
     }
     GridLayout {
         columns: 2
@@ -199,10 +210,45 @@ ColumnLayout {
         QQC.SpinBox { id: hold; from: 0; to: 300; value: root.timing.hold; editable: true }
     }
     PC.Button {
+        id: noticeOptions
+        checkable: true
+        text: i18n("Notificações da automação")
+        icon.name: "preferences-desktop-notification"
+    }
+    PC.CheckBox {
+        id: notifyApplied
+        visible: noticeOptions.checked
+        text: i18n("Avisar ao aplicar um perfil")
+        checked: !!root.timing.notify_applied
+        enabled: applyEnabled.checked && applyEnabled.enabled
+    }
+    PC.CheckBox {
+        id: notifyRestored
+        visible: noticeOptions.checked
+        text: i18n("Avisar ao restaurar o áudio")
+        checked: !!root.timing.notify_restored
+        enabled: applyEnabled.checked && applyEnabled.enabled
+        QQC.ToolTip.visible: hovered || activeFocus
+        QQC.ToolTip.text: i18n("Avisa quando a automação devolve os ajustes de antes da atividade.")
+    }
+    PC.CheckBox {
+        id: notifyFailed
+        objectName: "notifyAutomationFailed"
+        visible: noticeOptions.checked
+        text: i18n("Avisar sobre falhas na automação")
+        checked: !!root.timing.notify_failed
+        enabled: applyEnabled.checked && applyEnabled.enabled
+        QQC.ToolTip.visible: hovered || activeFocus
+        QQC.ToolTip.text: i18n("Inclui aplicação parcial. Tentativas repetidas da mesma regra não geram novos avisos.")
+    }
+    PC.Button {
         text: "Salvar observação"
+        objectName: "saveObservation"
         enabled: !root.controller.inFlight && !root.controller.settings.demo
         onClicked: root.controller.send("context_monitor_config", {settings: {
-            enabled: watchEnabled.checked, kwin: watchKwin.checked, apply: watchEnabled.checked && applyEnabled.checked, activation: activation.value, release: release.value, hold: hold.value
+            enabled: watchEnabled.checked, kwin: watchKwin.checked, apply: watchEnabled.checked && applyEnabled.checked,
+            activation: activation.value, release: release.value, hold: hold.value,
+            notify_applied: notifyApplied.checked, notify_restored: notifyRestored.checked, notify_failed: notifyFailed.checked
         }})
     }
     PC.ComboBox {

@@ -56,3 +56,14 @@ disponível para desativar a pausa manualmente.
 O mesmo sinal pode ser usado como condição **Aplicativo com janela aberta
 (KWin)**. Para regras de jogos, combine a janela aberta com áudio em reprodução
 ou tela cheia para evitar que apenas a janela do launcher acione o perfil.
+
+### Notificações da automação
+
+Em **Automações**, expanda **Notificações da automação**, escolha os avisos de
+aplicação, restauração ou falha e clique em **Salvar observação**. As categorias
+iniciam desativadas e são compartilhadas entre os widgets da sessão. O observador
+envia os avisos ao daemon de notificações pelo D-Bus, inclusive quando o popup
+está fechado. Uma falha repetida da mesma regra só é notificada novamente após
+uma mudança significativa, como uma aplicação parcial ou a recuperação.
+Se o daemon estiver indisponível, a automação continua e o resultado permanece
+visível na interface.

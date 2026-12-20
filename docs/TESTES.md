@@ -120,3 +120,10 @@ exclusão rejeitada, o conflito causado por uma lista atualizada, a reordenaçã
 de perfis e a preservação da digitação durante as respostas do observador.
 A suíte passou no Fedora 45 com Qt 6.12.1 em Wayland e offscreen, sem
 avisos de ciclo de altura no editor.
+
+### Notificações de automação
+
+Um daemon de teste no barramento isolado recebeu a chamada real de notificação
+com o nome do aplicativo, ícone, título e corpo esperados. Os testes unitários
+cobrem adesão explícita, tentativas repetidas, aplicação parcial e restauração.
+Nenhum perfil do AKG foi alterado nesses ensaios.

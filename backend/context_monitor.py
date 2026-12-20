@@ -1,5 +1,6 @@
 """Single session observer for the automation simulator."""
 import fcntl
+from html import escape
 import json
 import os
 from pathlib import Path
@@ -14,14 +15,17 @@ from context_automation import paused as is_paused
 from context_detector import DEFAULT_RULES, choose, fresh_battery, signals_now, validate_rules
 from kwin_context import Observer
 
-DEFAULT_SETTINGS = {"enabled": False, "apply": False, "kwin": False, "activation": 5, "release": 20, "hold": 30, "history": False, "retention": 14}
+DEFAULT_SETTINGS = {"enabled": False, "apply": False, "kwin": False, "activation": 5, "release": 20,
+                    "hold": 30, "history": False, "retention": 14, "notify_applied": False,
+                    "notify_restored": False, "notify_failed": False}
 
 
 def validate_settings(settings):
     if not isinstance(settings, dict) or set(settings) - DEFAULT_SETTINGS.keys():
         raise ValueError("Configuração de monitoramento inválida")
     settings = dict(DEFAULT_SETTINGS, **settings)
-    if any(type(settings[key]) is not bool for key in ("enabled", "apply", "kwin", "history")):
+    if any(type(settings[key]) is not bool for key in ("enabled", "apply", "kwin", "history",
+                                                               "notify_applied", "notify_restored", "notify_failed")):
         raise ValueError("Estado do monitoramento inválido")
     for key, limit in (("activation", 60), ("release", 120), ("hold", 300)):
         if type(settings[key]) is not int or not 0 <= settings[key] <= limit:
@@ -53,6 +57,51 @@ def history(base, runtime, read, save, *, event=None, clear=False):
         if entries != kept:
             save(path, kept)
         return list(reversed(kept))
+
+
+def desktop_notice(title, body):
+    try:
+        from gi.repository import Gio, GLib
+    except ImportError:
+        return
+    try:
+        bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+        bus.call_sync("org.freedesktop.Notifications", "/org/freedesktop/Notifications",
+                      "org.freedesktop.Notifications", "Notify",
+                      GLib.Variant("(susssasa{sv}i)", ("AKG N9 Manager", 0, "audio-headphones",
+                                                     title, body, [], {}, -1)),
+                      None, Gio.DBusCallFlags.NO_AUTO_START, 750, None)
+    except GLib.Error:
+        # A missing desktop daemon must not affect changes to the audio state.
+        pass
+
+
+class AutomationNotices:
+    def __init__(self):
+        self.failed = set()
+
+    def transition(self, result, match, previous, settings):
+        if result["ok"]:
+            self.failed.clear()
+            current = result.get("automatic")
+            if current and (current != previous or result.get("changed")) and settings["notify_applied"]:
+                desktop_notice("Perfil automático aplicado", escape(match["rule"]))
+            elif not current and result.get("changed") and settings["notify_restored"]:
+                desktop_notice("Áudio restaurado", "A automação restaurou os ajustes anteriores.")
+            return
+
+        if not settings["notify_failed"] or result.get("state") == "busy":
+            return
+        partial = bool(result.get("report", {}).get("applied"))
+        identity = (match["ruleIndex"], match["profile"]) if match else None
+        key = (identity, partial)
+        if key in self.failed:
+            return
+        self.failed.add(key)
+        if partial:
+            desktop_notice("Perfil aplicado parcialmente", "Veja em Automações quais ajustes precisam de revisão.")
+        else:
+            desktop_notice("Falha na automação de áudio", "Consulte Automações para ver os detalhes.")
 
 
 class Stability:
@@ -146,6 +195,7 @@ def monitor(base, runtime, read, save, dispatch):
     commands = (("pw-dump", "-N", "--monitor"),
                 ("playerctl", "--all-players", "--follow", "status"))
     stability = Stability()
+    notices = AutomationNotices()
     snapshot_due = time.monotonic()
     reconnect_at = {}
     previous_rules = None
@@ -156,6 +206,7 @@ def monitor(base, runtime, read, save, dispatch):
     last_transition = object()
     applied = None
     automation_error = ""
+    automation_report = {}
     retry_at = 0
     verify_at = 0
     window_observer = None
@@ -256,6 +307,7 @@ def monitor(base, runtime, read, save, dispatch):
                     last_transition = fingerprint
                 previous = applied
                 applied = result.get("automatic")
+                notices.transition(result, match, previous, settings)
                 if settings["history"]:
                     if result["ok"] and (applied or previous or result.get("changed")):
                         history(base, runtime, read, save, event=dict(
@@ -268,20 +320,25 @@ def monitor(base, runtime, read, save, dispatch):
                             rule=match["rule"] if match else "", app=match["app"] if match else "",
                             code=result.get("state", "command")))
                 automation_error = "" if result["ok"] else result.get("detail", result.get("state", ""))
+                automation_report = result.get("report", {}) if not result["ok"] else {}
             elif not match and not journal:
+                notices.failed.clear()
                 last_transition = fingerprint
                 applied = None
                 automation_error = pause_state.get("detail", "")
+                automation_report = {}
             elif journal and not paused and now >= verify_at:
                 verify_at = now + 15
                 checked = dispatch({"op": "context_automatic", "verifyOnly": True})
                 if checked.get("state") == "changed":
                     automation_error = checked["detail"]
+                    automation_report = {}
+                    notices.transition(checked, None, applied, settings)
                     applied = None
             report = dict(running=settings["enabled"], paused=paused, candidate=stability.candidate,
                           pausedApp=pause_state.get("app", ""), kwinReady=ready,
                           manual=pause_state.get("manual", False), automatic=applied, automationError=automation_error,
-                          suggestion=stability.active, missing=unavailable,
+                          suggestion=stability.active, missing=unavailable, automationReport=automation_report,
                           signals=[dict(kind=kind, app=app) for kind, app in sorted(current_signals)])
             if report != last_report or now - last_write >= 4:
                 save(status_file, dict(report, updated=time.time()))

@@ -6,7 +6,7 @@ from unittest.mock import patch
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
-from context_monitor import DEFAULT_SETTINGS, PipeWireEvents, Stability, history, validate_settings
+from context_monitor import AutomationNotices, DEFAULT_SETTINGS, PipeWireEvents, Stability, history, validate_settings
 
 
 class MonitorTests(unittest.TestCase):
@@ -47,6 +47,31 @@ class MonitorTests(unittest.TestCase):
     def test_validate_limits(self):
         with self.assertRaises(ValueError):
             validate_settings(dict(DEFAULT_SETTINGS, activation=-1))
+
+    @patch("context_monitor.desktop_notice")
+    def test_automation_notices_are_opt_in_and_collapse_retry_failures(self, notify):
+        notices = AutomationNotices()
+        match = dict(rule="<Cinema>", ruleIndex=0, profile="cinema")
+        applied = dict(ok=True, automatic="cinema", changed=["mode"])
+        failed = dict(ok=False, state="offline")
+        notices.transition(applied, match, None, DEFAULT_SETTINGS)
+        notices.transition(failed, match, None, DEFAULT_SETTINGS)
+        notify.assert_not_called()
+
+        settings = dict(DEFAULT_SETTINGS, notify_applied=True, notify_restored=True, notify_failed=True)
+        notices.transition(dict(ok=False, state="busy"), match, None, settings)
+        notify.assert_not_called()
+        notices.transition(failed, match, None, settings)
+        notices.transition(dict(ok=False, state="dongle"), match, None, settings)
+        self.assertEqual(notify.call_count, 1)
+        notices.transition(dict(ok=False, state="command", report={"applied": ["mode"]}), match, None, settings)
+        self.assertEqual(notify.call_args.args[0], "Perfil aplicado parcialmente")
+        notices.transition(applied, match, None, settings)
+        notify.assert_called_with("Perfil automático aplicado", "&lt;Cinema&gt;")
+        notices.transition(dict(ok=True, automatic="cinema", changed=[]), match, "cinema", settings)
+        self.assertEqual(notify.call_count, 3)
+        notices.transition(dict(ok=True, automatic=None, changed=["mode"]), None, "cinema", settings)
+        self.assertEqual(notify.call_args.args[0], "Áudio restaurado")
 
     def test_history_is_opt_in_and_honors_retention(self):
         from manager import read, save

@@ -249,3 +249,11 @@ corresponde. A aprovação por regra continua obrigatória para executar ações
 - [x] Preservar foco, texto e seletor de aplicativos quando o observador atualiza o estado.
 - [x] Usar o identificador do perfil para manter a seleção após reordenação.
 - [x] Testar o editor no Qt Quick Test em Wayland e offscreen.
+
+### Notificações de automação
+
+- [x] Notificar separadamente aplicação, restauração e falhas, com adesão explícita.
+- [x] Distinguir aplicação parcial e mostrar ajustes confirmados, com falha e pendentes.
+- [x] Evitar notificações duplicadas durante tentativas de recuperação ou uso de vários widgets.
+- [x] Validar a chamada de notificação em um barramento D-Bus de teste.
+- [ ] Validar o comportamento das notificações em uma sessão real com perfis e o AKG físico.

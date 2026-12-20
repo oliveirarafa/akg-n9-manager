@@ -640,7 +640,8 @@ class Backend:
             pause = RUNTIME / "context-pause.json"
             if op == "context_monitor_config":
                 changes = req.get("settings")
-                if not isinstance(changes, dict) or set(changes) - {"enabled", "apply", "kwin", "activation", "release", "hold"}:
+                if not isinstance(changes, dict) or set(changes) - {"enabled", "apply", "kwin", "activation", "release", "hold",
+                                                                     "notify_applied", "notify_restored", "notify_failed"}:
                     raise ValueError("Configuração de monitoramento inválida")
                 current = context_monitor.validate_settings(read(config, context_monitor.DEFAULT_SETTINGS))
                 save(config, context_monitor.validate_settings(dict(current, **changes)))

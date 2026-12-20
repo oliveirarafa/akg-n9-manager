@@ -86,6 +86,20 @@ Item {
             findChild(editor, "saveRule").clicked()
             compare(fake.request.options.rules[0].profile, "cinema")
         }
+        function test_automation_notice_preferences_and_partial_result() {
+            const settings = {enabled: true, kwin: true, apply: true, activation: 5, release: 20, hold: 30}
+            fake.completed("context_monitor_status", {monitor: {settings, automationError: "Falha parcial",
+                automationReport: {applied: ["mode"], failed: ["limiter"], pending: ["voice_prompt"]}}})
+            const summary = findChild(editor, "automationResult")
+            verify(summary.text.includes("Confirmados · mode"))
+            verify(summary.text.includes("Falharam · limiter"))
+            verify(summary.text.includes("Pendentes · voice_prompt"))
+            findChild(editor, "notifyAutomationFailed").checked = true
+            findChild(editor, "saveObservation").clicked()
+            compare(fake.request.options.settings.notify_failed, true)
+            compare(fake.request.options.settings.notify_applied, false)
+            compare(fake.request.options.settings.notify_restored, false)
+        }
         function test_observation_refresh_preserves_editor() {
             const settings = {enabled: true, kwin: true, apply: false, activation: 5, release: 20, hold: 30}
             const signals = [{kind: "open", app: "org.kde.konsole"}]

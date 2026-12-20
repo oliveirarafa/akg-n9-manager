@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 0.2.6
+
+- Notificações opcionais para aplicação, restauração e falhas da automação.
+- Detalhes de ajustes confirmados, pendentes e com falha na tela de Automações.
+
 ## 0.2.5
 
 - Preserva a edição de regras durante atualizações e falhas, detecta conflitos e mantém o perfil selecionado ao reordenar a lista.
