@@ -9,6 +9,12 @@ ColumnLayout {
     required property var controller
     required property var profiles
     property var rules: []
+    property var originalRules: []
+    property var openApps: []
+    property string selectedProfile: ""
+    readonly property var draftProfile: profiles.find(item => item.id === selectedProfile)
+    property int pendingSelection: -1
+    property string ruleError: ""
     property var result: null
     property var monitor: ({})
     property var timing: ({enabled: false, apply: false, activation: 5, release: 20, hold: 30})
@@ -19,7 +25,9 @@ ColumnLayout {
     property bool loaded: false
     property int editing: -1
     property var kinds: ["playback", "capture", "mpris", "focus", "fullscreen", "streaming", "open"]
+    readonly property real selectorHeight: Kirigami.Units.gridUnit * 1.5
     readonly property bool limitsOnly: kind.currentIndex === root.kinds.length
+    readonly property bool rulesChanged: JSON.stringify(rules) !== JSON.stringify(originalRules)
     property var kindNames: ["Áudio em reprodução", "Captura de microfone", "Player em reprodução (MPRIS)",
                                  i18n("Janela em foco (KWin)"), i18n("Janela em tela cheia (KWin)"),
                                  i18n("Serviço com áudio no navegador"), i18n("Aplicativo com janela aberta (KWin)")]
@@ -31,10 +39,12 @@ ColumnLayout {
     function load(index) {
         const rule = rules[index]
         editing = index
+        originalRules = rules
+        ruleError = ""
         ruleName.text = rule ? rule.name : ""
         apps.text = rule ? rule.apps : ""
         kind.currentIndex = rule ? (rule.signal === "limits" ? kinds.length : Math.max(0, kinds.indexOf(rule.signal))) : 0
-        target.currentIndex = rule ? profiles.findIndex(item => item.id === rule.profile) : 0
+        selectedProfile = rule ? rule.profile : profiles[0]?.id || ""
         priority.value = rule ? rule.priority : 50
         approve.checked = !!rule?.automatic
         approveEffects.checked = !!rule?.automaticEffects
@@ -61,16 +71,29 @@ ColumnLayout {
     Connections {
         target: root.controller
         function onCompleted(op, result) {
-            if ((op === "context_rules" || op === "context_save") && result.ok) {
+            if (op === "context_rules" && result.ok) {
                 root.rules = result.rules
+                if (!root.loaded)
+                    root.load(-1)
                 root.loaded = true
-                if (op === "context_save")
-                    root.result = null
-                else if (root.visible)
+                if (root.visible)
                     Qt.callLater(root.refreshMonitor)
+            }
+            if (op === "context_save") {
+                if (result.ok) {
+                    root.rules = result.rules
+                    root.load(root.pendingSelection)
+                    root.result = null
+                } else {
+                    root.ruleError = result.detail || i18n("Não foi possível salvar a regra. Tente novamente.")
+                }
+                root.pendingSelection = -1
             }
             if (result.monitor) {
                 root.monitor = result.monitor
+                const apps = (result.monitor.signals || []).filter(item => item.kind === "open").map(item => item.app)
+                if (JSON.stringify(root.openApps) !== JSON.stringify(apps))
+                    root.openApps = apps
                 if (JSON.stringify(root.timing) !== JSON.stringify(result.monitor.settings))
                     root.timing = result.monitor.settings
             }
@@ -99,7 +122,7 @@ ColumnLayout {
             onClicked: root.controller.send("context_simulate")
         }
         PC.Button {
-            text: "Carregar regras"
+            text: i18n("Atualizar lista de regras")
             enabled: !root.controller.busy
             onClicked: root.controller.send("context_rules")
         }
@@ -185,6 +208,7 @@ ColumnLayout {
     PC.ComboBox {
         Layout.fillWidth: true
         implicitWidth: Kirigami.Units.gridUnit * 14
+        implicitHeight: root.selectorHeight
         model: ["Retomar agora", "Suspender 15 minutos", "Suspender 30 minutos",
                 "Suspender 1 hora", "Suspender até o próximo login", "Fixar estado atual"]
         enabled: !root.controller.inFlight && root.timing.enabled
@@ -196,7 +220,9 @@ ColumnLayout {
     PC.ComboBox {
         Layout.fillWidth: true
         implicitWidth: Kirigami.Units.gridUnit * 14
-        model: (root.monitor.signals || []).filter(item => item.kind === "open").map(item => item.app)
+        implicitHeight: root.selectorHeight
+        objectName: "pauseAppSelector"
+        model: root.openApps
         enabled: !root.controller.inFlight && !!root.monitor.kwinReady && count > 0
         currentIndex: -1
         displayText: i18n("Suspender até fechar um aplicativo")
@@ -211,19 +237,31 @@ ColumnLayout {
     PC.ComboBox {
         Layout.fillWidth: true
         implicitWidth: Kirigami.Units.gridUnit * 14
-        currentIndex: root.editing + 1
-        model: ["Nova regra"].concat(root.rules.map(rule => rule.name))
+        implicitHeight: root.selectorHeight
+        objectName: "ruleSelector"
+        currentIndex: root.rulesChanged ? -1 : root.editing + 1
+        model: [i18n("Nova regra")].concat(root.rules.map(rule => rule.name))
         onActivated: index => root.load(index - 1)
         Accessible.name: "Regra para editar"
     }
+    PC.Label {
+        Layout.fillWidth: true
+        wrapMode: Text.WordWrap
+        textFormat: Text.PlainText
+        visible: text.length > 0
+        text: root.ruleError || (root.rulesChanged
+              ? i18n("Selecione uma regra na lista atualizada para editar.") : "")
+    }
     PC.TextField {
         id: ruleName
+        objectName: "ruleName"
         Layout.fillWidth: true
         placeholderText: "Nome da regra"
         maximumLength: 100
     }
     PC.TextField {
         id: apps
+        objectName: "ruleApps"
         visible: !root.limitsOnly
         Layout.fillWidth: true
         placeholderText: "Identificadores de apps separados por vírgulas"
@@ -235,6 +273,7 @@ ColumnLayout {
         id: kind
         Layout.fillWidth: true
         implicitWidth: Kirigami.Units.gridUnit * 14
+        implicitHeight: root.selectorHeight
         model: root.kindNames.concat(["Somente bateria ou horário"])
         Accessible.name: "Sinal da regra"
     }
@@ -243,7 +282,7 @@ ColumnLayout {
         visible: !root.limitsOnly
         Layout.fillWidth: true
         implicitWidth: Kirigami.Units.gridUnit * 14
-        implicitHeight: Kirigami.Units.gridUnit * 1.5
+        implicitHeight: root.selectorHeight
         model: ["Um sinal", "E · exigir os dois sinais", "OU · aceitar qualquer sinal"]
         Accessible.name: "Combinação de condições"
     }
@@ -259,7 +298,7 @@ ColumnLayout {
         visible: !root.limitsOnly && operator.currentIndex > 0
         Layout.fillWidth: true
         implicitWidth: Kirigami.Units.gridUnit * 14
-        implicitHeight: Kirigami.Units.gridUnit * 1.5
+        implicitHeight: root.selectorHeight
         model: root.kindNames
         Accessible.name: "Segundo sinal da regra"
     }
@@ -286,9 +325,15 @@ ColumnLayout {
         id: target
         Layout.fillWidth: true
         implicitWidth: Kirigami.Units.gridUnit * 14
-        model: root.profiles.map(item => item.pt || item.name)
+        implicitHeight: root.selectorHeight
+        objectName: "ruleProfile"
+        model: root.profiles.map(item => ({label: item.pt || item.name, id: item.id}))
+        textRole: "label"
+        valueRole: "id"
+        currentValue: root.selectedProfile
         Accessible.name: "Perfil sugerido"
         onActivated: {
+            root.selectedProfile = currentValue
             approve.checked = false
             approveEffects.checked = false
         }
@@ -305,7 +350,7 @@ ColumnLayout {
         wrapMode: Text.WordWrap
         visible: approve.checked
         text: {
-            const keys = Object.keys(root.approvedChanges(root.profiles[target.currentIndex]))
+            const keys = Object.keys(root.approvedChanges(root.draftProfile))
             return keys.length ? keys.map(key => root.controller.label(key)).join(" · ")
                                : "Este perfil não contém ajustes autorizáveis no fone."
         }
@@ -313,7 +358,7 @@ ColumnLayout {
     PC.CheckBox {
         id: approveEffects
         text: "Autorizar EasyEffects para esta regra"
-        enabled: !root.controller.settings.demo && Object.keys(root.profiles[target.currentIndex]?.effects || {}).length > 0
+        enabled: !root.controller.settings.demo && Object.keys(root.draftProfile?.effects || {}).length > 0
         QQC.ToolTip.visible: hovered || activeFocus
         QQC.ToolTip.text: "Requer presets iniciais que possam ser restaurados. Ao autorizar AutoEq, confirme que o EQ interno corresponde à condição exibida."
     }
@@ -323,7 +368,7 @@ ColumnLayout {
         textFormat: Text.PlainText
         visible: approveEffects.checked
         text: {
-            const e = root.profiles[target.currentIndex]?.effects || {}
+            const e = root.draftProfile?.effects || {}
             return [e.output ? "Saída: " + e.output : "", e.input ? "Entrada: " + e.input : "",
                     e.bypass === undefined ? "" : "Bypass: " + (e.bypass ? "ativo" : "desativado"),
                     e.eq_condition ? "Confirme ANC e EQ interno " + (e.eq_condition === "studio" ? "Studio" : "padrão") : ""]
@@ -335,13 +380,14 @@ ColumnLayout {
         QQC.SpinBox { id: priority; from: 0; to: 999; value: 50; editable: true }
         PC.Button {
             text: "Salvar regra"
-            enabled: root.loaded && !root.controller.busy && !!ruleName.text.trim() && target.currentIndex >= 0 &&
+            objectName: "saveRule"
+            enabled: root.loaded && !root.rulesChanged && !root.controller.busy && !!ruleName.text.trim() && !!root.draftProfile &&
                 (root.limitsOnly ? lowBattery.checked || limitHours.checked :
                     !!apps.text.trim() && (operator.currentIndex === 0 || !!secondApps.text.trim()))
             onClicked: {
-                const updated = root.rules.slice()
+                const updated = root.originalRules.slice()
                 const rule = {name: ruleName.text, apps: root.limitsOnly ? "" : apps.text, signal: root.limitsOnly ? "limits" : root.kinds[kind.currentIndex],
-                              profile: root.profiles[target.currentIndex].id, priority: priority.value}
+                              profile: root.draftProfile.id, priority: priority.value}
                 if (!root.limitsOnly && operator.currentIndex) {
                     rule.operator = operator.currentIndex === 1 ? "all" : "any"
                     rule.second = {apps: secondApps.text, signal: root.kinds[secondKind.currentIndex]}
@@ -351,27 +397,26 @@ ColumnLayout {
                 if (limitHours.checked)
                     rule.hours = [startHour.text, endHour.text]
                 if (approve.checked)
-                    rule.automatic = root.approvedChanges(root.profiles[target.currentIndex])
+                    rule.automatic = root.approvedChanges(root.draftProfile)
                 if (approveEffects.checked && approveEffects.enabled)
-                    rule.automaticEffects = root.profiles[target.currentIndex].effects
-                if (root.editing < 0) {
-                    root.editing = updated.length
-                    updated.push(rule)
-                } else {
-                    updated[root.editing] = rule
-                }
-                root.controller.send("context_save", {rules: updated, expectedRules: root.rules})
+                    rule.automaticEffects = root.draftProfile.effects
+                root.pendingSelection = root.editing < 0 ? updated.length : root.editing
+                updated[root.pendingSelection] = rule
+                root.ruleError = ""
+                root.controller.send("context_save", {rules: updated, expectedRules: root.originalRules})
             }
         }
     }
     PC.Button {
         text: "Excluir regra selecionada"
-        enabled: !root.controller.busy && root.editing >= 0 && root.editing < root.rules.length
+        objectName: "deleteRule"
+        enabled: !root.rulesChanged && !root.controller.busy && root.editing >= 0 && root.editing < root.rules.length
         onClicked: {
-            const updated = root.rules.slice()
+            const updated = root.originalRules.slice()
             updated.splice(root.editing, 1)
-            root.controller.send("context_save", {rules: updated, expectedRules: root.rules})
-            root.load(-1)
+            root.pendingSelection = -1
+            root.ruleError = ""
+            root.controller.send("context_save", {rules: updated, expectedRules: root.originalRules})
         }
     }
 

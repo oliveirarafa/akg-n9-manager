@@ -241,3 +241,11 @@ do aplicativo. O arquivo não reúne mídia, áudio capturado ou títulos.
 Horários que atravessam a meia-noite são aceitos. O horário final é
 exclusivo. Sem uma leitura recente do AKG, o limite de bateria não
 corresponde. A aprovação por regra continua obrigatória para executar ações.
+
+### Confiabilidade do editor de automações
+
+- [x] Preservar rascunho e seleção após erro ao salvar ou excluir.
+- [x] Impedir gravação por índice quando outra instância atualiza a lista.
+- [x] Preservar foco, texto e seletor de aplicativos quando o observador atualiza o estado.
+- [x] Usar o identificador do perfil para manter a seleção após reordenação.
+- [x] Testar o editor no Qt Quick Test em Wayland e offscreen.

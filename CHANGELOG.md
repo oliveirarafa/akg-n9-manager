@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 0.2.5
+
+- Preserva a edição de regras durante atualizações e falhas, detecta conflitos e mantém o perfil selecionado ao reordenar a lista.
+- Corrige ciclos de cálculo de altura no editor de automações.
+
 ## 0.2.4
 
 - Pausa até fechar a última janela do aplicativo selecionado e condição de regra para aplicativos com janelas abertas.

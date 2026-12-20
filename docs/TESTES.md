@@ -112,3 +112,11 @@ detectou duas janelas do Konsole. Fechar a primeira manteve a pausa, e fechar
 a segunda permitiu retomar as regras após a confirmação. O teste não aplicou
 perfis. Os testes automatizados cobrem a validação de sinais recentes e a
 preservação de uma pausa posterior quando a solicitação de retomada está obsoleta.
+
+### Editor de automações
+
+O Qt Quick Test exercita a nova tentativa após uma falha de gravação, a
+exclusão rejeitada, o conflito causado por uma lista atualizada, a reordenação
+de perfis e a preservação da digitação durante as respostas do observador.
+A suíte passou no Fedora 45 com Qt 6.12.1 em Wayland e offscreen, sem
+avisos de ciclo de altura no editor.
