@@ -744,9 +744,7 @@ class Backend:
         if self.demo:
             raise Failure("restricted", "O backup do ambiente usa apenas dados físicos")
         operation = req["op"]
-        native_data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
-        flatpak_data = Path.home() / ".var/app/com.github.wwmm.easyeffects/data"
-        effects = environment_backup.preset_root(native_data if shutil.which("easyeffects") or not flatpak_data.is_dir() else None)
+        effects = preset_install_root()
         validation = dict(profiles=self.validate_profiles, rules=context_detector.validate_rules,
                           observation=context_monitor.validate_settings)
         path = local_file(req["file"])
@@ -977,6 +975,32 @@ class Backend:
         raise ValueError("unknown operation")
 
 
+def preset_install_root():
+    native_data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+    flatpak_data = Path.home() / ".var/app/com.github.wwmm.easyeffects/data"
+    return environment_backup.preset_root(native_data if shutil.which("easyeffects") or not flatpak_data.is_dir() else None)
+
+
+def preset_library(request):
+    operation = request["op"]
+    message = ""
+    if operation != "system_preset_list":
+        pipeline = request.get("direction")
+        action = "import" if operation == "system_preset_import" else "export"
+        try:
+            folders = system_audio.preset_folders(pipeline)
+            destination = preset_install_root()
+            folders = list(dict.fromkeys([destination / pipeline, *folders]))
+            name = environment_backup.exchange_preset(action, pipeline, local_file(request["file"]),
+                                                      folders, destination, request.get("name"))
+        except (OSError, ValueError) as error:
+            return dict(ok=False, state="preset_file", detail=str(error))
+        message = ("Preset importado: " if action == "import" else "Preset exportado: ") + name
+    return dict(ok=True, presetLibrary={direction: system_audio.preset_names(direction)
+                                       for direction in system_audio.TARGETS},
+                presetLibraryMessage=message)
+
+
 def system_operation(request):
     if request.get("demo"):
         return dict(ok=False, state="restricted", detail="Simulation does not control system audio")
@@ -993,6 +1017,8 @@ def system_operation(request):
         if request["op"] == "system_diagnostics_export":
             save(local_file(request["file"]), report)
         return dict(ok=True, audioDiagnostics=report)
+    if request["op"] in ("system_preset_list", "system_preset_import", "system_preset_export"):
+        return preset_library(request)
     if request["op"] == "system_compare_status":
         return dict(ok=True, effects=system_audio.comparison_status())
     if request["op"] == "system_app_events":
@@ -1018,7 +1044,7 @@ def system_operation(request):
 def dispatch(request):
     if not isinstance(request, dict) or not isinstance(request.get("op"), str):
         raise ValueError("invalid request")
-    if request["op"] in ("system_status", "system_open", "system_app_events", "system_compare_status", "system_diagnostics", "system_diagnostics_export", "system_diagnostics_measure"):
+    if request["op"] in ("system_status", "system_open", "system_app_events", "system_compare_status", "system_preset_list", "system_diagnostics", "system_diagnostics_export", "system_diagnostics_measure"):
         return system_operation(request)
     backend = Backend(request)
     RUNTIME.mkdir(mode=0o700, parents=True, exist_ok=True)

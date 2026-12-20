@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.2.14
+
+- Biblioteca de presets portáteis do EasyEffects com importação e exportação de arquivos individuais.
+
 ## 0.2.13
 
 - Comparação A/B do processamento do EasyEffects com confirmação de estado e preservação dos presets e dos ajustes do fone.

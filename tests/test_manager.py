@@ -330,6 +330,30 @@ class ManagerTests(unittest.TestCase):
             self.assertFalse(self.call("system_compare", value=False, expected=True, demo=True)["ok"])
             compare.assert_not_called()
 
+    def test_preset_library_roundtrip_and_collision_without_loading(self):
+        incoming = self.root / "Entrada nova.json"
+        exported = self.root / "Exportado.json"
+        preset = {"input": {"plugins_order": [], "blocklist": []}}
+        manager.save(incoming, preset)
+        with patch.dict(os.environ, {"XDG_DATA_HOME": str(self.root / "data"),
+                                     "XDG_CONFIG_HOME": str(self.root / "config")}), \
+             patch.object(manager.system_audio, "effects") as effects:
+            imported = self.call("system_preset_import", direction="input", file=incoming.as_uri())
+            self.assertTrue(imported["ok"], imported)
+            self.assertIn("Entrada nova", imported["presetLibrary"]["input"])
+            self.assertFalse(self.call("system_preset_import", direction="input", file=incoming.as_uri())["ok"])
+            self.assertFalse(self.call("system_preset_import", direction="output", file=incoming.as_uri())["ok"])
+            self.assertTrue(self.call("system_preset_export", direction="input", name="Entrada nova",
+                                      file=exported.as_uri())["ok"])
+            self.assertEqual(json.loads(exported.read_text()), preset)
+            self.assertFalse(self.call("system_preset_export", direction="input", name="Entrada nova",
+                                       file=exported.as_uri())["ok"])
+            self.assertFalse(self.call("system_preset_export", direction="input", name="../Entrada nova",
+                                       file=exported.as_uri())["ok"])
+            self.assertFalse(self.call("system_preset_import", direction="input",
+                                       file=incoming.as_uri(), demo=True)["ok"])
+            effects.assert_not_called()
+
     def test_timeout(self):
         backend = manager.Backend(self.options)
         with patch.dict(os.environ, {"AKG_FAKE_CASE": "timeout"}):

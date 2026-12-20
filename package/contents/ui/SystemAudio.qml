@@ -108,6 +108,11 @@ ColumnLayout {
         controller: root.controller
         Layout.fillWidth: true
     }
+    PresetLibrary {
+        controller: root.controller
+        Layout.fillWidth: true
+        onImported: Qt.callLater(root.refresh)
+    }
     Flow {
         Layout.fillWidth: true
         spacing: Kirigami.Units.smallSpacing

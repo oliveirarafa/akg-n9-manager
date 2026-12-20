@@ -90,3 +90,11 @@ O instalador Fedora dos dotfiles inclui o pacote `kdialog`. Em instalações
 manuais, a seleção de perfis por atalhos precisa desse componente. Perfis
 com ajustes de reinicialização, experimentais ou que desativam a proteção
 auditiva precisam ser revisados no widget.
+
+### Biblioteca de presets do EasyEffects
+
+Abra **EasyEffects → Biblioteca de presets**, selecione **Efeitos de saída**
+ou **Efeitos de entrada** e escolha **Importar preset** ou **Exportar preset**.
+Um preset importado fica disponível para seleção posterior. A biblioteca
+aceita JSON portátil com equalizador, compressor e RNNoise sem modelo externo.
+Escolha um nome diferente se já houver um preset instalado ou um arquivo no destino.

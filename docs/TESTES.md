@@ -195,3 +195,10 @@ dbus-run-session -- /usr/bin/python3 tests/integration/easyeffects_comparison.py
 O ensaio verifica protocolo e estado, sem reproduzir áudio no fone físico.
 O Qt Quick Test verifica que o destaque acompanha a resposta confirmada
 e que os botões ficam indisponíveis em demonstração.
+
+### Presets individuais
+
+O ensaio isolado do EasyEffects 8.2.8 importou uma cópia do preset Cinema,
+exportou o JSON e confirmou o carregamento da cópia na saída. A suíte cobre
+conflitos de nome, direção incorreta e preservação do preset ativo na importação.
+O teste usa a sessão PipeWire isolada descrita na seção de comparação A/B.

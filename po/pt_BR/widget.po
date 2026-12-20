@@ -504,3 +504,39 @@ msgstr "O EasyEffects mudou externamente. Selecione A ou B novamente."
 
 msgid "EasyEffects did not confirm the comparison change."
 msgstr "O EasyEffects não confirmou a mudança da comparação."
+
+msgid "Preset library"
+msgstr "Biblioteca de presets"
+
+msgid "Output effects"
+msgstr "Efeitos de saída"
+
+msgid "Input effects"
+msgstr "Efeitos de entrada"
+
+msgid "Preset direction"
+msgstr "Destino do preset"
+
+msgid "Preset to export"
+msgstr "Preset para exportar"
+
+msgid "No presets available"
+msgstr "Nenhum preset disponível"
+
+msgid "Import preset"
+msgstr "Importar preset"
+
+msgid "Export preset"
+msgstr "Exportar preset"
+
+msgid "Adds a portable EasyEffects JSON preset without loading it."
+msgstr "Adiciona um preset JSON portátil do EasyEffects para uso posterior."
+
+msgid "Refresh presets"
+msgstr "Atualizar presets"
+
+msgid "Select a preset JSON file"
+msgstr "Selecionar um preset JSON"
+
+msgid "Could not access the preset library."
+msgstr "Não foi possível acessar a biblioteca de presets."

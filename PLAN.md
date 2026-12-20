@@ -299,3 +299,10 @@ corresponde. A aprovação por regra continua obrigatória para executar ações
 - [x] Confirmar o estado no servidor e recusar alterações baseadas em uma leitura obsoleta.
 - [x] Verificar ida e volta no EasyEffects real com dois presets carregados e PipeWire isolado.
 - [ ] Realizar uma comparação auditiva com o AKG, usando o mesmo conteúdo e volume.
+
+### Biblioteca de presets
+
+- [x] Listar presets instalados e importar ou exportar JSON individual por entrada e saída.
+- [x] Rejeitar incompatibilidades e preservar arquivos existentes e o preset ativo.
+- [x] Validar importação, exportação e carregamento em uma instância isolada do EasyEffects.
+- [ ] Adicionar edição dos parâmetros de efeitos e organização de favoritos da biblioteca.

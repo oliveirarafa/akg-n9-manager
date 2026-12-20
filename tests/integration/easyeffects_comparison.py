@@ -12,6 +12,7 @@ import time
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
 import autoeq
+import manager
 import system_audio
 
 
@@ -54,7 +55,13 @@ def run(root):
             autoeq.install(ROOT / "audio/autoeq", root / "data")
             launch("easyeffects", "--service-mode")
             wait_for(system_audio.comparison_status)
-            for pipeline, name in (("output", "AKG N9 Hybrid - AutoEq ANC - Gaming Competitive"),
+            source = root / "Cinema importado.json"
+            source.write_bytes((root / "data/easyeffects/output/AKG N9 Hybrid - AutoEq ANC - Cinema.json").read_bytes())
+            assert manager.system_operation(dict(op="system_preset_import", direction="output", file=source.as_uri()))["ok"]
+            export = root / "Cinema exportado.json"
+            assert manager.system_operation(dict(op="system_preset_export", direction="output",
+                                                 name=source.stem, file=export.as_uri()))["ok"]
+            for pipeline, name in (("output", source.stem),
                                    ("input", "AKG N9 Hybrid - Meeting Direto")):
                 system_audio.effects(f"load_preset:{pipeline}:{name}", reply=False)
                 wait_for(lambda: system_audio.effects(f"get_last_loaded_preset:{pipeline}") == name)
@@ -74,4 +81,4 @@ def run(root):
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory(prefix="akg-comparison-") as directory:
         run(Path(directory))
-    print("Bypass alternado e restaurado no EasyEffects isolado, preservando os presets.")
+    print("Preset importado, exportado e carregado. Bypass alternado e restaurado no EasyEffects isolado.")

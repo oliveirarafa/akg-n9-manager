@@ -211,7 +211,8 @@ ColumnLayout {
                     panel.activeProfile = controller.currentRequest.profile
                 if (op !== "set" && panel.settings.notifications && panel.settings.profileAlerts && !panel.settings.demo)
                     controller.notification("AKG N9 Hybrid", panel.feedback)
-            } else if (!result.ok && !["poll", "system_compare", "system_compare_status"].includes(op) && result.state) {
+            } else if (!result.ok && !["poll", "system_compare", "system_compare_status", "system_preset_list",
+                                                   "system_preset_import", "system_preset_export"].includes(op) && result.state) {
                 panel.feedback = controller.connection(result.state) + (result.detail ? " · " + result.detail : "")
             } else if (result.ok && (op === "export" || op === "profiles_export" || op === "profiles_import" || op === "preferences_export" || op === "system_diagnostics_export")) {
                 panel.feedback = i18n("File operation completed")

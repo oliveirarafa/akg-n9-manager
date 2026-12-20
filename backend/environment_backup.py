@@ -47,10 +47,16 @@ def write_new(path, value, maximum=MAX_BYTES):
             temporary.unlink(missing_ok=True)
 
 
-def validate_preset(pipeline, name, data):
+def validate_preset_name(pipeline, name):
     if pipeline not in PIPELINES or not isinstance(name, str) or not re.fullmatch(r"[^/:\\\r\n\x00-\x1f]{1,140}", name):
         raise ValueError("Nome ou direção de preset inválidos")
-    if name in (".", "..") or not isinstance(data, dict) or set(data) != {pipeline}:
+    if name in (".", ".."):
+        raise ValueError("Nome de preset inválido")
+
+
+def validate_preset(pipeline, name, data):
+    validate_preset_name(pipeline, name)
+    if not isinstance(data, dict) or set(data) != {pipeline}:
         raise ValueError("Estrutura de preset inválida")
     section = data[pipeline]
     if not isinstance(section, dict):
@@ -72,6 +78,33 @@ def validate_preset(pipeline, name, data):
             raise ValueError("Preset requer um recurso externo ou está incompleto")
     encode(data)
     return dict(pipeline=pipeline, name=name, data=data)
+
+
+def exchange_preset(operation, pipeline, path, folders, destination, name=None):
+    if path.suffix.lower() != ".json":
+        raise ValueError("Selecione um arquivo .json")
+    if operation == "import":
+        name = path.stem
+        original = load(path, 128 * 1024)
+        preset = validate_preset(pipeline, name, original)
+        if any((folder / f"{name}.json").exists() for folder in folders):
+            raise ValueError("Já existe um preset com este nome. Renomeie o arquivo antes de importar.")
+        output = destination / pipeline / f"{name}.json"
+    elif operation == "export":
+        validate_preset_name(pipeline, name)
+        original_path = next((folder / f"{name}.json" for folder in folders
+                              if (folder / f"{name}.json").is_file()), None)
+        if original_path is None:
+            raise ValueError("Preset indisponível. Atualize a lista.")
+        preset = validate_preset(pipeline, name, load(original_path, 128 * 1024))
+        output = path
+    else:
+        raise ValueError("Operação de preset inválida")
+    try:
+        write_new(output, preset["data"], 128 * 1024)
+    except FileExistsError as error:
+        raise ValueError("O arquivo de destino já existe. Escolha outro nome.") from error
+    return preset["name"]
 
 
 def export(saved, effects, validation, preferences):
