@@ -68,3 +68,11 @@ observadas três e quatro etapas de saída, respectivamente. O maior
 tempo de processamento de uma etapa foi 116,8 µs e 91,1 µs nesses
 ensaios, ambos com variação ERR zero. Amostras curtas de silêncio não
 estabelecem uma comparação de desempenho sob carga.
+
+## Evento MPRIS no observador
+
+O Playerctl 2.4.1 do Fedora foi executado em um barramento D-Bus
+isolado com um serviço MPRIS de teste. O observador sugeriu o perfil
+Música ao receber `Playing` e retirou a sugestão após `Paused`.
+O ensaio usou a integração real do Playerctl e o modo de simulação;
+a origem dos eventos era sintética.
