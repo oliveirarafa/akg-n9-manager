@@ -323,3 +323,6 @@ corresponde. A aprovação por regra continua obrigatória para executar ações
 - [x] Comparar os tempos do Cinema Noturno por escuta no AKG físico e registrar o resultado.
 
 - [x] Confirmar captação do microfone físico pelo EasyEffects e restaurar a entrada padrão.
+
+- [x] Validar retorno do acesso HID, do estado do fone e da reprodução pelo EasyEffects em dois ciclos de reconexão física.
+- [ ] Confirmar a apresentação do estado desconectado durante uma retirada prolongada.

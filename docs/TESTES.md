@@ -259,3 +259,14 @@ Uma captura explícita na fonte virtual do EasyEffects, descartada em
 `/dev/null`, confirmou links ativos do microfone físico até o EasyEffects
 e do EasyEffects até o aplicativo. A entrada padrão anterior foi
 restaurada e verificada. O ensaio confirma o caminho de captação.
+
+### Reconexão física do dongle
+
+Dois ciclos manuais de retirada e recolocação foram observados no Fedora 45.
+O HID voltou acessível sem privilégios administrativos, e o gerenciador
+confirmou bateria de 90% e modo ANC com entrada e saída reaparecidas no
+PipeWire. Entre detectar o HID acessível e confirmar esses resultados,
+foram medidos 3,26 s e 2,76 s, incluindo leitura e espera do verificador.
+Um stream silencioso confirmou a rota de reprodução EasyEffects → AKG após
+a reconexão. As consultas ao N9Ctrl terminaram depois da volta do dongle
+nos dois ciclos, portanto não foi observado o estado desconectado no popup.
