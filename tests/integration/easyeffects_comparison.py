@@ -61,7 +61,10 @@ def run(root):
             export = root / "Cinema exportado.json"
             assert manager.system_operation(dict(op="system_preset_export", direction="output",
                                                  name=source.stem, file=export.as_uri()))["ok"]
-            for pipeline, name in (("output", source.stem),
+            copy = source.stem + " - Cópia"
+            assert manager.system_operation(dict(op="system_preset_duplicate", direction="output",
+                                                 name=source.stem, copyName=copy))["ok"]
+            for pipeline, name in (("output", copy),
                                    ("input", "AKG N9 Hybrid - Meeting Direto")):
                 system_audio.effects(f"load_preset:{pipeline}:{name}", reply=False)
                 wait_for(lambda: system_audio.effects(f"get_last_loaded_preset:{pipeline}") == name)
@@ -81,4 +84,4 @@ def run(root):
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory(prefix="akg-comparison-") as directory:
         run(Path(directory))
-    print("Preset importado, exportado e carregado. Bypass alternado e restaurado no EasyEffects isolado.")
+    print("Preset importado, exportado, duplicado e carregado. Bypass alternado e restaurado no EasyEffects isolado.")

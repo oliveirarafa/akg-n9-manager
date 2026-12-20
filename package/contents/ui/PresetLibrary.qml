@@ -10,12 +10,18 @@ ColumnLayout {
     required property var controller
     signal imported()
     property var presets: ({})
+    property var favorites: ({})
+    property string selected: ""
+    readonly property string pipeline: direction.currentIndex === 0 ? "output" : "input"
+    readonly property var favoriteNames: favorites[pipeline] || []
+    readonly property var names: presets[pipeline] || []
+    readonly property var actions: ["system_preset_list", "system_preset_import", "system_preset_export",
+                                    "system_preset_favorite", "system_preset_duplicate"]
     property string feedback: ""
     property var fileRequest: ({})
 
     function chooseFile(operation) {
-        fileRequest = {op: operation, direction: direction.currentIndex === 0 ? "output" : "input",
-                       name: name.currentText}
+        fileRequest = {op: operation, direction: pipeline, name: name.currentValue}
         picker.fileMode = operation === "system_preset_import" ? Dialogs.FileDialog.OpenFile : Dialogs.FileDialog.SaveFile
         picker.open()
     }
@@ -23,13 +29,15 @@ ColumnLayout {
     Connections {
         target: root.controller
         function onCompleted(op, result) {
-            if (!["system_preset_list", "system_preset_import", "system_preset_export"].includes(op))
+            if (!root.actions.includes(op))
                 return
             if (result.presetLibrary)
                 root.presets = result.presetLibrary
+            if (result.presetFavorites)
+                root.favorites = result.presetFavorites
             root.feedback = result.ok ? result.presetLibraryMessage || "" :
                 result.detail || i18n("Could not access the preset library.")
-            if (op === "system_preset_import" && result.ok)
+            if (["system_preset_import", "system_preset_duplicate"].includes(op) && result.ok)
                 root.imported()
         }
     }
@@ -50,14 +58,20 @@ ColumnLayout {
             implicitHeight: Kirigami.Units.gridUnit * 1.5
             model: [i18n("Output effects"), i18n("Input effects")]
             Accessible.name: i18n("Preset direction")
+            onActivated: root.selected = ""
         }
         PC.ComboBox {
             id: name
             Layout.fillWidth: true
             implicitWidth: Kirigami.Units.gridUnit * 13
             implicitHeight: Kirigami.Units.gridUnit * 1.5
-            model: root.presets[direction.currentIndex === 0 ? "output" : "input"] || []
-            Accessible.name: i18n("Preset to export")
+            model: [...root.names].sort((a, b) => Number(root.favoriteNames.includes(b)) - Number(root.favoriteNames.includes(a)))
+                .map(value => ({value, label: root.favoriteNames.includes(value) ? "★ " + value : value}))
+            textRole: "label"
+            valueRole: "value"
+            currentValue: root.names.includes(root.selected) ? root.selected : valueAt(0)
+            onActivated: root.selected = currentValue
+            Accessible.name: i18n("Preset")
             displayText: currentIndex >= 0 ? currentText : i18n("No presets available")
         }
         Flow {
@@ -76,6 +90,31 @@ ColumnLayout {
                 onClicked: root.chooseFile("system_preset_export")
             }
             PC.ToolButton {
+                objectName: "presetFavorite"
+                readonly property bool favorite: root.favoriteNames.includes(name.currentValue)
+                icon.name: favorite ? "rating" : "rating-unrated"
+                Accessible.name: favorite ? i18n("Remove preset from favorites") : i18n("Favorite preset")
+                QQC.ToolTip.visible: hovered || activeFocus
+                QQC.ToolTip.text: Accessible.name
+                enabled: name.currentIndex >= 0 && !root.controller.busy && !root.controller.settings.demo
+                onClicked: {
+                    root.selected = name.currentValue
+                    root.controller.send("system_preset_favorite",
+                        {direction: root.pipeline, name: name.currentValue, favorite: !favorite})
+                }
+            }
+            PC.Button {
+                text: i18n("Duplicate preset")
+                enabled: name.currentIndex >= 0 && !root.controller.busy && !root.controller.settings.demo
+                onClicked: {
+                    const source = name.currentValue
+                    root.fileRequest = {direction: root.pipeline, name: source}
+                    copyName.text = source.startsWith("AKG N9 Hybrid - AutoEq ANC") && source.endsWith(" Studio")
+                        ? source.slice(0, -7) + i18n(" - Copy") + " Studio" : source + i18n(" - Copy")
+                    duplicate.open()
+                }
+            }
+            PC.ToolButton {
                 icon.name: "view-refresh"
                 Accessible.name: i18n("Refresh presets")
                 enabled: !root.controller.busy && !root.controller.settings.demo
@@ -89,6 +128,22 @@ ColumnLayout {
             visible: text.length > 0
             text: root.feedback
         }
+    }
+    QQC.Dialog {
+        id: duplicate
+        parent: QQC.Overlay.overlay || root
+        anchors.centerIn: parent
+        modal: true
+        title: i18n("Name for the copy")
+        standardButtons: QQC.Dialog.Ok | QQC.Dialog.Cancel
+        contentItem: PC.TextField {
+            id: copyName
+            implicitWidth: Kirigami.Units.gridUnit * 15
+            maximumLength: 140
+            Accessible.name: i18n("Name for the copy")
+        }
+        onAccepted: root.controller.send("system_preset_duplicate",
+            {direction: root.fileRequest.direction, name: root.fileRequest.name, copyName: copyName.text.trim()})
     }
     Dialogs.FileDialog {
         id: picker

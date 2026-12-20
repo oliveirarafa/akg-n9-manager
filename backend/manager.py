@@ -746,7 +746,7 @@ class Backend:
         operation = req["op"]
         effects = preset_install_root()
         validation = dict(profiles=self.validate_profiles, rules=context_detector.validate_rules,
-                          observation=context_monitor.validate_settings)
+                          observation=context_monitor.validate_settings, presetFavorites=environment_backup.validate_favorites)
         path = local_file(req["file"])
         if operation == "environment_export":
             archive, omitted = environment_backup.export(self.saved, effects, validation, preferences(req.get("settings", {})))
@@ -982,23 +982,37 @@ def preset_install_root():
 
 
 def preset_library(request):
+    operations = {"system_preset_import": ("import", "Preset importado"),
+                  "system_preset_export": ("export", "Preset exportado"),
+                  "system_preset_duplicate": ("duplicate", "Preset duplicado")}
     operation = request["op"]
     message = ""
-    if operation != "system_preset_list":
-        pipeline = request.get("direction")
-        action = "import" if operation == "system_preset_import" else "export"
-        try:
+    favorites_path = BASE / "device/preset-favorites.json"
+    favorites = environment_backup.validate_favorites(read(favorites_path, {}))
+    try:
+        if operation in operations:
+            pipeline = request.get("direction")
             folders = system_audio.preset_folders(pipeline)
             destination = preset_install_root()
             folders = list(dict.fromkeys([destination / pipeline, *folders]))
-            name = environment_backup.exchange_preset(action, pipeline, local_file(request["file"]),
-                                                      folders, destination, request.get("name"))
-        except (OSError, ValueError) as error:
-            return dict(ok=False, state="preset_file", detail=str(error))
-        message = ("Preset importado: " if action == "import" else "Preset exportado: ") + name
+            action, label = operations[operation]
+            path = None if action == "duplicate" else local_file(request["file"])
+            name = environment_backup.exchange_preset(action, pipeline, path, folders, destination,
+                                                      request.get("name"), request.get("copyName"))
+            message = f"{label}: {name}"
+        elif operation == "system_preset_favorite":
+            pipeline, name, selected = (request.get(key) for key in ("direction", "name", "favorite"))
+            environment_backup.validate_preset_name(pipeline, name)
+            if type(selected) is not bool or (selected and name not in system_audio.preset_names(pipeline)):
+                raise ValueError("Preset indisponível. Atualize a lista.")
+            entries = [item for item in favorites[pipeline] if item != name]
+            favorites[pipeline] = entries + [name] if selected else entries
+            save(favorites_path, environment_backup.validate_favorites(favorites))
+    except (OSError, ValueError) as error:
+        return dict(ok=False, state="preset_file", detail=str(error))
     return dict(ok=True, presetLibrary={direction: system_audio.preset_names(direction)
                                        for direction in system_audio.TARGETS},
-                presetLibraryMessage=message)
+                presetFavorites=favorites, presetLibraryMessage=message)
 
 
 def system_operation(request):
@@ -1017,7 +1031,8 @@ def system_operation(request):
         if request["op"] == "system_diagnostics_export":
             save(local_file(request["file"]), report)
         return dict(ok=True, audioDiagnostics=report)
-    if request["op"] in ("system_preset_list", "system_preset_import", "system_preset_export"):
+    if request["op"] in ("system_preset_list", "system_preset_import", "system_preset_export",
+                         "system_preset_favorite", "system_preset_duplicate"):
         return preset_library(request)
     if request["op"] == "system_compare_status":
         return dict(ok=True, effects=system_audio.comparison_status())

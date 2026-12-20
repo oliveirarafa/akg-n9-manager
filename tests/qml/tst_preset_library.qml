@@ -11,7 +11,8 @@ Item {
         property bool busy: false
         property var settings: ({demo: false})
         signal completed(string operation, var result)
-        function send(op, options) {}
+        property var request: ({})
+        function send(op, options) { request = {op, options} }
     }
     Widget.PresetLibrary {
         id: library
@@ -22,6 +23,17 @@ Item {
     TestCase {
         name: "PresetLibrary"
         when: windowShown
+        function test_favorite_request_keeps_the_selected_preset() {
+            fake.completed("system_preset_list", {ok: true, presetLibrary: {output: ["Cinema", "Jogos"]},
+                           presetFavorites: {output: ["Cinema"]}})
+            library.selected = "Jogos"
+            const favorite = findChild(library, "presetFavorite")
+            favorite.clicked()
+            compare(fake.request.options, {direction: "output", name: "Jogos", favorite: true})
+            fake.completed("system_preset_favorite", {ok: true, presetFavorites: {output: ["Cinema", "Jogos"]}})
+            compare(library.selected, "Jogos")
+            verify(favorite.favorite)
+        }
         function test_import_updates_library_and_failed_export_preserves_listing() {
             const presets = {input: ["Entrada nova"], output: []}
             fake.completed("system_preset_import", {ok: true, presetLibrary: presets,

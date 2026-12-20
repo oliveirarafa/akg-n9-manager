@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.2.15
+
+- Favoritos por entrada e saída e duplicação de presets portáteis do EasyEffects.
+
 ## 0.2.14
 
 - Biblioteca de presets portáteis do EasyEffects com importação e exportação de arquivos individuais.

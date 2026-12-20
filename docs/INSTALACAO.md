@@ -98,3 +98,9 @@ ou **Efeitos de entrada** e escolha **Importar preset** ou **Exportar preset**.
 Um preset importado fica disponível para seleção posterior. A biblioteca
 aceita JSON portátil com equalizador, compressor e RNNoise sem modelo externo.
 Escolha um nome diferente se já houver um preset instalado ou um arquivo no destino.
+
+Na biblioteca, use a estrela para colocar o preset entre os primeiros da lista
+da sua direção. Os favoritos ficam no backup portátil do ambiente. **Duplicar
+preset** cria um JSON com outro nome para edição posterior. As cópias de
+presets AutoEq identificados preservam a indicação de ANC e, quando aplicável,
+Studio. O preset em uso continua carregado durante a duplicação.

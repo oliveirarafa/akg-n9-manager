@@ -8,7 +8,8 @@ import tempfile
 
 MAX_BYTES = 4 * 1024 * 1024
 PRESET_LIMIT = 128
-STATE = {"profiles": "profiles.json", "rules": "context-rules.json", "observation": "context-monitor.json"}
+STATE = {"profiles": "profiles.json", "rules": "context-rules.json", "observation": "context-monitor.json",
+         "presetFavorites": "preset-favorites.json"}
 PORTABLE_PLUGINS = {"equalizer", "compressor", "rnnoise"}
 PIPELINES = ("output", "input")
 
@@ -80,8 +81,22 @@ def validate_preset(pipeline, name, data):
     return dict(pipeline=pipeline, name=name, data=data)
 
 
-def exchange_preset(operation, pipeline, path, folders, destination, name=None):
-    if path.suffix.lower() != ".json":
+def validate_favorites(favorites):
+    if not isinstance(favorites, dict) or set(favorites) - set(PIPELINES):
+        raise ValueError("Favoritos inválidos")
+    result = {}
+    for pipeline in PIPELINES:
+        names = favorites.get(pipeline, [])
+        if not isinstance(names, list) or len(names) > PRESET_LIMIT:
+            raise ValueError("Número de favoritos inválido")
+        for name in names:
+            validate_preset_name(pipeline, name)
+        result[pipeline] = list(dict.fromkeys(names))
+    return result
+
+
+def exchange_preset(operation, pipeline, path, folders, destination, name=None, copy_name=None):
+    if operation != "duplicate" and path.suffix.lower() != ".json":
         raise ValueError("Selecione um arquivo .json")
     if operation == "import":
         name = path.stem
@@ -90,7 +105,7 @@ def exchange_preset(operation, pipeline, path, folders, destination, name=None):
         if any((folder / f"{name}.json").exists() for folder in folders):
             raise ValueError("Já existe um preset com este nome. Renomeie o arquivo antes de importar.")
         output = destination / pipeline / f"{name}.json"
-    elif operation == "export":
+    elif operation in ("export", "duplicate"):
         validate_preset_name(pipeline, name)
         original_path = next((folder / f"{name}.json" for folder in folders
                               if (folder / f"{name}.json").is_file()), None)
@@ -98,6 +113,16 @@ def exchange_preset(operation, pipeline, path, folders, destination, name=None):
             raise ValueError("Preset indisponível. Atualize a lista.")
         preset = validate_preset(pipeline, name, load(original_path, 128 * 1024))
         output = path
+        if operation == "duplicate":
+            validate_preset_name(pipeline, copy_name)
+            prefix = "AKG N9 Hybrid - AutoEq ANC"
+            if (name.startswith(prefix) != copy_name.startswith(prefix)
+                    or (name.startswith(prefix) and name.endswith(" Studio") != copy_name.endswith(" Studio"))):
+                raise ValueError("Use um nome que preserve a condição AutoEq do preset original.")
+            if any((folder / f"{copy_name}.json").exists() for folder in folders):
+                raise ValueError("Já existe um preset com este nome.")
+            output = destination / pipeline / f"{copy_name}.json"
+            preset["name"] = copy_name
     else:
         raise ValueError("Operação de preset inválida")
     try:

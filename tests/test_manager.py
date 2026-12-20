@@ -354,6 +354,29 @@ class ManagerTests(unittest.TestCase):
                                        file=incoming.as_uri(), demo=True)["ok"])
             effects.assert_not_called()
 
+    def test_preset_favorites_and_duplication_preserve_the_original(self):
+        data = self.root / "data"
+        name = "AKG N9 Hybrid - AutoEq ANC Studio"
+        clone = "AKG N9 Hybrid - AutoEq ANC - Cópia Studio"
+        directory = data / "easyeffects/output"
+        original = directory / f"{name}.json"
+        payload = {"output": {"plugins_order": [], "blocklist": []}}
+        manager.save(original, payload)
+        with patch.dict(os.environ, {"XDG_DATA_HOME": str(data), "XDG_CONFIG_HOME": str(self.root / "config")}), \
+             patch.object(manager.system_audio, "effects") as effects, \
+             patch.object(manager, "preset_install_root", return_value=data / "easyeffects"):
+            args = dict(direction="output", name=name)
+            marked = self.call("system_preset_favorite", **args, favorite=True)
+            self.assertEqual(marked["presetFavorites"]["output"], [name])
+            self.assertEqual(self.call("system_preset_list")["presetFavorites"]["output"], [name])
+            self.assertFalse(self.call("system_preset_duplicate", **args, copyName="Cópia")["ok"])
+            self.assertTrue(self.call("system_preset_duplicate", **args, copyName=clone)["ok"])
+            self.assertFalse(self.call("system_preset_duplicate", **args, copyName=clone)["ok"])
+            self.assertEqual(json.loads((directory / f"{clone}.json").read_text()), payload)
+            self.assertEqual(json.loads(original.read_text()), payload)
+            self.assertEqual(self.call("system_preset_favorite", **args, favorite=False)["presetFavorites"]["output"], [])
+            effects.assert_not_called()
+
     def test_timeout(self):
         backend = manager.Backend(self.options)
         with patch.dict(os.environ, {"AKG_FAKE_CASE": "timeout"}):

@@ -202,3 +202,8 @@ O ensaio isolado do EasyEffects 8.2.8 importou uma cópia do preset Cinema,
 exportou o JSON e confirmou o carregamento da cópia na saída. A suíte cobre
 conflitos de nome, direção incorreta e preservação do preset ativo na importação.
 O teste usa a sessão PipeWire isolada descrita na seção de comparação A/B.
+
+Os testes da biblioteca verificam persistência dos favoritos, preservação
+da seleção após reordenação, proteção contra nomes em conflito e cópia
+preservando os arquivos originais. O ensaio isolado carrega o JSON duplicado
+no EasyEffects antes de confirmar o ciclo de bypass.

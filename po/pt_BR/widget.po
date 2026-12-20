@@ -540,3 +540,21 @@ msgstr "Selecionar um preset JSON"
 
 msgid "Could not access the preset library."
 msgstr "Não foi possível acessar a biblioteca de presets."
+
+msgid "Preset"
+msgstr "Preset"
+
+msgid "Remove preset from favorites"
+msgstr "Remover preset dos favoritos"
+
+msgid "Favorite preset"
+msgstr "Favoritar preset"
+
+msgid "Duplicate preset"
+msgstr "Duplicar preset"
+
+msgid " - Copy"
+msgstr " - Cópia"
+
+msgid "Name for the copy"
+msgstr "Nome da cópia"

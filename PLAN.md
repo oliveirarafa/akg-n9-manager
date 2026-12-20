@@ -305,4 +305,5 @@ corresponde. A aprovação por regra continua obrigatória para executar ações
 - [x] Listar presets instalados e importar ou exportar JSON individual por entrada e saída.
 - [x] Rejeitar incompatibilidades e preservar arquivos existentes e o preset ativo.
 - [x] Validar importação, exportação e carregamento em uma instância isolada do EasyEffects.
-- [ ] Adicionar edição dos parâmetros de efeitos e organização de favoritos da biblioteca.
+- [x] Favoritar e duplicar presets, preservando a condição acústica dos presets AutoEq identificados.
+- [ ] Adicionar edição dos parâmetros de efeitos.
