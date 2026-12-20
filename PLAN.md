@@ -319,3 +319,5 @@ corresponde. A aprovação por regra continua obrigatória para executar ações
 - [x] Editar a detecção de voz do RNNoise em presets de entrada, mantendo o ganho e o modelo.
 
 - [x] Editar ataque e recuperação do compressor preservando os ajustes que o usuário não selecionou.
+
+- [x] Comparar os tempos do Cinema Noturno por escuta no AKG físico e registrar o resultado.

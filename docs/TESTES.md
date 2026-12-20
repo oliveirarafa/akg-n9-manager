@@ -234,3 +234,18 @@ A suíte verifica a edição parcial dos tempos, a preservação dos outros
 campos e a rejeição de ataque acima do limite. O EasyEffects isolado
 confirmou o carregamento de uma variante do Cinema Noturno com ataque
 e recuperação modificados.
+
+### Escuta no AKG N9 Hybrid — tempos do Cinema Noturno
+
+Dois trechos de 9,71 s foram renderizados no EasyEffects 8.2.8 com
+PipeWire isolado. A mesma fala sintética com um impacto breve foi
+processada com a equalização, o limiar e a taxa do Cinema Noturno.
+Variaram ataque e recuperação, comparando 15/180 ms e 10/200 ms.
+Os dois arquivos mediram −25,1 LUFS integrados. A reprodução chegou
+ao AKG pela sessão do usuário, com ANC e Hi-Res ativos.
+
+Na primeira rodada, 10/200 ms pareceu um pouco mais alto. Na segunda,
+a ordem foi invertida e essa versão foi reproduzida 0,7 dB abaixo da
+outra. O ouvinte relatou volumes parecidos e nenhuma diferença de
+clareza. Esse ensaio com um ouvinte e um trecho não mostrou vantagem
+de clareza para a variante. O preset distribuído manteve 15/180 ms.
