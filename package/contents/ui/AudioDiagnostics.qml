@@ -40,6 +40,14 @@ ColumnLayout {
             QQC.ToolTip.text: text
         }
     }
+    PC.Button {
+        text: root.controller.operation === "system_diagnostics_measure" && root.controller.inFlight
+            ? "Amostrando PipeWire…" : "Medir período e erros"
+        enabled: !root.controller.busy && (!root.report || root.report.tools["pw-top"])
+        onClicked: root.controller.send("system_diagnostics_measure")
+        QQC.ToolTip.visible: hovered || activeFocus
+        QQC.ToolTip.text: "Amostra o áudio em reprodução na sessão. O período é o intervalo de trabalho do grafo, não a latência de ponta a ponta."
+    }
     PC.Label {
         Layout.fillWidth: true
         wrapMode: Text.WordWrap
@@ -74,6 +82,26 @@ ColumnLayout {
                     : graph.capture.other_source_feeds_effects ? "Outra fonte alimenta a entrada do EasyEffects"
                     : graph.capture.connected.akg_feeds_effects ? "Microfone AKG ligado ao EasyEffects"
                     : "Caminho do microfone AKG pelo EasyEffects não observado")
+            }
+            if (data.measurement) {
+                const measurement = data.measurement
+                const labels = {akg_output: "Saída AKG", akg_input: "Microfone AKG",
+                    effects_output: "Saída EasyEffects", effects_input: "Entrada EasyEffects",
+                    effects_output_stage: "Etapas do EasyEffects na saída", effects_input_stage: "Etapas do EasyEffects na entrada"}
+                items.push("Amostra PipeWire · " + measurement.frames_requested + " leituras")
+                if (!measurement.stable_devices)
+                    items.push("Alguns dispositivos foram reconectados. Suas amostras foram descartadas.")
+                for (const node of measurement.nodes) {
+                    const period = node.period_ms_min === null ? "" :
+                        " · período " + node.period_ms_min + "–" + node.period_ms_max + " ms"
+                    const errors = node.errors_observed === null ? "indisponível" : String(node.errors_observed)
+                    const busy = node.processing_us_max === null ? "" : " · processamento máx. " + node.processing_us_max + " µs"
+                    const count = node.stages ? " · " + node.stages + " etapas observadas" : " · " + node.samples + " amostras"
+                    items.push(labels[node.node] + period + busy + (node.stages ? " · maior contagem em uma etapa: "
+                                                                                : " · erros/XRuns: ") + errors + count)
+                }
+                if (!measurement.nodes.length)
+                    items.push("Nenhum nó do AKG ou EasyEffects esteve ativo durante a amostra.")
             }
             const missing = Object.keys(data.tools).filter(name => !data.tools[name])
             if (missing.length) items.push("Ferramentas ausentes: " + missing.join(", "))

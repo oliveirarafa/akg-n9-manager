@@ -757,9 +757,16 @@ class Backend:
 def system_operation(request):
     if request.get("demo"):
         return dict(ok=False, state="restricted", detail="Simulation does not control system audio")
-    if request["op"] in ("system_diagnostics", "system_diagnostics_export"):
+    if request["op"] in ("system_diagnostics", "system_diagnostics_export", "system_diagnostics_measure"):
+        measurement_path = RUNTIME / "audio-measurement.json"
+        if request["op"] == "system_diagnostics_measure":
+            measurement = audio_diagnostics.measure()
+            save(measurement_path, dict(at=time.time(), measurement=measurement))
         report = audio_diagnostics.collect(read(RUNTIME / "cache.json", {}),
                                            read(RUNTIME / "context-status.json", {}))
+        sampled = read(measurement_path, {})
+        if time.time() - sampled.get("at", 0) < 900:
+            report["measurement"] = sampled["measurement"]
         if request["op"] == "system_diagnostics_export":
             save(local_file(request["file"]), report)
         return dict(ok=True, audioDiagnostics=report)
@@ -786,7 +793,7 @@ def system_operation(request):
 def dispatch(request):
     if not isinstance(request, dict) or not isinstance(request.get("op"), str):
         raise ValueError("invalid request")
-    if request["op"] in ("system_status", "system_open", "system_app_events", "system_diagnostics", "system_diagnostics_export"):
+    if request["op"] in ("system_status", "system_open", "system_app_events", "system_diagnostics", "system_diagnostics_export", "system_diagnostics_measure"):
         return system_operation(request)
     backend = Backend(request)
     RUNTIME.mkdir(mode=0o700, parents=True, exist_ok=True)

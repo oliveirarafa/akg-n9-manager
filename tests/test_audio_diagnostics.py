@@ -53,3 +53,31 @@ class AudioDiagnosticsTests(unittest.TestCase):
         ])
         self.assertEqual(graph["playback"]["connected"]["via_effects"], 1)
         self.assertEqual(graph["playback"]["active"]["via_effects"], 0)
+
+    def test_measurement_uses_only_active_driver_quantum(self):
+        header = "S   ID  QUANT   RATE    WAIT    BUSY   W/Q   B/Q  ERR FORMAT           NAME"
+        body = [
+            "R  138   2048  48000   8.0us  10.0us  0.00  0.00    0    S24LE 2 48000 akg",
+            "R  127      0      0 102.9us   9.7us  0.00  0.00    0     F32P 2 48000  + effects",
+            "R  143   8192  44100  24.4us  64.9us  0.00  0.00    0    S16LE 2 44100  + app",
+            "R  138   2048  48000   8.0us  12.0us  0.00  0.00    1    S24LE 2 48000 stale",
+        ]
+        targets = {138: ("akg_output", 1000, "akg"), 127: ("effects_output", 1001, "effects")}
+        frames = diagnostics.measurement_frames("\n".join([header, *body]), targets)
+        self.assertEqual(len(frames[138]), 1)
+        self.assertAlmostEqual(frames[138][0][0], 42.6667, places=3)
+        self.assertEqual(frames[127], [(None, 9.7, 0)])
+        self.assertNotIn(143, frames)
+
+    def test_measurement_discards_replaced_node_identity(self):
+        from unittest.mock import patch
+
+        core = {"type": "PipeWire:Interface:Core", "info": {"cookie": 9}}
+        before = [core, node(3, "Audio/Sink", **{"node.name": "easyeffects_sink", "object.serial": 10})]
+        after = [core, node(3, "Audio/Sink", **{"node.name": "easyeffects_sink", "object.serial": 11})]
+        counter = "S   ID  QUANT   RATE    WAIT    BUSY   W/Q   B/Q  ERR FORMAT           NAME\n"
+        counter += "R    3   2048  48000   8.0us  10.0us  0.00  0.00    0    S24LE 2 48000 easyeffects_sink\n"
+        with patch.object(diagnostics.system_audio, "command", side_effect=[json.dumps(before), json.dumps(after)]), \
+             patch.object(diagnostics.subprocess, "run") as measure:
+            measure.return_value.stdout = counter
+            self.assertEqual(diagnostics.measure(), {"frames_requested": 5, "nodes": [], "stable_devices": False})

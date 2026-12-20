@@ -50,3 +50,21 @@ O período do grafo é uma medida de agendamento, conforme
 [a documentação de pw-top](https://docs.pipewire.org/page_man_pw-top_1.html).
 A latência total, a comparação com presets ativos e o desempenho durante
 jogos e chamadas continuam por medir.
+
+## Diagnóstico sob demanda
+
+**Diagnóstico → Medir período e erros** captura cinco leituras de pw-top,
+restringe o relatório ao AKG e ao EasyEffects e descarta nós que mudaram
+de identidade durante a medição. O contador ERR reúne erros e XRuns.
+O tempo de processamento é o maior valor observado em um nó. Para grupos
+de etapas, o relatório mostra o maior valor de uma etapa. Esses valores
+não são a latência total nem o uso de CPU do processo.
+
+Com um stream silencioso a 48 kHz, o AKG físico ficou em 42,67 ms por
+período nas quatro leituras ativas, com variação ERR zero. Em sessão
+isolada com fonte e saída sintéticas, Gaming Competitive e Cinema
+Noturno foram carregados e medidos com o mesmo tipo de stream. Foram
+observadas três e quatro etapas de saída, respectivamente. O maior
+tempo de processamento de uma etapa foi 116,8 µs e 91,1 µs nesses
+ensaios, ambos com variação ERR zero. Amostras curtas de silêncio não
+estabelecem uma comparação de desempenho sob carga.

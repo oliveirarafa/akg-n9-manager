@@ -201,3 +201,16 @@ O contêiner roda sem o dongle e sem uma sessão gráfica do usuário. Nele
 foram verificados resolução de RPMs, compilação do backend, instalação do
 widget, arquivos de restauração e configuração de início de sessão.
 O teste reproduzível está em `tests/test-akg-fedora-provision.py` nos dotfiles.
+
+### Amostragem de desempenho e MPRIS
+
+- [x] Expor período do grafo, tempo máximo de processamento e variação do contador ERR no diagnóstico.
+- [x] Descartar nós que mudaram de identidade durante o ensaio e ignorar o quantum sugerido por seguidores.
+- [x] Medir o caminho físico do AKG com sinal silencioso e comparar duas variantes em uma sessão EasyEffects isolada.
+- [x] Verificar estado Playing e transição para Paused com Playerctl 2.4.1 dos RPMs Fedora em D-Bus isolado.
+- [ ] Validar detecção com aplicativos reais e medir latência de ponta a ponta com o hardware.
+
+O teste MPRIS usou um serviço de reprodução simulado e o Playerctl real.
+A amostragem de desempenho é acionada sob demanda. O relatório exporta
+apenas rótulos de componentes e números. O valor de ERR reúne erros e
+XRuns. Nenhum fluxo de áudio é gravado pelo diagnóstico.
